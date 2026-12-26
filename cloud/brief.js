@@ -21,7 +21,7 @@ function briefing(){
  const b=summarize(office,exampleView),count=b.entries.length
  const tag=exampleView?'합성 예제':office.state==='PAUSED'?'일시 정지':b.late?'예약 지연':b.silent?'실행 신호 확인 필요':b.next?'예약 실행 중':'예정된 예약 없음'
  const when=b.now<b.end?'현재까지':'09:00까지'
- const stock=b.missing?'기록 일부 없음':!office.panda&&!b.paired?'협업 전':b.stock+'품목'
+ const stock=b.missing?'기록 일부 없음':!office.panda&&!b.paired?'협업 전':b.stock+'건'
  const label=exampleView?'합성 기록만 표시 중':'대표 전용'
  return `<section class="brief dawn" aria-label="대표 경영 브리핑">
  <div class="bhead"><div><small>SMAX²　 /　 ${label}</small><h1>경영 브리핑</h1></div>
@@ -33,13 +33,13 @@ function briefing(){
  <span>${kstLabel(b.now).slice(-5)} 기준　${action('state','새로고침','text')}</span></div>
  <div class="bcols"><div class="bpanel">
  <div class="btitle"><h2>지금 결정할 일</h2><strong>${count}</strong></div>
- ${count?b.entries.map(briefEntry).join(''):'<p>이전 미결 건까지 모두 확인했어요.</p>'}
+ ${count?b.entries.map(briefEntry).join(''):'<p>현재 확인을 기다리는 항목이 없어요.</p>'}
  <div class="bnote">기간과 관계없이 열린 건만 표시해요. 내부 승인은 주문이나 결제를 실행하지 않아요.</div></div>
  <div class="bpanel"><div class="btitle"><h2>야간 처리 내역</h2><small>예약 기준</small></div>
  <div class="bperson"><i>모</i><div><b>모아 · 정산</b><span>증빙 해소 ${b.closed}건 · 재개 ${b.reopened}건</span></div><strong>${b.lines}행</strong></div>
- <div class="bperson bp"><i>판</i><div><b>판다 · 재고</b><span>${b.missing?'이전 검토본에서 확인':'공동 검토 '+b.paired+'건 · 보류 '+b.held+'건'}</span></div><strong>${stock}</strong></div>
+ <div class="bperson bp"><i>판</i><div><b>판다 · 품목 검토</b><span>${b.missing?'이전 검토본에서 확인':'공동 검토 '+b.paired+'건 · 보류 '+b.held+'건'}</span></div><strong>${stock}</strong></div>
  ${b.runs.length?'<details class="bruns"><summary>처리한 원장 '+b.runs.length+'건 보기</summary>'+b.runs.map(r=>'<div>'+clockText(r.stamp)+' · '+modeName[r.mode]+action('read:'+r.id,'검토본','text')+'</div>').join('')+'</details>':'<p>이 시간대에 완료된 예약이 없어요.</p>'}
- <div class="bnote">공동 검토는 원장 한 건으로 집계해요. 수동 검토는 야간 실적에서 제외해요. 현재 증빙 추적 ${b.tracking}건.</div>
+ <div class="bnote">같은 원장을 함께 검토해도 예약은 1건이에요. 품목 검토는 회차별로 세고 수동 업무는 제외해요. 현재 증빙 추적 ${b.tracking}건.</div>
  </div></div></section>`
 }
 function briefEntry(e){
