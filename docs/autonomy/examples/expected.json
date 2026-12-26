@@ -1,0 +1,41 @@
+{
+  "cases": {
+    "BASE": [
+      95,
+      120000,
+      "WAIT_CREDIT"
+    ],
+    "CREDIT": [
+      95,
+      0,
+      "RECONCILED"
+    ],
+    "LOST_RETURN": [
+      100,
+      0,
+      "HOLD_EVIDENCE"
+    ],
+    "REWRITE": [
+      95,
+      0,
+      "HOLD_REVISION"
+    ],
+    "MISSING": [
+      95,
+      null,
+      "WAITING_SOURCE"
+    ],
+    "BAD_UNIT": [
+      null,
+      null,
+      "HOLD_UNIT"
+    ]
+  },
+  "individual": [
+    "Q15",
+    "Q16",
+    "Q17",
+    "Q18"
+  ],
+  "preserved": 19
+}

@@ -1,3 +1,10 @@
+> **이 브랜치에서 진행할 일 · SMAX² 자율업무판 · 2026-12-26 KST**  
+> [코덱스 시작점](CODEX_START.md) · [제품](docs/autonomy/PRODUCT.md) · [메뉴](docs/autonomy/SCREENS.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [개발 큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)
+> dev/smax-l4-l5에서 사용자가 자율업무 개발을 맡겼다면 CODEX_START.md부터 읽고 SQ-01의 현재 상태를 확인하세요. 아래 교육판과 RAG 이력은 이전 맥락입니다.
+> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 아래는 기존 문서와 운영 이력입니다.
+
+---
+
 > **2026-10-26 신규 제품 전략 — RAG Studio AX Edition (기존 SMAX SELF 우선순위·11/07 마감 유지):** 창업자가 `SMAX² 필수 표준화 + RAG Studio 정형 DB/문서 RAG/혼합 질의/대시보드 + SOVIA 선택형 감사`의 **장기 통합 상품 방향과 우선 고객 3개·RAG 사용 5개·목표 가격을 채택**. 상세 정본은 [RAG_STUDIO_AX_EDITION_MASTERPLAN_20261026.md](docs/RAG_STUDIO_AX_EDITION_MASTERPLAN_20261026.md). RAG 전담 Public `hibi89/RAG_STUDIO`에는 공개 가능 README/HANDOFF만 보존. **현재 통합 제품 미구현/미검증·미판매**, SMAX 독립 SELF 로드맵/비공개 소스 공개 금지/고객 자료 보호 정책 변경 없음.
 > **2026-10-25 사업성 검증 게이트(최신):** 제품 구현은 진행 중이지만 **실고객·매출·지속 수익·기업가치 증명은 없음**. **10종 가이드 ≠ 자동실행 10종**. 당장 실제 CSV 로컬업무 1종을 확실히 작동시키고 Windows/E2E/릴리스 QA를 통과한 뒤, **사용성 10명/첫 유료 3건**을 *제안 검증 목표*로 실험한다. 건당 5만원은 가격 가설, 월 150~200만원 매출에는 30~40건이나 순수익엔 더 필요. **시장을 검증하기 전 사업 확장/로고·굿즈 재동결 금지**. 최신 판정 기준: [사업 한계와 검증 메모](docs/BUSINESS_VIABILITY_LIMITATIONS_AND_VALIDATION_20261025.md). 사용자 승인 없는 상품게시/배포 금지. 개발 정본인 **frontend**의 최신 코드와 QA 차단 상태는 별도 확인.
 

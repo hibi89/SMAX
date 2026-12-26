@@ -1,3 +1,10 @@
+> **이 브랜치에서 진행할 일 · SMAX² 자율업무판 · 2026-12-26 KST**  
+> [코덱스 시작점](CODEX_START.md) · [제품](docs/autonomy/PRODUCT.md) · [메뉴](docs/autonomy/SCREENS.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [개발 큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)
+> 신규 자율업무판의 기능과 검증률은 UNASSESSED. 이 인계에서 SQ-01~09는 설계, A01~24 제품 인수는 NOT_RUN이다. 별도 소유자용 UI 시안과 합성 자료가 있다. 실고객 자료, 실제 AI 업무 실행, 외부 통신 연동, 소유자 Cloudflare 계정 배포, 출시 및 유료화는 미실행이다. 다음 작업은 SQ-01이다.
+> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 아래는 기존 문서와 운영 이력입니다.
+
+---
+
 # STATUS — 2026-10-25 KST
 
 | 항목 | 판정 | 비고 |

@@ -1,3 +1,10 @@
+> **이 브랜치에서 진행할 일 · SMAX² 자율업무판 · 2026-12-26 KST**  
+> [코덱스 시작점](CODEX_START.md) · [제품](docs/autonomy/PRODUCT.md) · [메뉴](docs/autonomy/SCREENS.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [개발 큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)
+> 이번 인계는 개발 준비다. 원격 HEAD와 지침 확인 후 SQ-01부터 구현한다. 합성 원장 BASE → 후속 CREDIT와 LOST_RETURN의 독립 재생 → 종료 후 복원이 먼저다. 새 코드와 시험 결과는 다음 회차부터 갱신한다. 기존 main, frontend, backend 및 전처리 브랜치를 덮어쓰지 않는다.
+> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 아래는 기존 문서와 운영 이력입니다.
+
+---
+
 # HANDOFF — 2026-10-25 KST
 
 ## 결정

@@ -1,0 +1,495 @@
+{
+  "synthetic": true,
+  "workspace": "DEMO",
+  "period": "2026-12",
+  "snapshots": [
+    {
+      "id": "BASE",
+      "previous": null,
+      "revision": 1,
+      "orders": [
+        {
+          "id": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "currency": "KRW",
+          "qty": 100,
+          "unit_price": 24000
+        }
+      ],
+      "receipts": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R11",
+          "qty": 60
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R12",
+          "qty": 40
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "RT1",
+          "qty": 5,
+          "returns": "R12"
+        }
+      ],
+      "invoices": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "I11",
+          "qty": 100
+        }
+      ]
+    },
+    {
+      "id": "CREDIT",
+      "previous": "BASE",
+      "revision": 2,
+      "orders": [
+        {
+          "id": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "currency": "KRW",
+          "qty": 100,
+          "unit_price": 24000
+        }
+      ],
+      "receipts": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R11",
+          "qty": 60
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R12",
+          "qty": 40
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "RT1",
+          "qty": 5,
+          "returns": "R12"
+        }
+      ],
+      "invoices": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "I11",
+          "qty": 100
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "C1",
+          "credits": "I11",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "id": "LOST_RETURN",
+      "previous": "BASE",
+      "revision": 2,
+      "orders": [
+        {
+          "id": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "currency": "KRW",
+          "qty": 100,
+          "unit_price": 24000
+        }
+      ],
+      "receipts": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R11",
+          "qty": 60
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R12",
+          "qty": 40
+        }
+      ],
+      "invoices": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "I11",
+          "qty": 100
+        }
+      ]
+    },
+    {
+      "id": "REWRITE",
+      "previous": "BASE",
+      "revision": 2,
+      "orders": [
+        {
+          "id": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "currency": "KRW",
+          "qty": 100,
+          "unit_price": 24000
+        }
+      ],
+      "receipts": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R11",
+          "qty": 60
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R12",
+          "qty": 40
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "RT1",
+          "qty": 5,
+          "returns": "R12"
+        }
+      ],
+      "invoices": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "I11",
+          "qty": 95
+        }
+      ]
+    },
+    {
+      "id": "MISSING",
+      "previous": "BASE",
+      "revision": 2,
+      "orders": [
+        {
+          "id": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "currency": "KRW",
+          "qty": 100,
+          "unit_price": 24000
+        }
+      ],
+      "receipts": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R11",
+          "qty": 60
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R12",
+          "qty": 40
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "RT1",
+          "qty": 5,
+          "returns": "R12"
+        }
+      ],
+      "invoices": null
+    },
+    {
+      "id": "BAD_UNIT",
+      "previous": "BASE",
+      "revision": 2,
+      "orders": [
+        {
+          "id": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "currency": "KRW",
+          "qty": 100,
+          "unit_price": 24000
+        }
+      ],
+      "receipts": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "BOX",
+          "unit_price": 24000,
+          "id": "R11",
+          "qty": 60
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "R12",
+          "qty": 40
+        },
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "RT1",
+          "qty": 5,
+          "returns": "R12"
+        }
+      ],
+      "invoices": [
+        {
+          "order": "PO-1042",
+          "line": "001",
+          "sku": "M-1042001",
+          "unit": "EA",
+          "unit_price": 24000,
+          "id": "I11",
+          "qty": 100
+        }
+      ]
+    }
+  ],
+  "inquiries": {
+    "anchor": {
+      "customer": "C01",
+      "order": "K01",
+      "body": "배송 조회",
+      "attachment": null,
+      "minute": 0,
+      "id": "Q00"
+    },
+    "followups": [
+      {
+        "id": "Q01",
+        "minute": 1,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q02",
+        "minute": 2,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q03",
+        "minute": 3,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q04",
+        "minute": 4,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q05",
+        "minute": 5,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q06",
+        "minute": 6,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q07",
+        "minute": 7,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q08",
+        "minute": 8,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q09",
+        "minute": 9,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q10",
+        "minute": 1,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q11",
+        "minute": 2,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q12",
+        "minute": 3,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q13",
+        "minute": 4,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q14",
+        "minute": 5,
+        "customer": "C01",
+        "order": "K01",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q15",
+        "minute": 6,
+        "customer": "C01",
+        "order": "K02",
+        "body": "배송 조회",
+        "attachment": null
+      },
+      {
+        "id": "Q16",
+        "minute": 7,
+        "customer": "C01",
+        "order": "K01",
+        "body": "환불 요청",
+        "attachment": null
+      },
+      {
+        "id": "Q17",
+        "minute": 8,
+        "customer": "C01",
+        "order": "K01",
+        "body": "취소",
+        "attachment": null
+      },
+      {
+        "id": "Q18",
+        "minute": 9,
+        "customer": "C01",
+        "order": "K01",
+        "body": "주소 변경",
+        "attachment": null
+      }
+    ]
+  }
+}
