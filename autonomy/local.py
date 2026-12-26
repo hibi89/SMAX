@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import csv, io, json, os, re, secrets, sqlite3, sys, webbrowser
-import moa, night, subprocess, time
+import moa, night, follow, subprocess, time
 
 HOME = Path(os.environ.get('LOCALAPPDATA',Path.home()))/'IL-LABS'/'SMAX-Square'
 HEADERS = '구분,전표,발주번호,행,품목,단위,수량,단가,참조'.split(',')
@@ -16,7 +16,7 @@ SAMPLE = """구분,전표,발주번호,행,품목,단위,수량,단가,참조
 청구,I11,P100,1,부품A,EA,100,24000,
 """
 POLICY='local.manual.v1:EA:KRW:read-selected-csv:save-local-review'
-VERSION=moa.digest(moa.HERE.joinpath('moa.py').read_bytes()+Path(__file__).read_bytes()+POLICY.encode()+Path(night.__file__).read_bytes())
+VERSION=moa.digest(moa.HERE.joinpath('moa.py').read_bytes()+Path(__file__).read_bytes()+POLICY.encode()+Path(night.__file__).read_bytes()+Path(follow.__file__).read_bytes())
 STEPS={('NONE','hire'):'DRAFT',('DRAFT','test'):'TESTED',
        ('TESTED','request'):'PENDING_APPROVAL',('PENDING_APPROVAL','approve'):'ACTIVE',
        ('ACTIVE','pause'):'PAUSED',('PAUSED','resume'):'ACTIVE'}
@@ -84,7 +84,7 @@ def connect(folder):
     CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,stamp TEXT,period TEXT,mode TEXT,version TEXT,
       approval INTEGER,result TEXT,checksum TEXT);
     """)
-    db.executescript(night.SCHEMA)
+    db.executescript(night.SCHEMA+follow.SCHEMA)
     return db
 
 def report(row):
@@ -104,6 +104,7 @@ def transact(folder,req):
             rev+=1
             db.execute("UPDATE employee SET state=?,rev=?,version=?",(state,rev,VERSION))
             db.execute("INSERT INTO events VALUES(?,?,?,?)",(rev,'reset',now(),VERSION))
+        follow.migrate(db,sys.modules[__name__])
         if action=='read':
             row=db.execute('SELECT * FROM jobs WHERE id=?',(req.get('id'),)).fetchone()
             if not row:
@@ -113,7 +114,11 @@ def transact(folder,req):
         if action not in ('state','wake'):
             if req.get('rev')!=rev or req.get('version')!=VERSION:
                 raise ValueError('권한 또는 버전이 바뀌었어요. 새로고침하세요.')
-            if action in night.COMMANDS:
+            if action=='follow' or (action=='ack' and req['id']<0):
+                if action=='follow' and state!='ACTIVE':
+                    raise ValueError('위임을 먼저 활성화하세요.')
+                follow.decide(db,sys.modules[__name__],req,now())
+            elif action in night.COMMANDS:
                 if state!='ACTIVE' and action not in ('cancel','stopdaily','ack'):
                     raise ValueError('위임을 먼저 활성화하세요.')
                 night.change(db,folder,req,rev,VERSION,night.instant())
@@ -127,8 +132,13 @@ def transact(folder,req):
                 period=req.get('period','')
                 if mode not in ('sample','file') or not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])',period):
                     raise ValueError('업무 구분과 정산 월을 확인하세요.')
-                batch,lines=compute(SAMPLE if mode=='sample' else req.get('text'))
-                selected=moa.digest(moa.encode([VERSION,mode,period,batch]).encode())
+                samples={'base':SAMPLE,'credit':SAMPLE+'감액,C1,P100,1,부품A,EA,5,24000,I11',
+                         'lost':'\n'.join(r for r in SAMPLE.splitlines() if not r.startswith('반품,')),
+                         'rewrite':SAMPLE.replace('청구,I11,P100,1,부품A,EA,100','청구,I11,P100,1,부품A,EA,95')}
+                batch,lines=compute(samples[req.get('scenario','base')] if mode=='sample' else req.get('text'))
+                fingerprint=moa.digest(moa.encode([VERSION,mode,period,batch]).encode())
+                head=db.execute('SELECT * FROM manual_head WHERE scope=? AND period=?',(mode,period)).fetchone()
+                selected=head['job'] if head and head['fingerprint']==fingerprint else secrets.token_hex(32)
                 stamp=now()
                 raw=moa.encode(dict(id=selected,mode=mode,period=period,created=stamp,lines=lines,
                                     employee='moa',policy=POLICY,version=VERSION,approval=rev,payments=0))
@@ -136,7 +146,10 @@ def transact(folder,req):
                     raise ValueError('위임 변경')
                 db.execute('INSERT OR IGNORE INTO jobs VALUES(?,?,?,?,?,?,?,?)',
                            (selected,stamp,period,mode,VERSION,rev,raw,moa.digest(raw.encode())))
-                report(db.execute('SELECT * FROM jobs WHERE id=?',(selected,)).fetchone())
+                checked=report(db.execute('SELECT * FROM jobs WHERE id=?',(selected,)).fetchone())
+                if not head or head['job']!=selected:
+                    db.execute('INSERT OR REPLACE INTO manual_head VALUES(?,?,?,?)',(mode,period,fingerprint,selected))
+                    follow.observe(db,sys.modules[__name__],checked)
             elif (state,action) in STEPS:
                 if action=='test':
                     for suffix,expected in [('',120000),('감액,C1,P100,1,부품A,EA,5,24000,I11',0)]:
@@ -199,7 +212,7 @@ def server(folder=HOME):
     payload=moa.encode(dict(period=data['period'],cases=moa.review(data),catalog=catalog,
                             local=True,sample=SAMPLE)).replace('<',r'\u003c')
     page=template.replace('/*STYLE*/',(moa.HERE/'square.css').read_text(encoding='utf8'))
-    scripts='\n'.join((moa.HERE/f).read_text(encoding='utf8') for f in ['square.js','morning.js','local.js'])
+    scripts='\n'.join((moa.HERE/f).read_text(encoding='utf8') for f in ['square.js','morning.js','follow.js','local.js'])
     page=page.replace('/*PAYLOAD*/',payload).replace('/*APP*/',scripts).encode()
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):

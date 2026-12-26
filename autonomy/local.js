@@ -1,5 +1,5 @@
 const names={NONE:'채용 전',DRAFT:'위임 초안',TESTED:'시험 통과',PENDING_APPROVAL:'승인 대기',ACTIVE:'업무 가능',PAUSED:'일시 정지'}
-const verbs={schedule:'예약 등록',cancel:'예약 취소',ack:'결정함 확인',retry:'자료 재확인',stopdaily:'반복 종료',hire:'모아 채용',test:'합성 시험 통과',request:'권한 검토 요청',approve:'수동 위임 승인',pause:'업무 정지',resume:'업무 재개',reset:'버전 변경 · 재시험 필요'}
+const verbs={follow:'추가 증빙 확인',schedule:'예약 등록',cancel:'예약 취소',ack:'결정함 확인',retry:'자료 재확인',stopdaily:'반복 종료',hire:'모아 채용',test:'합성 시험 통과',request:'권한 검토 요청',approve:'수동 위임 승인',pause:'업무 정지',resume:'업무 재개',reset:'버전 변경 · 재시험 필요'}
 const reasons={WAIT_CREDIT:'감액 확인 필요',CHECK_SHORT:'청구 부족 확인',RECONCILED:'금액 일치',HOLD_QUANTITY:'발주 초과',EMPTY:'순수량 없음'}
 const sessionKey='smax-local-'+location.port
 if(location.hash.startsWith('#key=')){
@@ -28,7 +28,7 @@ function localMarket(){
 }
 function jobList(){
  if(!office.jobs.length)return '<p>아직 맡긴 정산이 없어요.</p>'
- return office.jobs.map(j=>j.damaged?'<p>저장본 손상 · 열람 차단</p>':`<button class="option" data-local="read:${j.id}"><span><b>${j.period} · ${modeName[j.mode]}</b><small>${eventTime(j.stamp)} · ${j.count}개 발주행</small></span><span class="pill ${j.open?'warn':'green'}">확인 ${j.open}건</span>${icon('chev')}</button>`).join('')
+ return office.jobs.map(j=>j.damaged?'<p>저장본 손상 · 열람 차단</p>':`<button class="option" data-local="read:${j.id}"><span><b>${j.period} · ${modeName[j.mode]}</b><small>${eventTime(j.stamp)} · ${j.count}개 발주행</small></span><span class="pill ${j.open?'warn':'green'}">파일 차이 ${j.open}건</span>${icon('chev')}</button>`).join('')
 }
 function assignment(){
  const month=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7)
@@ -37,7 +37,7 @@ function assignment(){
  <label>정산 월　<input id="month" type="month" value="${month}" required></label>
  <label class="drop">내 PC에서 CSV 선택<input type="file" id="ledger" accept=".csv"></label>
  <div class="actions">${action('file','선택한 파일 검토','primary')}${action('sample','합성 예제로 맡기기')}</div>
- <details><summary>입력 양식과 저장 범위</summary><p>UTF-8 CSV · 최대 500행, 250 KB · 원화 공급가 · EA · 양의 정수. 발주 전표는 발주번호와 동일하게, 반품은 원입고를, 감액은 원청구를 참조하세요. 모든 발주행에 입고와 청구가 필요해요.</p><p>원본을 수정하거나 외부로 보내지 않아요. 전표 정보가 이 PC의 검토본에 남아요. 같은 월의 같은 파일은 기존 결과를 열어요. 다른 파일은 별도 건으로 검토하며 이전 파일의 소실이나 변경을 자동 판정하지 않아요.</p></details></div>`
+ ${samples()}<details><summary>입력 양식과 저장 범위</summary><p>UTF-8 CSV · 최대 500행, 250 KB · 원화 공급가 · EA · 양의 정수. 발주 전표는 발주번호와 동일하게, 반품은 원입고를, 감액은 원청구를 참조하세요. 모든 발주행에 입고와 청구가 필요해요.</p><p>원본을 수정하거나 외부로 보내지 않아요. 전표 정보가 이 PC의 검토본에 남아요. 같은 월의 같은 파일은 기존 결과를 열어요. 같은 정산 월·발주번호·행을 후속 자료로 연결해요. 같은 발주행의 전표를 빠짐없이 넣어 주세요.</p></details></div>`
 }
 function officePage(){
  const state=office.state, active=state==='ACTIVE'
@@ -70,7 +70,7 @@ function drawOffice(){
 }
 function showReport(r){
  lastReport=r
- dialog('정산 검토본 · '+r.period,`<p>${modeName[r.mode]} · ${eventTime(r.created)}<br>파일 안의 대조만 확인했어요. 지급 실행 없음.</p>`+
+ dialog('정산 검토본 · '+r.period,`<p>${modeName[r.mode]} · ${eventTime(r.created)}<br>개별 파일 검산 · 지급 실행 없음</p>${matchReport(r)}`+
  r.lines.map(l=>`<div class="paper"><span class="pill">${reasons[l.status]||'확인 필요'}</span><h3>${esc(l.order)} / ${esc(l.line)} · ${esc(l.sku)}</h3>
  <b class="blue">${l.difference>0?'+':''}${won(l.difference)}</b><p>발주 ${l.ordered}개 · 순입고 ${l.net}개 × ${won(l.price)}<br>청구 ${won(l.bill)} − 입고 ${won(l.due)}</p>
  <details><summary>근거 전표 ${l.proof.length}개</summary>${l.proof.map(d=>'<div class="detail">'+esc(d.id)+' · '+(d.returns?'반품 ← '+esc(d.returns):d.credits?'감액 ← '+esc(d.credits):d.source==='receipts'?'입고':'청구')+' · '+d.qty+'개</div>').join('')}</details></div>`).join('')+action('export','검토본 저장 (JSON)','primary'))
@@ -84,6 +84,7 @@ document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-local]')
  if(!el||working)return
  const [cmd,id]=el.dataset.local.split(':')
+ if(cmd==='timeline')return timeline(caseById(id))
  if(cmd==='plan')return plan()
  if(cmd==='scope')return dialog('모아 · 수동 위임 승인',scope+'<p>전표와 금액은 이 Windows 계정에 암호화 없이 저장돼요. 공유 PC에서는 예제만 사용하세요.</p><p>선택한 원화 CSV 한 건씩 검토합니다. 이 PC에 전표와 결과를 저장하며 정지하거나 버전이 바뀔 때까지 위임이 유지돼요. 예약은 별도 승인이 필요합니다.</p>'+action('approve','이 범위로 승인','primary'))
  if(cmd==='assign'){ $('#ledger').scrollIntoView({block:'center'});$('#ledger').focus();return }
@@ -94,6 +95,16 @@ document.addEventListener('click',async e=>{
  try{
   if(cmd==='read')return showReport(await api('read',{id}))
   let args={},actionName=cmd
+  if(cmd==='follow')args={id:Number(id)}
+  if(cmd==='trial'){
+   const [cid,scenario]=id.split('_')
+   actionName='run'
+   args={mode:'sample',scenario,period:caseById(cid).period}
+  }
+  if(cmd==='scenario'){
+   actionName='run'
+   args={mode:'sample',scenario:id,period:$('#month').value}
+  }
   if(cmd==='schedule')args=await scheduleFields()
   if(['cancel','ack','retry'].includes(cmd))args={id:Number(id)}
   if(cmd==='file'||cmd==='sample'){
@@ -108,7 +119,7 @@ document.addEventListener('click',async e=>{
   if(cmd==='schedule')location.hash='/work'
   if(cmd==='hire')location.hash='/people'
   draw()
-  if(office.selected)showReport(await api('read',{id:office.selected}))
+  if(office.selected&&cmd!=='trial')showReport(await api('read',{id:office.selected}))
  }catch(err){
   dialog('처리하지 못했어요','<p>'+esc(err.message)+'</p>'+action('state','최신 상태 불러오기'))
  }finally{working=false;el.disabled=false}
@@ -124,7 +135,7 @@ async function refreshNight(){
  try{
   const next=await api('state')
   if(working||office!==prior||modal.open||!$('.dawn'))return
-  const changed=(x)=>JSON.stringify([x.rev,x.night.items,x.night.tasks,x.night.daily,x.jobs])
+  const changed=(x)=>JSON.stringify([x.rev,x.night.items,x.night.cases,x.night.tasks,x.night.daily,x.jobs])
   const updated=changed(prior)!==changed(next)
   const focused=document.activeElement
   if(updated&&(!$('#ledger')||!$('#ledger').files.length)&&!focused.matches('select,input,button,a')){

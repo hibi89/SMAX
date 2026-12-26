@@ -39,3 +39,5 @@ button:disabled{opacity:.6}input[type=file]{width:100%}
 .planner p{font-size:15px;color:#415373}.planner input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.card .sub{overflow-wrap:anywhere}.planner .primary{width:100%}
 @media(max-width:720px){.dawn{padding:16px}.dawn h2{font-size:23px}.dawn .actions{margin:8px 0}}
 .nightItem{justify-content:space-between;flex-wrap:wrap}.nightItem p{margin:4px 0;color:#2055ea;font-weight:700}
+
+.trial{padding:12px 15px;margin-top:16px;background:#f4f7fd;border-radius:12px}.trial .text{background:transparent;padding:5px 0}.trial .actions{column-gap:20px}.caseRow .actions{flex-wrap:wrap}.caseRow .actions button{min-height:40px}

@@ -11,7 +11,7 @@ function morning(){
  return `<div class="dawn">
  <div class="row"><span class="inline"><span class="sun">☀</span> 모아의 아침 브리핑</span>${action('state','새로고침','text')}</div>
  <h2>${count?'직접 확인할 일 '+count+'건':'결정할 일이 없어요.'}</h2>
- <div class="row"><span>누적 예약 완료 ${done}회 · ${next?'다음 확인 '+clockText(next)+' KST':'대기 중인 예약 없음'}</span>
+ ${caseCounts()}<div class="row"><span>누적 예약 완료 ${done}회 · ${next?'다음 확인 '+clockText(next)+' KST':'대기 중인 예약 없음'}</span>
  <div class="actions">${route!=='decisions'?link('decisions','결정함 열기','btn'):''}${office.state==='ACTIVE'?action('plan','예약 만들기','primary'):''}</div></div>
  <div class="row"><small>${status} · 마지막 확인 ${clockText(n.beat)}</small>${next&&office.state==='ACTIVE'&&!alive?action('wake','다시 연결','text'):''}</div>
  </div>`
@@ -25,13 +25,13 @@ function agenda(){
  '<p class="sub">매일 입력 폴더 · %LOCALAPPDATA%&#92;IL-LABS&#92;SMAX-Square&#92;inbox</p>')
 }
 function decisions(){
- return cards('미확인 항목',(office.night.items.map(v=>`<div class="detail nightItem">
+ return cards('미확인 항목',(office.night.items.map(v=>v.caseId?caseRow(caseById(v.caseId)):`<div class="detail nightItem">
  <div><small>${clockText(v.due)} · ${modeName[v.kind]}</small>
  <h3>${esc(reasons[v.reason]||v.reason)}</h3>
  ${v.job?'<p>'+esc(v.order)+' / '+esc(v.ref)+' · '+(v.amount>0?'+':'')+won(v.amount)+'</p>':''}
  </div><div class="actions">${v.job?action('read:'+v.job,'전표 근거'):v.kind==='daily'&&v.line===-1&&office.state==='ACTIVE'?action('retry:'+v.slot,'파일 다시 확인'):''}
- ${action('ack:'+v.id,'확인 완료')}</div></div>`).join('')||'<p>예약 검토에서 남은 예외가 없어요.</p>')+
- '<small>확인 완료는 목록에서만 정리합니다. 지급 승인이나 차액 해소가 아닙니다.</small>')
+ ${action('ack:'+v.id,'확인 완료')}</div></div>`).join('')||'<p>남은 정산 예외가 없어요.</p>')+
+ '<small>추가 증빙 확인은 다음 원장이 들어올 때까지 모아가 추적해요. 확인 완료는 읽음 처리이며 지급 승인이 아닙니다.</small>')+trails()
 }
 function plan(){
  const dt=new Date(Date.now()+9*3600000+120000).toISOString().slice(0,16)

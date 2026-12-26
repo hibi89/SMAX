@@ -1,7 +1,7 @@
 """Local KST settlement queue. One transaction per tick, no network."""
 from datetime import datetime, timezone, timedelta
 from contextlib import closing
-import hashlib
+import hashlib, follow
 import os
 import stat
 
@@ -151,9 +151,7 @@ def tick(engine,folder,at=None):
             checked=engine.report(db.execute('SELECT * FROM jobs WHERE id=?',(job,)).fetchone())
             if checked['lines']!=lines or db.execute('SELECT state,rev,version FROM employee').fetchone()[:]!=('ACTIVE',rev,version):
                 raise ValueError('검증 실패')
-            for idx,line in enumerate(lines):
-                if line['status'] not in ('RECONCILED','EMPTY'):
-                    db.execute('INSERT INTO inbox(slot,line,reason) VALUES(?,?,?)',(row['id'],idx,line['status']))
+            follow.observe(db,engine,checked)
             db.execute("UPDATE queue SET status='done',finished=?,job=?,source=NULL WHERE id=?",(ts,job,row['id']))
         return bool(daily or db.execute("SELECT 1 FROM queue WHERE status='pending'").fetchone())
 
@@ -171,5 +169,11 @@ def summary(db,engine):
             except (ValueError,TypeError,IndexError,KeyError):
                 item.update(reason='저장본 손상 · 검토 필요',job=None)
         items.append(item)
-    return dict(tasks=tasks,items=items,daily=next(iter(db.execute('SELECT due FROM recurrence')),[None])[0],
+    cases=follow.summary(db)
+    for c in cases:
+        if c['phase']=='OPEN':
+            items.append(dict(id=c['token'],caseId=c['id'],line=0,reason=c['reason'],
+                              due=c['stamp'],kind=c['scope'],job=c['latest'],order=c['po'],
+                              ref=c['ref'],amount=c['amount']))
+    return dict(tasks=tasks,items=items,cases=cases,daily=next(iter(db.execute('SELECT due FROM recurrence')),[None])[0],
                 beat=next(iter(db.execute('SELECT beat FROM clock')),[None])[0],now=stamp(instant()))
