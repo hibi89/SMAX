@@ -67,7 +67,7 @@ export function compute(text){
 }
 export function log(s,c,phase,detail,stamp,actor='모아'){
  Object.assign(c,{phase,detail,stamp,token:-(++s.uid)})
- c.history.push({phase,detail,stamp,actor,job:c.latest,amount:c.amount})
+ c.history.push({phase,reason:c.reason,detail,stamp,actor,job:c.latest,amount:c.amount})
 }
 export function observe(s,report,scope,at){
  const {period,id,created}=report

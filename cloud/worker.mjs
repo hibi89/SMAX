@@ -2,7 +2,8 @@ import {compute,check,log,observe,examples,sample} from './engine.mjs'
 import {connect,disconnect,publicInbox,ingest} from './inbox.mjs'
 const origin='https://smax-square.pages.dev'
 import {parseBundle,collaborate,stockAction,demos} from './stock.mjs'
-const version='cloud-3'
+import {rememberRun,nightWindow} from './brief.mjs'
+const version='cloud-4'
 const kst=time=>new Date(time+32400000).toISOString().slice(0,19)+'+09:00'
 const ms=d=>Date.parse(d)
 const period=p=>check(typeof p==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(p),'정산 월을 확인하세요.')
@@ -12,7 +13,7 @@ export const fresh=()=>({state:'NONE',events:[],cases:[],jobs:[],tasks:[],items:
 function view(s,rev,beat,now,selected){
  const {state,events,jobs,items,cases,daily,tasks,files}=s
  const stock=(s.stockCases||[]).map(({signature,at,...c})=>({...c,current:!!signature}))
- return {version,state,events,jobs,rev,selected,panda:!!s.panda,stock,night:{now,beat,inbox:publicInbox(s),items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
+ return {version,state,events,jobs,rev,selected,panda:!!s.panda,stock,night:{now,beat,runs:s.runs||[],inbox:publicInbox(s),items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
  cases:cases.map(({base,last,at,watch,...c})=>c),daily,files:Object.keys(files).sort(),tasks:tasks.map(({source,...t})=>t)}}
 }
 function review(s,text,mode,p,stamp,at){
@@ -22,6 +23,7 @@ function review(s,text,mode,p,stamp,at){
  const report={id:crypto.randomUUID(),lines,period:p,created:stamp,mode,payments:0,version,employee:'moa'}
  observe(s,report,scope,at)
  collaborate(s,bundle,report,scope,at)
+ rememberRun(s,report)
  s.jobs.unshift({id:report.id,period:p,mode,stamp,count:lines.length,open:lines.filter(l=>!['EMPTY','RECONCILED'].includes(l.status)).length})
  s.jobs.length=Math.min(s.jobs.length,150)
  delete s.heads[key]
@@ -208,6 +210,20 @@ export default {
   }
   const {body,seq,beat}=await env.DB.prepare('SELECT * FROM office WHERE id=?').bind(id).first()
   const s={...fresh(),...JSON.parse(body)}
+  // Older jobs have no inventory counters. Read only this company's overnight summaries.
+  const {start,end}=nightWindow(kst(time))
+  const indexed=new Set((s.runs||[]).map(r=>r.id))
+  const legacy=s.jobs.filter(j=>['once','daily','demo'].includes(j.mode)&&!indexed.has(j.id)&&j.inventory==null&&ms(j.stamp)>=start&&ms(j.stamp)<end)
+  if(legacy.length){
+   const rows=await env.DB.prepare(`SELECT id, json_array_length(body,'$.inventory') AS paired,
+     (SELECT count(*) FROM json_each(reports.body,'$.inventory') WHERE json_type(value,'$.stock')='object') AS stock,
+     (SELECT count(*) FROM json_each(reports.body,'$.inventory') WHERE json_extract(value,'$.status')='HOLD') AS held
+     FROM reports WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(legacy.map(j=>id+'/'+j.id))).all()
+   for(const j of legacy){
+    const row=rows.results.find(x=>x.id===id+'/'+j.id)
+    if(row)Object.assign(j,{paired:row.paired!=null,inventory:row.stock,held:row.held})
+   }
+  }
   if(['state','wake'].includes(r.action))return json(view(s,seq,beat,kst(time)))
   if(r.rev!==seq||r.version!==version)return json({error:'최신 상태를 불러온 후 다시 확인하세요.'},409)
   try{

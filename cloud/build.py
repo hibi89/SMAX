@@ -112,6 +112,18 @@ page=page.replace('</style>',(root/'panda.css').read_text('utf8')+'</style>')
 import subprocess
 template=subprocess.check_output(['node','--input-type=module','-e',"import {template} from './stock.mjs'; process.stdout.write(template)"],cwd=root).decode('utf8')
 js+='\nconst stockTemplate='+json.dumps(template)+'\n'+(root/'inbox.js').read_text('utf8')+'\n'+(root/'panda.js').read_text('utf8')
+replace("if(cmd==='pandaHire')","""if(cmd==='briefRow')return briefRow(id)
+ if(cmd==='demoBrief'||cmd==='liveBrief'){exampleView=cmd==='demoBrief';draw();return}
+ if(cmd==='pandaHire')""")
+replace("if(route==='reports')return '<h1>경영 보고서</h1>'+ledger", "if(route==='reports')return briefing()+ledger")
+replace('<h1>${menus[route]}</h1>${active||office.night.tasks.length||office.night.daily?morning():""}', '''${route==='home'?briefing():'<h1>'+menus[route]+'</h1>'+((active||office.night.tasks.length||office.night.daily)?morning():'')}''')
+replace("$('.dawn').outerHTML=updated?", """if($('.brief')){if(!updated&&!$('.brief').contains(focused)&&!$('.brief details[open]'))$('.brief').outerHTML=briefing()
+   else if(updated&&!$('.brief .notice'))$('.brief').insertAdjacentHTML('afterbegin','<div class="notice">'+action('state','바뀐 업무 확인')+'</div>')
+   return}
+   $('.dawn').outerHTML=updated?""")
+replace("if(updated&&(!$('#ledger')", "if(updated&&!$('.brief details[open]')&&(!$('#ledger')")
+page=page.replace('</style>',(root/'brief.css').read_text('utf8')+'</style>')
+js+='\n'+(root/'brief.mjs').read_text('utf8').replace('export function ','function ')+'\n'+(root/'brief.js').read_text('utf8')
 public=root/'dist'
 public.mkdir(exist_ok=True)
 (public/'index.html').write_text(page.replace('/*APP*/',js),encoding='utf8')
