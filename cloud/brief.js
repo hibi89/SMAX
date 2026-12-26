@@ -31,7 +31,7 @@ function briefing(){
  <div>야간 예약 완료 <b>${b.runs.length}건</b>　·　지금 발주 검토 <b>${b.drafts}건</b></div></div></div>
  <div class="bstatus"><span><i class="${b.silent||b.late||office.state==='PAUSED'?'caution':''}"></i>${tag}${b.next?'　·　다음 '+clockText(b.next):''}</span>
  <span>${kstLabel(b.now).slice(-5)} 기준　${action('state','새로고침','text')}</span></div>
- <div class="bcols"><div class="bpanel">
+ ${auditPanel()}<div class="bcols"><div class="bpanel">
  <div class="btitle"><h2>지금 결정할 일</h2><strong>${count}</strong></div>
  ${count?b.entries.map(briefEntry).join(''):'<p>현재 확인을 기다리는 항목이 없어요.</p>'}
  <div class="bnote">기간과 관계없이 열린 건만 표시해요. 내부 승인은 주문이나 결제를 실행하지 않아요.</div></div>
@@ -71,4 +71,13 @@ function briefRow(token){
  const r=c.row
  const buttons=office.state!=='ACTIVE'?'':r.status==='REQUEST'?action('approveDraft:'+token,r.qty+'개 내부 승인','primary')+action('rejectDraft:'+token,'반려'):r.status==='HOLD'?'':action('stockAck:'+token,'확인 완료')
  dialog('재고 검토 · '+c.period+(c.scope==='demo'?' · 합성 예제':''),inventoryRow(r)+'<p>내부 승인 후에도 실제 발주나 송금은 일어나지 않아요.</p><div class="actions">'+buttons+action('read:'+c.job,'원장 보기')+'</div>')
+}
+function auditPanel(){
+ const labels={approve:'모아 위임',pandaOn:'판다 협업 동의',pandaOff:'판다 협업 종료',pause:'위임 중단',resume:'위임 재개',approveDraft:'발주안 내부 승인',rejectDraft:'발주안 반려',stockAck:'재고 확인',ack:'정산 확인',follow:'추적 위임',run:'수동 검토',tick:'예약 점검',schedule:'예약 동의',receive:'원장 수신',connect:'수신 연결',disconnect:'수신 해제',cancel:'예약 취소',stopdaily:'반복 종료',hire:'직원 추가',test:'합성 시험',request:'위임 요청',stage:'자료 등록',unstage:'등록 해제',retry:'다시 시도'}
+ const events=(office.sovia||[]).filter(x=>x.mode?exampleView===['demo','sample'].includes(x.mode):true)
+ const last=events[0]
+ const title=x=>esc(labels[x.action]||'상태 변경')+(x.cost!=null?' · '+esc(x.sku)+' '+x.qty+'개 / '+won(x.cost):x.proof?' · 전표 '+x.proof+'건'+(x.inventory!=null?' / 재고 '+x.inventory+'종':''):'')
+ return '<details class="sovia"><summary><b>S0V1A</b><span>'+(last?'기록 대조 완료　'+title(last):'이 화면에 표시할 검증 기록 없음')+'</span></summary><div><p>모아 · '+(office.state==='ACTIVE'?'정산·추적':'실행 중지')+'　판다 · '+(office.panda&&office.state==='ACTIVE'?'재고·발주안 작성':'실행 중지')+'　두 직원 모두 송금·실발주 권한 없음</p>'+
+ events.map(x=>'<div class="srow"><small>'+esc(kstLabel(Date.parse(x.stamp)))+'　'+esc(x.actor)+'</small><strong>'+title(x)+'</strong>'+(x.job?action('read:'+x.job,'근거 보기','text'):'')+'</div>').join('')+
+ '<small>최근 24개 변경 중 선택한 업무와 공통 설정을 보여줘요. 도입 이전 기록은 소급 검증하지 않아요.</small></div></details>'
 }

@@ -1,9 +1,10 @@
+import {audit,auditKey,checkedState,checkedReport,digest as sealReport} from './sovia.mjs'
 import {compute,check,log,observe,examples,sample} from './engine.mjs'
 import {connect,disconnect,publicInbox,ingest} from './inbox.mjs'
 const origin='https://smax-square.pages.dev'
 import {parseBundle,collaborate,stockAction,demos} from './stock.mjs'
 import {rememberRun,nightWindow} from './brief.mjs'
-const version='cloud-4'
+const version='cloud-5'
 const kst=time=>new Date(time+32400000).toISOString().slice(0,19)+'+09:00'
 const ms=d=>Date.parse(d)
 const period=p=>check(typeof p==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(p),'정산 월을 확인하세요.')
@@ -13,7 +14,7 @@ export const fresh=()=>({state:'NONE',events:[],cases:[],jobs:[],tasks:[],items:
 function view(s,rev,beat,now,selected){
  const {state,events,jobs,items,cases,daily,tasks,files}=s
  const stock=(s.stockCases||[]).map(({signature,at,...c})=>({...c,current:!!signature}))
- return {version,state,events,jobs,rev,selected,panda:!!s.panda,stock,night:{now,beat,runs:s.runs||[],inbox:publicInbox(s),items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
+ return {sovia:s.sovia||[],version,state,events,jobs,rev,selected,panda:!!s.panda,stock,night:{now,beat,runs:s.runs||[],inbox:publicInbox(s),items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
  cases:cases.map(({base,last,at,watch,...c})=>c),daily,files:Object.keys(files).sort(),tasks:tasks.map(({source,...t})=>t)}}
 }
 function review(s,text,mode,p,stamp,at){
@@ -156,10 +157,15 @@ export async function change(s,r,time){
  s.events=s.events.slice(0,8)
  return {}
 }
-async function save(db,id,seq,s,report){
+async function save(db,id,seq,s,report,request={action:'receive'},stamp=kst(Date.now())){
+ const prior=await db.prepare('SELECT body,seq FROM office WHERE id=?').bind(id).first()
+ check(prior.seq===seq,'업무가 변경됐어요. 다시 확인하세요.')
+ const before={...fresh(),...await checkedState(db,id,seq,prior.body)}
+ const receipt=await audit(db,id,seq,before,s,report,request,stamp)
  const body=JSON.stringify(s)
  check(new TextEncoder().encode(body).length<1550000,'클라우드 저장 한계에 접근했어요. 추가 등록을 중단하고 검토본을 보관하세요.')
- const ops=[]
+ const ops=[db.prepare('INSERT INTO reports SELECT ?,? FROM office WHERE id=? AND seq=?').bind(auditKey(id,seq+1),receipt,id,seq)]
+ if(report)ops.push(db.prepare('INSERT INTO reports SELECT ?,? FROM office WHERE id=? AND seq=?').bind('proof:'+id+':'+report.id,await sealReport(JSON.stringify(report)),id,seq))
  if(report)ops.push(db.prepare('INSERT INTO reports SELECT ?,? FROM office WHERE id=? AND seq=?').bind(id+'/'+report.id,JSON.stringify(report),id,seq))
  ops.push(db.prepare('UPDATE office SET body=?,seq=seq+1 WHERE id=? AND seq=?').bind(body,id,seq))
  const result=await db.batch(ops)
@@ -173,7 +179,7 @@ export default {
    const s=JSON.parse(body)
    if(s.state!=='ACTIVE')continue
    const result=tick(s,time)
-   if(result)await save(env.DB,id,seq,s,result.report)
+   if(result)try{await save(env.DB,id,seq,s,result.report,{action:'tick'},kst(time))}catch{console.error('Scheduled write held',seq)}
   }
  },
  async fetch(req,env){
@@ -205,11 +211,14 @@ export default {
   }
   const time=Date.now()
   if(r.action==='read'){
-   const row=await env.DB.prepare('SELECT body FROM reports WHERE id=?').bind(id+'/'+r.id).first()
-   return row?json(JSON.parse(row.body)):json({},404)
+   try{
+    const raw=await checkedReport(env.DB,id,r.id)
+    return raw?json(JSON.parse(raw)):json({},404)
+   }catch{return json({error:'S0V1A · 원본 검토본 대조 실패'},409)}
   }
   const {body,seq,beat}=await env.DB.prepare('SELECT * FROM office WHERE id=?').bind(id).first()
-  const s={...fresh(),...JSON.parse(body)}
+  let s
+  try{s={...fresh(),...await checkedState(env.DB,id,seq,body)}}catch{return json({error:'S0V1A · 검증 원본을 확인할 수 없어 업무를 보류했어요.'},409)}
   // Older jobs have no inventory counters. Read only this company's overnight summaries.
   const {start,end}=nightWindow(kst(time))
   const indexed=new Set((s.runs||[]).map(r=>r.id))
@@ -228,10 +237,10 @@ export default {
   if(r.rev!==seq||r.version!==version)return json({error:'최신 상태를 불러온 후 다시 확인하세요.'},409)
   try{
    const {report,selected,token}=await change(s,r,time)
-   await save(env.DB,id,seq,s,report)
+   await save(env.DB,id,seq,s,report,r,kst(time))
    const data=view(s,seq+1,beat,kst(time),report?.id||selected)
    if(token)data.inboxToken=id+'.'+token
    return json(data)
-  }catch(e){return json({error:/^[가-힣]|^UTF/.test(e.message)?e.message:'저장 실패 · 입력과 연결을 확인하세요.'},400)}
+  }catch(e){return json({error:/^[가-힣]|^UTF|^S0V1A/.test(e.message)?e.message:'저장 실패 · 입력과 연결을 확인하세요.'},400)}
  }
 }

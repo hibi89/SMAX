@@ -76,7 +76,7 @@ export function assess({lines,moves=[],stocks=new Map()}){
   const excess=Math.max(0,available-limit)
   Object.assign(row,{price,available,need,full,excess,qty:quantity,cost,
    status:need&&excess?'HOLD':need?(quantity?'REQUEST':'BUDGET'):excess?'EXCESS':'OK'})
-  if(need&&excess)issues.push('신규 수요와 재고 상한을 함께 검토하세요.')
+  if(need&&excess){row.qty=row.cost=0;issues.push('신규 수요와 재고 상한을 함께 검토하세요.')}
  }
  return result
 }
