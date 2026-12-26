@@ -1,3 +1,5 @@
+> 2026-12-26 · [모아 정산 검토](docs/autonomy/MOA-01.md) · 로컬 구현 539e7f0 · SQ-01/02 개발 중. python autonomy/moa.py 실행. 개발 시험 6개, 기존 6개, Edge 3화면 통과. 독립 인수 NOT_RUN, 완성률 UNASSESSED, 미배포. 다음은 결정 보존과 복구 시험. 아래는 이전 기록.
+
 > **SMAX² 통합판 · 2026-12-26 KST · dev/smax-l4-l5**  
 > [시작](CODEX_START.md) · [통합 설계](docs/autonomy/PRODUCT.md) · [화면](docs/autonomy/SCREENS.md) · [내장 마켓](docs/autonomy/MARKET.md) · [업무와 팀 실험](docs/autonomy/WORK.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)  
 > 자율업무판은 설계 v2다. SQ-01~17은 설계된 작업이며 첫 구현은 SQ-01이다. A01~44 제품 시험은 NOT_RUN이다. 합성 자료와 문서의 일관성 검사는 제품 인수와 구분한다. 구현률·검증률은 UNASSESSED다. 실고객 자료, 실제 업무 실행, 외부 연동·과금·출시·배포는 미실행이다.  
