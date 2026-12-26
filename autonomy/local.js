@@ -1,5 +1,5 @@
 const names={NONE:'채용 전',DRAFT:'위임 초안',TESTED:'시험 통과',PENDING_APPROVAL:'승인 대기',ACTIVE:'업무 가능',PAUSED:'일시 정지'}
-const verbs={hire:'모아 채용',test:'합성 시험 통과',request:'권한 검토 요청',approve:'수동 위임 승인',pause:'업무 정지',resume:'업무 재개',reset:'버전 변경 · 재시험 필요'}
+const verbs={schedule:'예약 등록',cancel:'예약 취소',ack:'결정함 확인',retry:'자료 재확인',stopdaily:'반복 종료',hire:'모아 채용',test:'합성 시험 통과',request:'권한 검토 요청',approve:'수동 위임 승인',pause:'업무 정지',resume:'업무 재개',reset:'버전 변경 · 재시험 필요'}
 const reasons={WAIT_CREDIT:'감액 확인 필요',CHECK_SHORT:'청구 부족 확인',RECONCILED:'금액 일치',HOLD_QUANTITY:'발주 초과',EMPTY:'순수량 없음'}
 const sessionKey='smax-local-'+location.port
 if(location.hash.startsWith('#key=')){
@@ -28,7 +28,7 @@ function localMarket(){
 }
 function jobList(){
  if(!office.jobs.length)return '<p>아직 맡긴 정산이 없어요.</p>'
- return office.jobs.map(j=>j.damaged?'<p>저장본 손상 · 열람 차단</p>':`<button class="option" data-local="read:${j.id}"><span><b>${j.period} · ${j.mode==='sample'?'합성 예제':'선택한 CSV'}</b><small>${eventTime(j.stamp)} · ${j.count}개 발주행</small></span><span class="pill ${j.open?'warn':'green'}">확인 ${j.open}건</span>${icon('chev')}</button>`).join('')
+ return office.jobs.map(j=>j.damaged?'<p>저장본 손상 · 열람 차단</p>':`<button class="option" data-local="read:${j.id}"><span><b>${j.period} · ${modeName[j.mode]}</b><small>${eventTime(j.stamp)} · ${j.count}개 발주행</small></span><span class="pill ${j.open?'warn':'green'}">확인 ${j.open}건</span>${icon('chev')}</button>`).join('')
 }
 function assignment(){
  const month=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7)
@@ -45,8 +45,8 @@ function officePage(){
  const history=office.events.map(e=>'<div class="paper">'+verbs[e.action]+'<br><small>'+eventTime(e.stamp)+'</small></div>').join('')
  const ledger=cards('저장한 검토본',jobList())
  if(route==='reports')return '<h1>경영 보고서</h1>'+ledger
- if(route==='work')return '<h1>업무 현황</h1><div class="grid split">'+ledger+cards('위임 기록',history||'<p>아직 위임한 업무가 없어요.</p>')+'</div>'
- if(route==='decisions')return '<h1>결정함</h1>'+cards('위임 승인 '+(state==='PENDING_APPROVAL'?1:0)+'건',state==='PENDING_APPROVAL'?scope+action('scope','권한 검토','primary'):'<p>대기 중인 위임이 없어요.</p>')+ledger
+ if(route==='work')return '<h1>업무 현황</h1>'+morning()+agenda()+'<div class="grid split">'+ledger+cards('위임 기록',history||'<p>아직 위임한 업무가 없어요.</p>')+'</div>'
+ if(route==='decisions')return '<h1>결정함</h1>'+morning()+decisions()+(state==='PENDING_APPROVAL'?cards('위임 승인 1건',scope+action('scope','권한 검토','primary')):'')
  const flow={
  NONE:['첫 직원을 데려오세요.','모아가 정산 차이와 근거 전표를 찾아요.',link('market/workers','AXMART³에서 모아 보기','btn primary')],
  DRAFT:['모아가 합류했어요.','먼저 합성 자료로 12만 원 차이와 감액 후 0원을 검산해요.',action('test','합성 시험 실행','primary')],
@@ -55,7 +55,7 @@ function officePage(){
  ACTIVE:['모아에게 정산을 맡기세요.','직접 선택한 파일만 검토해요. 지급과 발송은 하지 않아요.',action('assign','업무 맡기기','primary')+action('pause','일시 정지')],
  PAUSED:['모아의 업무가 멈춰 있어요.','기존 검토본을 볼 수 있어요. 새 정산은 재개 후에 가능해요.',action('resume','업무 재개','primary')]
  }[state]
- return `<h1>${menus[route]}</h1><div class="hero"><div class="summary"><span class="pill">${employees?'모아 · ':''}${names[state]}</span><h2>${flow[0]}</h2><p>${flow[1]}</p><div class="actions">${flow[2]}</div></div><div class="art">${illustration(data.cases[0].lines[0],true)}</div></div>
+ return `<h1>${menus[route]}</h1>${active||office.night.tasks.length||office.night.daily?morning():""}<div class="hero"><div class="summary"><span class="pill">${employees?'모아 · ':''}${names[state]}</span><h2>${flow[0]}</h2><p>${flow[1]}</p><div class="actions">${flow[2]}</div></div><div class="art">${illustration(data.cases[0].lines[0],true)}</div></div>
  <div class="grid">${active?assignment():cards('업무 범위',scope+act('demo','정산 실습실'))}${ledger}</div>${route==='people'&&history?cards('최근 위임 기록',history):''}`
 }
 function drawOffice(){
@@ -63,14 +63,14 @@ function drawOffice(){
  const practice=route==='lab'
  $('#context').innerHTML=icon('building')+'내 회사 <span class="pill">'+(practice?'합성 실습':'내 PC · '+names[office.state])+'</span>'
  $('#period').textContent=practice?'실습 전용 · 저장 안 함':'검토본 '+office.jobs.length+'건 · 지급 0건'
- app.innerHTML=pages()+'<div class="foot">SMAX² 로컬판 · 수동 실행 · 외부 전송 없음</div>'
+ app.innerHTML=pages()+'<div class="foot">SMAX² 로컬판 · 선택한 업무만 실행 · 외부 전송 없음</div>'
  if($('#pick'))$('#pick').onchange=e=>choose(Number(e.target.value))
  if($('.filter')){filter();$('.filter').oninput=e=>{query=e.target.value;filter()}}
  window.scrollTo(0,0)
 }
 function showReport(r){
  lastReport=r
- dialog('정산 검토본 · '+r.period,`<p>${r.mode==='sample'?'합성 예제':'선택한 CSV'} · ${eventTime(r.created)}<br>파일 안의 대조만 확인했어요. 지급 실행 없음.</p>`+
+ dialog('정산 검토본 · '+r.period,`<p>${modeName[r.mode]} · ${eventTime(r.created)}<br>파일 안의 대조만 확인했어요. 지급 실행 없음.</p>`+
  r.lines.map(l=>`<div class="paper"><span class="pill">${reasons[l.status]||'확인 필요'}</span><h3>${esc(l.order)} / ${esc(l.line)} · ${esc(l.sku)}</h3>
  <b class="blue">${l.difference>0?'+':''}${won(l.difference)}</b><p>발주 ${l.ordered}개 · 순입고 ${l.net}개 × ${won(l.price)}<br>청구 ${won(l.bill)} − 입고 ${won(l.due)}</p>
  <details><summary>근거 전표 ${l.proof.length}개</summary>${l.proof.map(d=>'<div class="detail">'+esc(d.id)+' · '+(d.returns?'반품 ← '+esc(d.returns):d.credits?'감액 ← '+esc(d.credits):d.source==='receipts'?'입고':'청구')+' · '+d.qty+'개</div>').join('')}</details></div>`).join('')+action('export','검토본 저장 (JSON)','primary'))
@@ -84,7 +84,8 @@ document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-local]')
  if(!el||working)return
  const [cmd,id]=el.dataset.local.split(':')
- if(cmd==='scope')return dialog('모아 · 수동 위임 승인',scope+'<p>전표와 금액은 이 Windows 계정에 암호화 없이 저장돼요. 공유 PC에서는 예제만 사용하세요.</p><p>선택한 원화 CSV 한 건씩 검토합니다. 이 PC에 전표와 결과를 저장하며 정지하거나 버전이 바뀔 때까지 위임이 유지돼요. 예약과 외부 연동은 없습니다.</p>'+action('approve','이 범위로 승인','primary'))
+ if(cmd==='plan')return plan()
+ if(cmd==='scope')return dialog('모아 · 수동 위임 승인',scope+'<p>전표와 금액은 이 Windows 계정에 암호화 없이 저장돼요. 공유 PC에서는 예제만 사용하세요.</p><p>선택한 원화 CSV 한 건씩 검토합니다. 이 PC에 전표와 결과를 저장하며 정지하거나 버전이 바뀔 때까지 위임이 유지돼요. 예약은 별도 승인이 필요합니다.</p>'+action('approve','이 범위로 승인','primary'))
  if(cmd==='assign'){ $('#ledger').scrollIntoView({block:'center'});$('#ledger').focus();return }
  if(cmd==='template')return download('SMAX-sample.csv','\ufeff'+data.sample)
  if(cmd==='export')return download('SMAX-'+lastReport.period+'.json',JSON.stringify(lastReport,null,2))
@@ -93,6 +94,8 @@ document.addEventListener('click',async e=>{
  try{
   if(cmd==='read')return showReport(await api('read',{id}))
   let args={},actionName=cmd
+  if(cmd==='schedule')args=await scheduleFields()
+  if(['cancel','ack','retry'].includes(cmd))args={id:Number(id)}
   if(cmd==='file'||cmd==='sample'){
    const f=$('#ledger').files[0]
    if(cmd==='file'&&(!f||f.size>250000||!f.name.toLowerCase().endsWith('.csv')))throw Error('250 KB 이하의 CSV 파일 한 개를 선택하세요.')
@@ -102,6 +105,7 @@ document.addEventListener('click',async e=>{
   }
   office=await api(actionName,args)
   modal.close()
+  if(cmd==='schedule')location.hash='/work'
   if(cmd==='hire')location.hash='/people'
   draw()
   if(office.selected)showReport(await api('read',{id:office.selected}))
@@ -110,3 +114,32 @@ document.addEventListener('click',async e=>{
  }finally{working=false;el.disabled=false}
 })
 api('state').then(v=>{office=v;draw()}).catch(()=>dialog('연결 확인','<p>SMAX.cmd를 다시 실행해 주세요.</p>'))
+
+// Do not replace file pickers, approval dialogs, or focused controls during refresh.
+let polling=false
+async function refreshNight(){
+ if(polling||working||!office||modal.open||document.hidden||!$('.dawn'))return
+ const prior=office
+ polling=true
+ try{
+  const next=await api('state')
+  if(working||office!==prior||modal.open||!$('.dawn'))return
+  const changed=(x)=>JSON.stringify([x.rev,x.night.items,x.night.tasks,x.night.daily,x.jobs])
+  const updated=changed(prior)!==changed(next)
+  const focused=document.activeElement
+  if(updated&&(!$('#ledger')||!$('#ledger').files.length)&&!focused.matches('select,input,button,a')){
+   const y=scrollY
+   office=next
+   draw()
+   scrollTo(0,y)
+  }else if(!$('.dawn').contains(focused)){
+   if(!updated)office=next
+   $('.dawn').outerHTML=updated?'<div class="dawn">업무 상태가 바뀌었어요. '+action('state','최신 상태 보기','text')+'</div>':morning()
+  }
+ }catch{
+  if($('.dawn')&&!modal.open)$('.dawn').innerHTML='화면 연결이 끊겼어요. SMAX.cmd를 다시 열어 예약 상태를 확인하세요.'
+ }finally{polling=false}
+}
+setInterval(refreshNight,15000)
+document.addEventListener('visibilitychange',refreshNight)
+window.addEventListener('focus',refreshNight)

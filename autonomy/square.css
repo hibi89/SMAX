@@ -33,3 +33,9 @@ dialog,.grid>*{min-width:0;overflow-wrap:anywhere}dialog{max-height:86vh}dialog 
 .split{margin-top:20px}.option .pill{flex:0 0 auto}.option span{min-width:0}
 button:disabled{opacity:.6}input[type=file]{width:100%}
 .grid + .card{margin-top:18px}
+.dawn{background:linear-gradient(106deg,#172e59,#254895 68%,#3951a0);border-radius:20px;padding:22px 28px;color:white;margin:17px 0}
+.dawn .sun{font:26px Arial;color:#ffd98b}.dawn small,.dawn .text{color:#d8e6ff}.dawn h2{margin:10px 0;font-size:28px}.dawn .btn{color:#172e59}.dawn .row{margin-top:8px}
+.planner label:not([hidden]){display:block;margin:15px 0;font-weight:bold}.planner input:not([type=checkbox]),.planner select{width:100%;padding:10px;border-radius:10px;border:1px solid #c5d0e7;display:block;margin-top:5px}
+.planner p{font-size:15px;color:#415373}.planner input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.card .sub{overflow-wrap:anywhere}.planner .primary{width:100%}
+@media(max-width:720px){.dawn{padding:16px}.dawn h2{font-size:23px}.dawn .actions{margin:8px 0}}
+.nightItem{justify-content:space-between;flex-wrap:wrap}.nightItem p{margin:4px 0;color:#2055ea;font-weight:700}

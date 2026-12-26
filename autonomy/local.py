@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import csv, io, json, os, re, secrets, sqlite3, sys, webbrowser
-import moa
+import moa, night, subprocess, time
 
 HOME = Path(os.environ.get('LOCALAPPDATA',Path.home()))/'IL-LABS'/'SMAX-Square'
 HEADERS = '구분,전표,발주번호,행,품목,단위,수량,단가,참조'.split(',')
@@ -16,7 +16,7 @@ SAMPLE = """구분,전표,발주번호,행,품목,단위,수량,단가,참조
 청구,I11,P100,1,부품A,EA,100,24000,
 """
 POLICY='local.manual.v1:EA:KRW:read-selected-csv:save-local-review'
-VERSION=moa.digest(moa.HERE.joinpath('moa.py').read_bytes()+Path(__file__).read_bytes()+POLICY.encode())
+VERSION=moa.digest(moa.HERE.joinpath('moa.py').read_bytes()+Path(__file__).read_bytes()+POLICY.encode()+Path(night.__file__).read_bytes())
 STEPS={('NONE','hire'):'DRAFT',('DRAFT','test'):'TESTED',
        ('TESTED','request'):'PENDING_APPROVAL',('PENDING_APPROVAL','approve'):'ACTIVE',
        ('ACTIVE','pause'):'PAUSED',('PAUSED','resume'):'ACTIVE'}
@@ -84,6 +84,7 @@ def connect(folder):
     CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,stamp TEXT,period TEXT,mode TEXT,version TEXT,
       approval INTEGER,result TEXT,checksum TEXT);
     """)
+    db.executescript(night.SCHEMA)
     return db
 
 def report(row):
@@ -97,6 +98,8 @@ def transact(folder,req):
         db.execute('BEGIN IMMEDIATE')
         state,rev,version=db.execute('SELECT state,rev,version FROM employee').fetchone()
         if state!='NONE' and version!=VERSION:
+            db.execute('DELETE FROM recurrence')
+            db.execute("UPDATE queue SET status='cancelled',source=NULL WHERE status='pending'")
             state='DRAFT'
             rev+=1
             db.execute("UPDATE employee SET state=?,rev=?,version=?",(state,rev,VERSION))
@@ -107,10 +110,17 @@ def transact(folder,req):
                 raise ValueError('검토본을 찾지 못했어요.')
             return report(row)
         selected=None
-        if action!='state':
+        if action not in ('state','wake'):
             if req.get('rev')!=rev or req.get('version')!=VERSION:
                 raise ValueError('권한 또는 버전이 바뀌었어요. 새로고침하세요.')
-            if action=='run':
+            if action in night.COMMANDS:
+                if state!='ACTIVE' and action not in ('cancel','stopdaily','ack'):
+                    raise ValueError('위임을 먼저 활성화하세요.')
+                night.change(db,folder,req,rev,VERSION,night.instant())
+                rev+=1
+                db.execute('UPDATE employee SET rev=?',(rev,))
+                db.execute('INSERT INTO events VALUES(?,?,?,?)',(rev,action,now(),VERSION))
+            elif action=='run':
                 if state!='ACTIVE':
                     raise ValueError('정산 위임이 활성 상태가 아니에요.')
                 mode=req.get('mode')
@@ -146,8 +156,40 @@ def transact(folder,req):
                                  count=len(lines),open=sum(l['status'] not in ('RECONCILED','EMPTY') for l in lines)))
             except ValueError:
                 jobs.append(dict(id=row['id'],damaged=True))
-        return dict(state=state,rev=rev,version=VERSION,jobs=jobs,selected=selected,
+        return dict(night=night.summary(db,sys.modules[__name__]),state=state,rev=rev,version=VERSION,jobs=jobs,selected=selected,
                     events=[dict(e) for e in db.execute('SELECT action,stamp FROM events ORDER BY rev DESC LIMIT 8')])
+
+
+def start_worker(folder):
+    if folder!=HOME:
+        return
+    with closing(connect(folder)) as db:
+        if not db.execute("""SELECT 1 FROM employee WHERE state='ACTIVE' AND version=?
+            AND (EXISTS(SELECT 1 FROM recurrence) OR EXISTS(SELECT 1 FROM queue WHERE status='pending'))""",(VERSION,)).fetchone():
+            return
+    subprocess.Popen([sys.executable,'-B',str(Path(__file__).resolve()),'--night'],
+        stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+
+
+def worker():
+    # Hold one byte in a separate file. Windows releases the lock on process exit.
+    import msvcrt
+    HOME.mkdir(parents=True,exist_ok=True)
+    with (HOME/'worker.lock').open('a+b') as f:
+        f.seek(0)
+        try:
+            msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError:
+            return
+        while True:
+            try:
+                if not night.tick(sys.modules[__name__],HOME):
+                    return
+            except sqlite3.OperationalError:
+                time.sleep(5)
+                continue
+            time.sleep(5)
 
 
 def server(folder=HOME):
@@ -157,7 +199,7 @@ def server(folder=HOME):
     payload=moa.encode(dict(period=data['period'],cases=moa.review(data),catalog=catalog,
                             local=True,sample=SAMPLE)).replace('<',r'\u003c')
     page=template.replace('/*STYLE*/',(moa.HERE/'square.css').read_text(encoding='utf8'))
-    scripts='\n'.join((moa.HERE/f).read_text(encoding='utf8') for f in ['square.js','local.js'])
+    scripts='\n'.join((moa.HERE/f).read_text(encoding='utf8') for f in ['square.js','morning.js','local.js'])
     page=page.replace('/*PAYLOAD*/',payload).replace('/*APP*/',scripts).encode()
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
@@ -194,6 +236,8 @@ def server(folder=HOME):
                 if not isinstance(req,dict):
                     return self.reply(400)
                 result=transact(folder,req)
+                if req.get('action') in ('schedule','resume','retry','wake'):
+                    start_worker(folder)
             except (TypeError,KeyError,csv.Error,UnicodeError,json.JSONDecodeError,RecursionError):
                 return self.reply(400,moa.encode(dict(error='입력 형식을 확인하세요.')).encode())
             except ValueError as exc:
@@ -207,8 +251,12 @@ def server(folder=HOME):
 
 
 if __name__=='__main__':
+    if '--night' in sys.argv:
+        worker()
+        sys.exit()
+    start_worker(HOME)
     http,url=server()
-    print('SMAX Square | Close this window to stop. Data:', HOME)
+    print('SMAX Square | Closing this window stops the UI only. Pause Moa to stop scheduled work. Data:', HOME)
     if not webbrowser.open(url):
         print('Open locally:',url)
     try:
