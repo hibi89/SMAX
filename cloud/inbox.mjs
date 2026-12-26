@@ -1,4 +1,5 @@
-import {compute,check} from './engine.mjs'
+import {check} from './engine.mjs'
+import {parseBundle} from './stock.mjs'
 export const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,'0')).join('')
 export async function connect(s,stamp){
  check(s.daily,'매일 정산 일정을 먼저 등록하세요.')
@@ -29,7 +30,7 @@ export async function receive(s,day,text,stamp){
   return {status:409,code,changed:true}
  }
  if(old||s.files[day]||pending?.status==='done')return alert('conflict','같은 날짜의 다른 원장 · 덮어쓰기 차단')
- try{compute(text)}catch{return alert('invalid','원장 형식 또는 연결 오류 · 정산 보류')}
+ try{parseBundle(text)}catch{return alert('invalid','원장 형식 또는 연결 오류 · 정산 보류')}
  s.files[day]=text
  s.receipts??={}
  s.receipts[day]={key,received:stamp}

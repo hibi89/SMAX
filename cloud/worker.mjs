@@ -1,7 +1,8 @@
 import {compute,check,log,observe,examples,sample} from './engine.mjs'
 import {connect,disconnect,publicInbox,ingest} from './inbox.mjs'
 const origin='https://smax-square.pages.dev'
-const version='cloud-2'
+import {parseBundle,collaborate,stockAction,demos} from './stock.mjs'
+const version='cloud-3'
 const kst=time=>new Date(time+32400000).toISOString().slice(0,19)+'+09:00'
 const ms=d=>Date.parse(d)
 const period=p=>check(typeof p==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(p),'정산 월을 확인하세요.')
@@ -10,15 +11,17 @@ const flow={NONE:{hire:'DRAFT'},DRAFT:{test:'TESTED'},TESTED:{request:'PENDING_A
 export const fresh=()=>({state:'NONE',events:[],cases:[],jobs:[],tasks:[],items:[],files:{},daily:null,uid:0,heads:{}})
 function view(s,rev,beat,now,selected){
  const {state,events,jobs,items,cases,daily,tasks,files}=s
- return {version,state,events,jobs,rev,selected,night:{now,beat,inbox:publicInbox(s),items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
+ const stock=(s.stockCases||[]).map(({signature,at,...c})=>({...c,current:!!signature}))
+ return {version,state,events,jobs,rev,selected,panda:!!s.panda,stock,night:{now,beat,inbox:publicInbox(s),items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
  cases:cases.map(({base,last,at,watch,...c})=>c),daily,files:Object.keys(files).sort(),tasks:tasks.map(({source,...t})=>t)}}
 }
 function review(s,text,mode,p,stamp,at){
  period(p)
- const lines=compute(text),scope=['demo','sample'].includes(mode)?'demo':'file'
+ const bundle=parseBundle(text),lines=bundle.lines,scope=['demo','sample'].includes(mode)?'demo':'file'
  const key=scope+p
  const report={id:crypto.randomUUID(),lines,period:p,created:stamp,mode,payments:0,version,employee:'moa'}
  observe(s,report,scope,at)
+ collaborate(s,bundle,report,scope,at)
  s.jobs.unshift({id:report.id,period:p,mode,stamp,count:lines.length,open:lines.filter(l=>!['EMPTY','RECONCILED'].includes(l.status)).length})
  s.jobs.length=Math.min(s.jobs.length,150)
  delete s.heads[key]
@@ -66,7 +69,9 @@ export function tick(s,time){
 }
 export async function change(s,r,time){
  const a=r.action,now=kst(time),next=flow[s.state]?.[a]
- if(typeof next==='string'){
+ if(['pandaOn','pandaOff','approveDraft','rejectDraft','stockAck'].includes(a)){
+  stockAction(s,r,now)
+ }else if(typeof next==='string'){
   if(a==='test')check(compute(sample)[0].difference===120000&&compute(examples.credit)[0].difference===0)
   s.state=next
  }else if(a==='ack'||a==='follow'){
@@ -114,14 +119,14 @@ export async function change(s,r,time){
    }else{
     period(r.period)
     const csv=r.kind==='demo'?sample:r.text
-    compute(csv)
+    parseBundle(csv)
     task(s,r.kind,kst(at),r.period,csv)
    }
   }else if(a==='stage'||a==='unstage'){
    check(validDay(r.day))
    if(a==='stage'){
     check(s.daily&&!s.files[r.day]&&(r.day>=s.daily.slice(0,10)||s.tasks.some(t=>t.kind==='daily'&&['pending','issue'].includes(t.status)&&t.due.startsWith(r.day))),'예약일과 중복을 확인하세요.')
-    compute(r.text)
+    parseBundle(r.text)
     s.files[r.day]=r.text
    }else {
     delete s.files[r.day]
@@ -135,7 +140,7 @@ export async function change(s,r,time){
   }else if(a==='run'){
    check(['file','sample'].includes(r.mode))
    period(r.period)
-   const text=r.mode==='sample'?examples[r.scenario||'base']:r.text
+   const text=r.mode==='sample'?(examples[r.scenario||'base']??demos[r.scenario]):r.text
    check(typeof text==='string')
    const key=(r.mode==='sample'?'demo':'file')+r.period
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).join('-')
