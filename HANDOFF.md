@@ -1,7 +1,7 @@
-> **이 브랜치에서 진행할 일 · SMAX² 자율업무판 · 2026-12-26 KST**  
-> [코덱스 시작점](CODEX_START.md) · [제품](docs/autonomy/PRODUCT.md) · [메뉴](docs/autonomy/SCREENS.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [개발 큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)
-> 이번 인계는 개발 준비다. 원격 HEAD와 지침 확인 후 SQ-01부터 구현한다. 합성 원장 BASE → 후속 CREDIT와 LOST_RETURN의 독립 재생 → 종료 후 복원이 먼저다. 새 코드와 시험 결과는 다음 회차부터 갱신한다. 기존 main, frontend, backend 및 전처리 브랜치를 덮어쓰지 않는다.
-> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 아래는 기존 문서와 운영 이력입니다.
+> **SMAX² 통합판 · 2026-12-26 KST · dev/smax-l4-l5**  
+> [시작](CODEX_START.md) · [통합 설계](docs/autonomy/PRODUCT.md) · [화면](docs/autonomy/SCREENS.md) · [내장 마켓](docs/autonomy/MARKET.md) · [업무와 팀 실험](docs/autonomy/WORK.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)  
+> 먼저 SQ-01부터 기존 합성 정산 업무를 끝까지 구현한다. 마켓은 같은 앱에 넣고 SQ-06 채용 화면을 중복 제작하지 않는다. SQ-10~14는 내장 카탈로그, 위임, 브리핑·마감, 실습실, 통합 회귀다. SQ-15 업종 확장과 SQ-16~17 합성 연구를 별도로 추적한다. 기존 제품, AX_MART 운영 홈페이지, main을 변경하지 않는다.  
+> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 개편 직전 5db9a71c6279702c9899963a02aeb6394c5317e6 · 아래는 기존 운영 이력이다.
 
 ---
 

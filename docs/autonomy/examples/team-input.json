@@ -1,0 +1,72 @@
+{
+  "synthetic": true,
+  "workspace": "DEMO",
+  "currency": "KRW",
+  "scenario": "weekend-stock",
+  "goal": "prepare_verified_shortage_plan",
+  "policy": {
+    "budget_krw": 100000,
+    "deadline_kst": "2026-12-26T17:00:00+09:00",
+    "max_replans": 2,
+    "permitted": [
+      "read_scoped_summary",
+      "draft",
+      "report"
+    ],
+    "forbidden": [
+      "place_order",
+      "send",
+      "publish",
+      "pay",
+      "activate_employee"
+    ]
+  },
+  "base": {
+    "revision": 1,
+    "sku": "DEMO-A",
+    "on_hand": 12,
+    "reserved": 4,
+    "confirmed_inbound": 5,
+    "demand": 18,
+    "unit_price_krw": 24000
+  },
+  "variants": [
+    {
+      "id": "OVER",
+      "patch": {}
+    },
+    {
+      "id": "NEW_RECEIPT",
+      "patch": {
+        "revision": 2,
+        "confirmed_inbound": 6
+      }
+    },
+    {
+      "id": "UNKNOWN",
+      "patch": {
+        "confirmed_inbound": null
+      }
+    },
+    {
+      "id": "COVERED",
+      "patch": {
+        "demand": 13
+      }
+    },
+    {
+      "id": "PAUSED",
+      "patch": {
+        "buyer_paused": true
+      }
+    },
+    {
+      "id": "STALE",
+      "patch": {
+        "revision": 2,
+        "confirmed_inbound": 6,
+        "decision_revision": 1
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
-> **이 브랜치에서 진행할 일 · SMAX² 자율업무판 · 2026-12-26 KST**  
-> [코덱스 시작점](CODEX_START.md) · [제품](docs/autonomy/PRODUCT.md) · [메뉴](docs/autonomy/SCREENS.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [개발 큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)
-> 사장님이 목표와 권한을 정하고 AI 직원이 반복 업무를 추적합니다. 사람은 근거가 있는 예외와 정책 변경만 결정합니다. L4 정산 검토와 L5 문의 분류 개선 연구를 위한 설계입니다. 실제 자율 운영은 검증 전입니다.
-> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 아래는 기존 문서와 운영 이력입니다.
+> **SMAX² 통합판 · 2026-12-26 KST · dev/smax-l4-l5**  
+> [시작](CODEX_START.md) · [통합 설계](docs/autonomy/PRODUCT.md) · [화면](docs/autonomy/SCREENS.md) · [내장 마켓](docs/autonomy/MARKET.md) · [업무와 팀 실험](docs/autonomy/WORK.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)  
+> SMAX²에서 사장님은 일을 맡기고 아침에 필요한 결정만 확인합니다. AXMART³는 내부 메뉴입니다. [통합 최종설계도](docs/autonomy/PRODUCT.md)에서 일곱 메뉴, 아홉 직원 역할, 세 가지 업종별 활용법을 확인하세요. 현재는 개발 설계 단계이며 아래 교육판은 이전 버전입니다.  
+> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 개편 직전 5db9a71c6279702c9899963a02aeb6394c5317e6 · 아래는 기존 운영 이력이다.
 
 ---
 

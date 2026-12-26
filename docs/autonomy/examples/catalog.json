@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "source": {
+    "repository": "hibi89/AX_MART",
+    "revision": "fc821d8add8987113a0382734527cb9d6cf14c17",
+    "path": "docs/AUTONOMY_BLUEPRINT.md"
+  },
+  "items": [
+    {
+      "schema_version": 1,
+      "item_id": "il.matchdesk.reconcile",
+      "kind": "worker",
+      "target_level": "L4",
+      "verified_level": null,
+      "version": null,
+      "artifact_digest": null,
+      "policy_version": null,
+      "environment": "synthetic",
+      "read": [
+        "order",
+        "receipt",
+        "return",
+        "invoice",
+        "credit"
+      ],
+      "write": [
+        "local.reconciliation_report",
+        "local.review_queue"
+      ],
+      "deny": [
+        "payment",
+        "source_edit",
+        "external_send"
+      ],
+      "human_decisions": [
+        "resolve_exception",
+        "approve_payment"
+      ],
+      "dependencies": [],
+      "evidence_refs": [],
+      "limits": {
+        "cost": null,
+        "retries": null,
+        "deadline": null
+      },
+      "state": "candidate",
+      "release": "hold",
+      "channels": []
+    }
+  ],
+  "previews": [
+    {
+      "item_id": "il.matchdesk.reconcile",
+      "role_id": "moa",
+      "workflow_id": "reconcile",
+      "cases": [
+        "BASE",
+        "CREDIT",
+        "LOST_RETURN",
+        "REWRITE",
+        "MISSING",
+        "BAD_UNIT"
+      ],
+      "mode": "simulation_only"
+    }
+  ]
+}

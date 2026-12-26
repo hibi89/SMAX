@@ -1,7 +1,7 @@
-> **이 브랜치에서 진행할 일 · SMAX² 자율업무판 · 2026-12-26 KST**  
-> [코덱스 시작점](CODEX_START.md) · [제품](docs/autonomy/PRODUCT.md) · [메뉴](docs/autonomy/SCREENS.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [개발 큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)
-> dev/smax-l4-l5에서 사용자가 자율업무 개발을 맡겼다면 CODEX_START.md부터 읽고 SQ-01의 현재 상태를 확인하세요. 아래 교육판과 RAG 이력은 이전 맥락입니다.
-> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 아래는 기존 문서와 운영 이력입니다.
+> **SMAX² 통합판 · 2026-12-26 KST · dev/smax-l4-l5**  
+> [시작](CODEX_START.md) · [통합 설계](docs/autonomy/PRODUCT.md) · [화면](docs/autonomy/SCREENS.md) · [내장 마켓](docs/autonomy/MARKET.md) · [업무와 팀 실험](docs/autonomy/WORK.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)  
+> dev/smax-l4-l5에서 SMAX² 개발을 맡으면 CODEX_START.md와 통합 설계도부터 확인한다. 기존 교육판은 실습에 활용하고 AXMART³는 SMAX²의 내부 메뉴로 구성한다. 첫 작업은 SQ-01이다.  
+> 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 개편 직전 5db9a71c6279702c9899963a02aeb6394c5317e6 · 아래는 기존 운영 이력이다.
 
 ---
 

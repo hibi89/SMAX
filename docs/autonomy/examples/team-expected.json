@@ -1,0 +1,47 @@
+{
+  "columns": [
+    "available",
+    "shortage",
+    "draft_krw",
+    "state"
+  ],
+  "cases": {
+    "OVER": [
+      13,
+      5,
+      120000,
+      "BUDGET_REVIEW"
+    ],
+    "NEW_RECEIPT": [
+      14,
+      4,
+      96000,
+      "DRAFT_REVIEW"
+    ],
+    "UNKNOWN": [
+      null,
+      null,
+      null,
+      "WAITING_SOURCE"
+    ],
+    "COVERED": [
+      13,
+      0,
+      0,
+      "NO_DRAFT"
+    ],
+    "PAUSED": [
+      13,
+      5,
+      null,
+      "ROLE_BLOCKED"
+    ],
+    "STALE": [
+      14,
+      4,
+      96000,
+      "REJECT_STALE_DECISION"
+    ]
+  },
+  "external_actions": 0
+}
