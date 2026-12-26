@@ -1,3 +1,5 @@
+> **S0V1A 로컬 시험 · 2026-12-26** · 639fc77a3a28a5b5f1058fd22d64485473aeef3d · cloud/sovia.mjs, worker, stock, brief, trial, test-sovia, Trial.cmd, README. Node 시험 34건 통과. Edge 1280·390·320px 폭 및 합성 4개 내부 승인→근거 확인. 같은 Worker·DB 내부 대조만 지원. 원격 푸시·운영 배포 없음. 다음은 운영 호환성·보관량 검토. 전체 UNASSESSED. 아래는 이전 기록.
+
 > **대표 경영 브리핑 · 2026-12-26 KST** · 로컬 코드 4d82aaae5a16d40d65b65ae4a1e1dc2e2ece3aab, 원격 Git 푸시 없음. Pages f3632fd0, Worker a02b4608-7f3e-487b-a0bd-6b9c62de8949. cloud/brief.mjs·js·css, engine.mjs, worker.mjs, build.py, test-brief.mjs, check_brief.py. 내 회사와 경영 보고서에서 KST 18시~익일 09시 예약 완료와 현재 미결을 별도로 표시한다. 시험 공간 4의 이전·신규 예약 2건 및 발주안 1건 대조, Edge 1366·390·320px와 클라우드 시험 22건 통과. 실제 회사 및 독립 인수 미실시, 전체 설계 UNASSESSED. 아래는 이전 기록.
 
 > **판다 × 모아 · 2026-12-26 KST** · [사용법](cloud/PANDA.md) · 로컬 소스 f533bd8bb54bbc01da032d67e426ce7f1463c9ad, Git 원격 푸시 없음. Pages 8ccfd401, Worker ba23b827-60aa-4e07-a650-21ddbde58d4a. cloud/stock.mjs, panda.js, panda.css, build.py, worker.mjs, inbox.mjs. 자동 시험 18+19+6건 및 합성 150개 대조 통과. 시험 공간 4에서 모바일·PC 네 시나리오, 수신 예약 22시 54분 42초 발주안 4개 96,000원 확인 후 반복 종료. 실자료·독립 인수 미실시. 품목별 예산, 내부 승인만 지원. 전체 설계 UNASSESSED. 아래는 이전 기록.
