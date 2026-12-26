@@ -1,3 +1,5 @@
+> **원장 자동 수신 · 2026-12-26 KST** · [연결 방법](cloud/INBOX.md) · 로컬 코드 24c7e08ba2147e4219efe6dfbfddab8c28716bcf, 원격 Git 푸시 없음. Pages c74ebd44, Worker 6dc75a8a-6dfc-4d26-897e-6236f89e8a08. cloud/worker.mjs, inbox.mjs, inbox.js, build.py, Drive.gs 및 시험 추가. 전용 시험 계정에서 22시 46분 53초 합성 CSV 지연 수신 후 22시 47분 42초 자동 검토 1건과 차액 12만원 확인. 중복 무시·충돌 차단·모바일 키 발급·반복 종료 통과. 클라우드 자동 시험 10건 통과. Drive는 모의 시험, 실계정 트리거 및 대표 원장 미연결. 별도 권한과 공급처 설정 필요. 전체 설계 UNASSESSED. 아래는 이전 기록.
+
 > **모아 Cloud · 2026-12-26** · [접속](https://smax-square.pages.dev/) · [발급과 예약](cloud/README.md) · 로컬 코드 fe38b904360a80ee33ffba964df5cc076ea715fd. 기존 로컬판과 별개. 대표 데이터 및 예약 이관 없음. 하단은 이전 기록.
 
 > **모아 증빙 추적** · [판정 및 검증](docs/autonomy/MOA-FOLLOW.md) · 결정 이후 연결 감액 대조, 해소, 재발 보고와 이력. 기존 승인판은 재시험·재승인과 예약 재등록 필요. 로컬판, 독립 인수와 배포 미실시. 아래는 이전 기록.
