@@ -2,7 +2,7 @@
 
 2026-12-26 KST · 기준 브랜치 `dev/smax-l4-l5` · 설계 v2
 
-[개발 시작](../../CODEX_START.md) · [메뉴](SCREENS.md) · [AXMART³](MARKET.md) · [업무 콘텐츠와 팀 연구](WORK.md) · [실행](ENGINE.md) · [개발 순서](BUILD.md) · [인수 시험](ACCEPTANCE.md)
+[개발 시작](../../CODEX_START.md) · [메뉴](SCREENS.md) · [내장 마켓](MARKET.md) · [AXMART³ 전체 설계도](axmart-cube/docs/AUTONOMY_BLUEPRINT.md) · [업무 콘텐츠와 팀 연구](WORK.md) · [실행](ENGINE.md) · [개발 순서](BUILD.md) · [인수 시험](ACCEPTANCE.md)
 
 ## 제품 결정
 

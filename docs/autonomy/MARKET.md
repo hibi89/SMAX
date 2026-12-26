@@ -1,12 +1,12 @@
 # AXMART³를 SMAX² 안에서 사용하는 방법
 
-[통합 설계](PRODUCT.md) · [화면](SCREENS.md) · [실행 계약](ENGINE.md) · [카탈로그 예시](examples/catalog.json)
+[통합 설계](PRODUCT.md) · [AXMART³ 원문과 출처](axmart-cube/README.md) · [공급자 작업 목록](axmart-cube/CODEX_START.md) · [화면](SCREENS.md) · [실행 계약](ENGINE.md) · [카탈로그 예시](examples/catalog.json)
 
 ## 한 제품, 두 책임
 
 고객이 쓰는 앱은 SMAX² 하나다. 회사·계정·결정함·권한·보고서를 공유한다. 마켓은 SMAX²의 같은 화면 안에서 열리며 외부 페이지 삽입, 별도 로그인, 별도 장바구니, 고객 DB 복제는 하지 않는다. 초기 구현은 로컬 실행기 안의 카탈로그 모듈과 같은 SQLite의 분리된 테이블로 충분하다. 네트워크 접속 없이 합성 자료로 처음부터 끝까지 시험한다.
 
-[AX_MART 기존 설계 §6](https://github.com/hibi89/AX_MART/blob/fc821d8add8987113a0382734527cb9d6cf14c17/docs/AUTONOMY_BLUEPRINT.md)에서 009 후보 명세를 그대로 가져와 예시의 items에 넣었다. 상품 ID와 금지 행동을 유지한다. 원본 저장소는 공급자 측 명세와 검증 이력의 출처이며, SMAX² 사용자 경험은 이 문서를 따른다. 별도 공개 사이트는 기존 미리보기로 유지한다. 운영 주소 전환·폐쇄·리디렉션은 포함하지 않는다.
+[AX_MART 기존 설계 §6](axmart-cube/docs/AUTONOMY_BLUEPRINT.md)에서 009 후보 명세를 그대로 가져와 예시의 items에 넣었다. 상품 ID와 금지 행동을 유지한다. 원본 저장소는 공급자 측 명세와 검증 이력의 출처이며, SMAX² 사용자 경험은 이 문서를 따른다. 별도 공개 사이트는 기존 미리보기로 유지한다. 운영 주소 전환·폐쇄·리디렉션은 포함하지 않는다.
 
 | AXMART³ 탭 | 고객이 확인하는 내용 | SMAX²에서 이어지는 동작 |
 |---|---|---|
@@ -15,7 +15,7 @@
 | AI 직원 부품 마켓 | AXNODE 규칙, AX ZERO 반복 처리 등 후보의 입출력, 호환 버전, 의존성과 권한 변화 | 직원 제작소에서 결합 후 전체 조합을 다시 시험 |
 | 업데이트 센터 | 공급자 버전 변경, 검증 기록, 새 권한, 회수 및 복구 조건 | 성장 연구소에서 회사 기준과 비교하고 결정함에서 승인 또는 기각 |
 
-측정식은 [AX_MART §7](https://github.com/hibi89/AX_MART/blob/fc821d8add8987113a0382734527cb9d6cf14c17/docs/AUTONOMY_BLUEPRINT.md)을 따른다. 외부 검증 성적과 내 회사의 실제 기록을 나란히 표시한다. 합성 시험 결과를 실사용 성적에 더하지 않는다.
+측정식은 [AX_MART §7](axmart-cube/docs/AUTONOMY_BLUEPRINT.md)을 따른다. 외부 검증 성적과 내 회사의 실제 기록을 나란히 표시한다. 합성 시험 결과를 실사용 성적에 더하지 않는다.
 
 ## 009를 실제 직원에게 연결하는 단위
 

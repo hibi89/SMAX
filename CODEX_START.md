@@ -8,6 +8,10 @@
 
 ## 최신 설계 결정
 
+[Cloudflare 주소 계획](docs/autonomy/CLOUDFLARE.md)에 프로젝트명 `smax-square`를 기록했다. 이름 후보와 실제 배포 상태를 구분한다.
+
+[AXMART³ 설계도 원문](docs/autonomy/axmart-cube/docs/AUTONOMY_BLUEPRINT.md)과 [관련 자료](docs/autonomy/axmart-cube/README.md)를 같은 브랜치에 보관한다. 마켓 구현 전 5~8절과 [내장 계약](docs/autonomy/MARKET.md)을 대조한다. AM 번호는 공급자 측 참조이고 개발 순서는 SMAX²의 SQ 번호를 따른다.
+
 [통합 최종설계도](docs/autonomy/PRODUCT.md)가 제품 범위를 정한다. 소비자 앱은 SMAX² 하나다. 기존 채용관을 내장 AXMART³로 통합하고 별도 사이트 이동·가입·결제와 중복 위임을 만들지 않는다. 기존 AX_MART의 009 후보를 같은 ID로 사용하는 [마켓 계약](docs/autonomy/MARKET.md)을 확인한다. 해당 저장소나 실제 운영 배포를 이 작업에 포함하지 않는다.
 
 마켓에 들어가지 않아도 아침 브리핑, 결정, 마감, 주간 보고와 실습이 가능해야 한다. [업무 콘텐츠와 팀 연구](docs/autonomy/WORK.md)를 읽는다. L4는 정산 검토, L5는 문의 분류 개선, L6는 합성 환경의 팀 조율 연구다. 연구 등급을 판매 문구나 운영 권한으로 사용하지 않는다.

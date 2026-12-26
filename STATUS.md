@@ -1,6 +1,7 @@
 > **SMAX² 통합판 · 2026-12-26 KST · dev/smax-l4-l5**  
 > [시작](CODEX_START.md) · [통합 설계](docs/autonomy/PRODUCT.md) · [화면](docs/autonomy/SCREENS.md) · [내장 마켓](docs/autonomy/MARKET.md) · [업무와 팀 실험](docs/autonomy/WORK.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)  
 > 자율업무판은 설계 v2다. SQ-01~17은 설계된 작업이며 첫 구현은 SQ-01이다. A01~44 제품 시험은 NOT_RUN이다. 합성 자료와 문서의 일관성 검사는 제품 인수와 구분한다. 구현률·검증률은 UNASSESSED다. 실고객 자료, 실제 업무 실행, 외부 연동·과금·출시·배포는 미실행이다.  
+> 2026-12-26 KST · [AXMART³ 설계도 원문](docs/autonomy/axmart-cube/docs/AUTONOMY_BLUEPRINT.md)과 현행 요구·인수 자료를 추가했다. 공급자 기준 `fc821d8add8987113a0382734527cb9d6cf14c17`, 직전 SMAX² `596351798dcf35266c05929df3c968d3cb6c893e`. 문서 변경이며 제품 시험과 배포 상태는 그대로다.  
 > 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 개편 직전 5db9a71c6279702c9899963a02aeb6394c5317e6 · 아래는 기존 운영 이력이다.
 
 ---
