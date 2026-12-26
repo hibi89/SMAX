@@ -8,7 +8,9 @@
 
 ## 최신 설계 결정
 
-[Cloudflare 주소 계획](docs/autonomy/CLOUDFLARE.md)에 프로젝트명 `smax-square`를 기록했다. 이름 후보와 실제 배포 상태를 구분한다.
+**무료 연구 운영** · 기본 AI 직원 채용, 직접 제작, 팀 구성, 합성 시험과 로컬 반복 실행은 이용료 0원이다. 구독·수수료·카드 등록과 유료 API 의존성을 추가하지 않는다. 합성 자료로 비교하고 실제 사용 자료를 자동 수집하지 않는다. [제품 기준](docs/autonomy/PRODUCT.md)과 A25·28·33·36을 확인한다.
+
+[Cloudflare Pages](docs/autonomy/CLOUDFLARE.md)의 `smax-square.pages.dev` 주소는 확보했다. 기존 Direct Upload 프로젝트는 첫 배포 전이다. 개발 중에는 새 프로젝트 생성·게시·연동 변경을 하지 않는다.
 
 [AXMART³ 설계도 원문](docs/autonomy/axmart-cube/docs/AUTONOMY_BLUEPRINT.md)과 [관련 자료](docs/autonomy/axmart-cube/README.md)를 같은 브랜치에 보관한다. 마켓 구현 전 5~8절과 [내장 계약](docs/autonomy/MARKET.md)을 대조한다. AM 번호는 공급자 측 참조이고 개발 순서는 SMAX²의 SQ 번호를 따른다.
 

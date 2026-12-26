@@ -2,12 +2,11 @@
 
 [시작점](../../CODEX_START.md) · [실행 계약](ENGINE.md) · 2026-12-26 기준 설계
 
-## SMAX² 주소 계획
+## SMAX² 주소 확보 · 첫 배포 전
 
-- 프로젝트 이름은 `smax-square`로 요청한다. 기존 AXMART³의 주소 형식에 맞춘 1순위 후보는 `smax-square.pages.dev`다. 이 문서는 이름을 지정하며 주소의 가용성·할당·운영을 보증하지 않는다.
-- 소유자 계정에서 같은 이름의 기존 프로젝트와 연결 방식을 확인한다. 이름만 확보할 수 있을 때는 콘텐츠를 올리지 않는다. 이름이 이미 사용 중이면 임의 숫자나 다른 주소로 확정하지 않는다.
-- Pages의 [Git 연동](https://developers.cloudflare.com/pages/configuration/git-integration/)과 [직접 업로드](https://developers.cloudflare.com/pages/get-started/direct-upload/)는 프로젝트를 만든 후 전환에 제약이 있다. 주소를 선점하려고 배포 방법을 임의로 고정하지 않는다. 아래 Workers 운영안은 기술 대안이며 Pages 주소를 자동으로 제공하지 않는다.
-- 이름 후보, 실제 할당된 주소, 배포 버전 및 접속 확인을 따로 기록한다. 기존 소유자용 시안은 별도 보존한다. 통합판 홈페이지 구현과 배포는 후속 작업이다.
+2026-12-26 KST에 Cloudflare Pages 프로젝트 `smax-square`를 생성했다. 관리 화면에서 `smax-square.pages.dev` 할당과 첫 배포 대기 상태를 확인했다. 파일 업로드, Git 연결, 홈페이지 배포와 운영 화면 검증은 수행하지 않았다. 기존 비공개 시안은 별개다.
+
+[Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) 방식이다. GitHub 푸시로 자동 배포되지 않는다. 이 프로젝트를 Cloudflare 기본 Git 연동으로 전환할 수 없다. 향후 배포 승인이 있을 때 기존 프로젝트에 검증된 정적 결과물만 올린다. 아래 Workers 운영안은 별도 기술 대안이다.
 
 ## 통합판 운영 경계
 
@@ -40,8 +39,8 @@ SMAX² 한 앱이 일곱 메뉴와 내장 AXMART³를 제공한다. 기본 진�
 
 ## 나중에 소유자가 배포를 승인하면
 
-1. 신규 정적 시안용 프로젝트를 별도로 준비한다. 원래 SMAX의 루트 wrangler.jsonc 또는 site/를 통째로 배포하지 않는다. 신규 빌드 결과물만 별도 dist/로 격리한다.
-2. 전용 설정에서 assets.directory는 ./dist로 둔다. 별도 제공 시안 ZIP의 설정은 예시다. 이 브랜치에는 새 사이트가 배포되어 있지 않다.
+1. 기존 Pages 프로젝트 smax-square와 대상 계정을 확인한다. 원래 SMAX의 루트 wrangler.jsonc 또는 site/를 통째로 배포하지 않는다. 신규 빌드 결과물만 별도 dist/로 격리한다.
+2. Pages에는 검증한 dist 폴더만 직접 업로드한다. 기존 Workers 전용 설정과 별도 시안 ZIP을 그대로 사용하지 않는다.
 3. 허용 목록으로 HTML·JS·CSS·공개 가능한 그림만 점검한다. 원장, 사내 URL, 테스트 보고서, 비밀값, 계정 ID가 섞이면 중단한다. 공개할 권리가 확인된 자산만 쓴다.
 4. 소유자 전용 사이트의 보호 기능은 정적 파일에 포함되지 않는다. 비공개 시험이라면 접근 정책을 별도로 적용하고 미인증 접근 차단부터 확인한다. 일반 정적 링크에 실자료나 관리 권한을 싣지 않는다.
 5. 승인된 대상에만 게시한 뒤 배포 버전, 원본 SHA, 실제 URL, 비로그인 접근, 모의 시나리오, 이전 버전 복구 결과를 기록한다. 계정·결제·DNS·프로덕션 연결을 개발 단계의 기본값으로 두지 않는다.

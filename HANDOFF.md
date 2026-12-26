@@ -2,6 +2,7 @@
 > [시작](CODEX_START.md) · [통합 설계](docs/autonomy/PRODUCT.md) · [화면](docs/autonomy/SCREENS.md) · [내장 마켓](docs/autonomy/MARKET.md) · [업무와 팀 실험](docs/autonomy/WORK.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)  
 > 먼저 SQ-01부터 기존 합성 정산 업무를 끝까지 구현한다. 마켓은 같은 앱에 넣고 SQ-06 채용 화면을 중복 제작하지 않는다. SQ-10~14는 내장 카탈로그, 위임, 브리핑·마감, 실습실, 통합 회귀다. SQ-15 업종 확장과 SQ-16~17 합성 연구를 별도로 추적한다. 기존 제품, AX_MART 운영 홈페이지, main을 변경하지 않는다.  
 > [AXMART³ 원문과 발췌 자료](docs/autonomy/axmart-cube/README.md)는 같은 브랜치에서 확인한다. 내장 동작은 [MARKET.md](docs/autonomy/MARKET.md)를 따르고 공급자 문서의 AM 큐를 SMAX²의 별도 앱 작업으로 시작하지 않는다.  
+> [무료 운영 기준](docs/autonomy/PRODUCT.md)을 적용한다. 공급자 원문의 과거 매출 가설은 구현하지 않는다. [Cloudflare Pages](docs/autonomy/CLOUDFLARE.md)의 smax-square는 Direct Upload 방식으로 주소만 확보했다. 기존 프로젝트에 대한 배포는 별도다.  
 > 분기 기준 a562e44de222b9de126b0b5da5e5ad9c02e913a2 · 개편 직전 5db9a71c6279702c9899963a02aeb6394c5317e6 · 아래는 기존 운영 이력이다.
 
 ---
