@@ -1,0 +1,87 @@
+"""Generate only the public application shell and synthetic lab."""
+from pathlib import Path
+import sys,json
+root=Path(__file__).resolve().parent
+sys.path.insert(0,str(root.parent/'autonomy'))
+import local,moa
+def read(f):return (moa.HERE/f).read_text('utf8')
+data=moa.load()
+payload=moa.encode(dict(period=data['period'],cases=moa.review(data),catalog=json.loads(moa.INPUT.with_name('catalog.json').read_text('utf8')),local=True,sample=local.SAMPLE)).replace('<',r'\u003c')
+page=read('review.html').replace('/*STYLE*/',read('square.css')).replace('/*PAYLOAD*/',payload)
+js='\n'.join(read(f) for f in ['square.js','morning.js','follow.js','local.js'])
+def replace(a,b):
+ global js
+ assert a in js,a
+ js=js.replace(a,b)
+def section(a,b,v):
+ global js
+ i=js.index(a)
+ js=js[:i]+v+'\n'+js[js.index(b,i):]
+section("const sessionKey=","let office,","const sessionKey='moa-cloud-owner'")
+section('function officeInfo()', 'function localMarket()',"""function officeInfo(){
+ dialog('대표 전용 · Cloudflare','<p>대표 전용 세션은 최대 12시간 유지돼요. 공용 PC에서는 로그아웃하세요. 클라우드 자료는 로컬판과 분리됩니다. 원장과 검토본은 D1에 저장됩니다. 개인 정보와 영업 비밀은 올리지 마세요.</p>'+action('logout','로그아웃','primary'))
+}""")
+section("api('state').then","// Do not",'''async function enter(){
+ if(sessionStorage.getItem(sessionKey)){
+  try{office=await api('state');draw();return}catch{sessionStorage.removeItem(sessionKey)}
+ }
+ app.innerHTML='<div class="hero"><div class="summary"><span class="pill">SMAX²　 /　CLOUD</span><h2>퇴근 후에도<br>모아가 확인해요.</h2><p>예약한 정산을 대조하고 대표의 결정이 필요한 일만 남깁니다.</p><form id="login"><label>일회용 코드　<input type="password" autocomplete="off" id="owner" required maxlength="24"></label> <button class="primary">들어가기</button></form><p id="hint">대표 PC에서 Cloud.cmd 실행 → 코드 복사 → 5분 안에 붙여넣기</p></div><div class="art">'+illustration(data.cases[0].lines[0],true)+'</div></div>'
+ $('#login').onsubmit=async e=>{
+  e.preventDefault()
+  const code=$('#owner').value.trim()
+  $('#owner').value=''
+  try{
+   const res=await fetch('https://smax-square-moa.godls5898.workers.dev/local',{method:'POST',headers:{'Content-Type':'application/json','X-Smax':code},body:'{}'})
+   const auth=await res.json()
+   if(!auth.session)throw Error(auth.error||'코드를 확인하세요.')
+   sessionStorage.setItem(sessionKey,auth.session)
+   office=await api('state');draw()
+  }catch(err){sessionStorage.removeItem(sessionKey);$('#hint').textContent=err.message}
+ }
+}
+enter()
+''')
+replace("fetch('/local'","fetch('https://smax-square-moa.godls5898.workers.dev/local'")
+replace("if(cmd==='timeline')","if(cmd==='logout'){try{await api('logout')}finally{sessionStorage.removeItem(sessionKey);location.reload()}return}\n if(cmd==='timeline')")
+replace("if(cmd==='follow')", """if(cmd==='stage'){
+   const f=$('#dayFile').files[0]
+   if(!f||f.size>24000||!f.name.toLowerCase().endsWith('.csv'))throw Error('24 KB 이하 CSV를 선택하세요.')
+   args={day:$('#day').value,text:new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())}
+  }
+  if(cmd==='unstage')args={day:id}
+  if(cmd==='follow')""")
+replace("if(!res.ok)throw", "if(res.status===401){sessionStorage.removeItem(sessionKey);if(office)location.reload()} if(!res.ok)throw")
+replace("const verbs={","const verbs={stage:'날짜별 자료 등록',unstage:'자료 회수',")
+section(" '<p class=\"sub\">매일 입력 폴더", "function decisions()", """ (n.daily?'<div class="paper"><h3>날짜별 자료함</h3><p>PC를 끄기 전, 실행일별로 CSV를 올려 두세요. 해당 날짜의 월로 정산합니다. 전표는 클라우드에 저장됩니다.</p><label>실행일 <input id="day" type="date" value="'+n.daily.slice(0,10)+'"></label> <input id="dayFile" type="file" accept=".csv">'+action('stage','자료 맡기기','primary')+n.files.map(d=>'<p>'+d+' · 준비됨 '+action('unstage:'+d,'회수')+'</p>').join('')+'</div>':''))
+}""")
+section('<div id="dailyHelp"',' <label><input type="checkbox" id="consent"',"""<div id="dailyHelp" hidden><p>업무 현황에서 실행일별 CSV를 미리 등록하세요. <b id="filename"></b>에 해당하는 자료부터 시작해요. 미수신 시 30분 간격으로 최대 3회 재확인하고 결정함에 남겨요. 반복 종료 시 대기 자료가 삭제돼요.</p></div>
+ <p>PC가 꺼져 있어도 Cloudflare가 분 단위로 확인해요. 실행은 지연될 수 있어요. 일시 정지 후 재개하면 밀린 회차도 처리해요.</p>
+ <p>선택한 CSV와 근거 전표를 Cloudflare D1에 저장합니다. 100행 · 24 KB 이내의 비민감 자료만 사용하세요. 지급과 외부 발송은 하지 않습니다.</p>""")
+replace("+'.ready.csv'"," + ' 실행일'")
+for a,b in [
+ ("250000","24000"),("500행, 250 KB","100행, 24 KB"),("250 KB","24 KB"),
+ ("25000","180000"),("연결 확인 중 · 30초 이상 지연되면 다시 연결","실행 신호 대기 중"),("다시 연결","상태 조회"),
+ ("전표와 금액은 이 Windows 계정에 암호화 없이 저장돼요. 공유 PC에서는 예제만 사용하세요.","선택한 CSV와 금액은 Cloudflare D1에 저장됩니다. 민감한 자료는 올리지 마세요."),
+ ("원본을 수정하거나 외부로 보내지 않아요. 전표 정보가 이 PC의 검토본에 남아요. 같은 월의 같은 파일은 기존 결과를 열어요.","검토 시 CSV를 Cloudflare로 보내고 전표와 결과를 저장합니다. 민감한 자료는 제외하세요."),
+ ("내 PC에서 CSV 선택","클라우드 검토용 CSV 선택 · 민감 자료 제외"),
+ ("이 PC에서만 실행","클라우드에서 실행"),("사용자가 선택한 한 회차만 처리하고 자동으로 폴더를 읽지 않아요.","직접 등록한 자료만 검토하고 PC 폴더는 읽지 않아요."),
+ ("이 PC에","Cloudflare에"),("로컬에","클라우드에"),("내 PC · ","클라우드 · "),
+ ("SMAX² 로컬판 · 선택한 업무만 실행 · 외부 전송 없음","SMAX² Cloud · 대표 전용 · 전표 저장 · 지급 및 발송 없음"),
+ ("실행기 연결을 확인하고 SMAX.cmd로 다시 열어 주세요.","네트워크 연결을 확인하세요."),
+ ("SMAX.cmd를 다시 열어","새로고침해"),
+ ("setInterval(refreshNight,15000)","setInterval(refreshNight,60000)")]:replace(a,b)
+replace('원본 수정, 외부 전송, 지급 실행','원본 수정, 거래처 발송, 지급 실행')
+replace("const status=office.state", "const late=next&&Date.parse(n.now)-Date.parse(next)>180000; const status=office.state")
+replace("!next?'예약 없음':alive", "!next?'예약 없음':late?'예약 지연 · 대기 중인 회차를 확인하세요':alive")
+replace("모아의 아침 브리핑","모아의 아침 브리핑 · Cloud")
+public=root/'dist'
+public.mkdir(exist_ok=True)
+(public/'index.html').write_text(page.replace('/*APP*/',js),encoding='utf8')
+(public/'_headers').write_text("""/*
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://smax-square-moa.godls5898.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+""",encoding='utf8')
+assert {p.name for p in public.iterdir()}=={'_headers','index.html'}
