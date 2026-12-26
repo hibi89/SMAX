@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMAX² · 모아의 정산 검토</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#16233e;font:16px/1.55 "Malgun Gothic",sans-serif;letter-spacing:-.045em;word-break:keep-all}button,select{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #dce2ef;border-radius:12px;padding:11px 16px;font-weight:700}button:hover,select:hover{border-color:#265af4}button:focus-visible,select:focus-visible{outline:3px solid #ffb448}aside{width:224px;position:fixed;inset:0 auto 0 0;background:white;border-right:1px solid #e2e7f2;padding:27px 18px;display:flex;flex-direction:column;gap:8px}aside button{border:0;text-align:left;display:flex;gap:13px;align-items:center}svg{vertical-align:middle}strong{font:1000 27px Arial;letter-spacing:-1.7px}aside strong{padding:0 10px 36px}small,.meta{font-size:14px;color:#5b6982}aside small{margin:12px}aside button.active{background:#edf2ff;color:#214fcf}aside footer{margin-top:auto;padding:15px 9px;border-top:1px solid #edf0f6}main{margin-left:224px}header,.row,.buttons{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #e3e8f3;background:white;padding:19px 4%}header button{display:none}section{max-width:1170px;margin:auto;padding:32px 4%}h1,h2,p{margin:0}h1{font-size:clamp(26px,2.5vw,36px);letter-spacing:-.07em}h2{font-size:21px}em,.tag{font-style:normal;font-size:14px;font-weight:bold;display:inline-block;background:#eaf0ff;color:#234dcd;padding:4px 10px;border-radius:8px}.tag{color:#975018;background:#fff1de}.good{background:#ddf8ee;color:#087459}.avatar{display:inline-grid;place-items:center;background:#265af4;color:white;border-radius:15px;width:45px;height:45px;font-size:20px;font-weight:bold}.card,dialog{background:white;border:1px solid #dfe5f2;border-radius:20px;padding:clamp(18px,2.3vw,34px);box-shadow:0 5px 16px #294e9706;margin:20px 0}.hero{position:relative;background:#162951;color:white;border:0;overflow:hidden;background-image:radial-gradient(#779cff32 1px,transparent 1px),linear-gradient(110deg,#142449 33%,#214caf);background-size:14px 14px,auto}.hero p{color:#d4e0ff;margin:10px 0 0}.amount{font:bold clamp(36px,4vw,58px) Arial;letter-spacing:-.055em;color:#ffda86}.goodtext{color:#8ff3cd}.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:25px 0 20px}.paper{border-radius:11px;color:#172645;background:#fff;padding:18px 22px;position:relative}.paper:after{position:absolute;content:"";bottom:-6px;left:0;width:100%;height:12px;background:radial-gradient(circle,#fff 6px,transparent 6.5px) repeat-x;background-size:14px 12px}.paper b{font-size:clamp(22px,2vw,29px)}.rule{padding-top:10px;margin-top:12px;border-top:1px dashed #c1cbe1;color:#53617b}.paper button{padding:2px 8px;color:#234dcd;background:#eff3ff;font:700 14px monospace}.hero .buttons button{color:#fff;background:#ffffff12;border:1px solid #ffffff55}.buttons{justify-content:flex-start}.hero .buttons button:first-child,.primary{background:#265af4;color:white;border:1px solid #5080ff}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.choices button{text-align:left;background:#f8faff;padding:16px}.choices button[aria-pressed=true]{border-color:#265af4;box-shadow:0 0 0 1px #265af4;background:#eff4ff;color:#204ecf}.choices small{display:block;margin-top:6px;font-weight:400}.detail{padding:13px 0;border-bottom:1px solid #e6eaf3}.detail.mark{background:#fff3d6}.detail code{font-weight:bold}.detail span{flex:1}.meta{margin-top:12px}dialog{margin:auto;width:min(480px,94vw);color:inherit}dialog::backdrop{background:#0e204970}dialog p{margin:18px 0}#note{margin-top:18px}select{max-width:100%;padding:7px 12px;font-size:15px}
+#closeMenu{display:none}@media(max-width:1060px){#closeMenu{display:block}aside{display:none}aside.open{display:flex;z-index:3;box-shadow:0 0 0 100vw #13224e55}main{margin:0}header button{display:block;padding:4px 10px}section{padding-top:20px}}
+@media(max-width:720px){.duo,.choices{grid-template-columns:1fr;gap:13px}.paper{padding:12px 15px}.amount{font-size:38px}.hero .row{gap:7px}.hero p{margin:6px 0}.card{margin:14px 0}.buttons button{font-size:15px;padding:10px}.choices button{padding:12px}header{padding:12px 4%;gap:6px}header small{font-size:12px}.detail{font-size:14px}.avatar{width:35px;height:35px}section>.row:first-child{gap:6px}.hero h2{font-size:19px}}
+</style>
+<aside id="rail"><strong><svg width="33" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#265af4"/><path d="M8 23 16 11h9l-8 12H8" fill="none" stroke="white" stroke-width="4"/></svg> SMAX²</strong><button id="closeMenu" onclick="rail.classList.remove('open')">메뉴 닫기 ×</button>
+<small>합성 사업장 · DEMO</small>
+<button class="active" onclick="go('top')">▦　내 회사</button>
+<button onclick="evidence()">▤　전표 근거</button>
+<button onclick="go('compare')">⇄　회차 비교</button>
+<button onclick="scope.showModal()">◎　모아의 업무 범위</button>
+<footer><b>모아 · 정산 검토</b><br><small>외부 연결 없음</small></footer></aside>
+<main id="top"><header><div class="row"><button aria-label="메뉴" onclick="rail.classList.toggle('open')">☰</button><b>내 회사</b><em>합성 실습</em></div><small id="period"></small></header>
+<section>
+<div class="row"><div class="row"><span class="avatar">모</span><h1>모아의 정산 검토</h1></div><select id="pick" aria-label="정산 상황 선택"></select></div>
+<div id="report" aria-live="polite"></div>
+<div class="card" id="compare"><div class="row"><h2>같은 0원, 다른 결론</h2><button onclick="choose(0);go('top')">처음으로 ↺</button></div>
+<p class="meta">같은 원장에서 출발해 전표 한 장이 달라지면 어떻게 되는지 확인하세요.</p>
+<div class="choices" id="choices"></div><p id="note"></p></div>
+<div class="meta">공급가 기준 · 사업장 전체 자료의 수신 여부는 확인하지 않았어요. 실제 지급과 외부 전송은 실행하지 않아요.</div>
+</section></main>
+<dialog id="scope"><em>모의 위임 초안</em><h2>모아에게 어디까지 맡길까요?</h2><p>허용　발주·입고·반품·청구 대조, 차액 계산, 검토본 저장</p><p>금지　원본 수정, 거래처 연락, 송금 및 지급 승인</p><p>모아는 근거를 정리하고, 최종 판단은 대표가 해요. 이 화면에서는 실제 권한이 바뀌지 않아요.</p><button class="primary" onclick="scope.close()">확인했어요</button></dialog>
+<script>
+const data=/*PAYLOAD*/
+const labels=['최초 검토','감액 증빙 도착','반품 전표 소실','원청구 변경','청구 자료 미수신','수량 단위 불일치']
+const messages={
+WAIT_CREDIT:['감액 확인 필요','반품분이 청구서에 남아 있어요.','거래처에 감액 전표가 발행됐는지 확인하세요.'],
+RECONCILED:['해소','감액 전표가 차이를 설명해요.','원청구를 보존한 채 감액한 수량만큼 청구가 줄었어요.'],
+HOLD_EVIDENCE:['증빙 소실 · 보류','반품 전표가 사라졌어요.','감액 없이 순입고가 늘었어요. 누락된 전표를 다시 확인하세요.'],
+HOLD_REVISION:['원청구 변경 · 보류','원청구 수량이 바뀌었어요.','수정 근거가 없어요. 최초 청구서와 대조하세요.'],
+WAITING_SOURCE:['수신 대기','청구 자료가 도착하지 않았어요.','입고만 검산했어요. 청구액과 차액은 알 수 없어요.'],
+HOLD_UNIT:['단위 확인 · 보류','입고 단위가 발주와 달라요.','BOX를 EA로 임의 환산하지 않았어요.']}
+const num=n=>n.toLocaleString('ko-KR'), won=n=>n==null?'계산 보류':num(n)+'원'
+const escapeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function go(id){rail.classList.remove('open');document.getElementById(id).scrollIntoView()}
+function evidence(i){proof.hidden=false;go('proof');document.querySelectorAll('.detail').forEach((row,j)=>row.classList.toggle('mark',j===i))}
+period.textContent=data.period+'  ·  로컬 실행 결과  ·  지급 0건'
+pick.innerHTML=labels.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')
+pick.onchange=()=>choose(+pick.value)
+function choose(i){
+ pick.value=i
+ const b=data.cases[i],a=b.lines[0],rows=a.proof
+ const [tag,title,hint]=messages[a.status], ok=a.status==='RECONCILED'
+ const panel=(src,name,val)=>{
+ let entries=rows.filter(r=>r.source===src)
+ let formula=entries.map((r,j)=>(r.returns||r.credits?' − ':j?' + ':'')+num(r.qty)+ (r.unit==='EA'?'개':' '+escapeText(r.unit))).join('')
+ return '<div class="paper"><div class="row"><span>'+name+'</span><div>'+entries.map(r=>'<button onclick="evidence('+rows.indexOf(r)+')">'+escapeText(r.id)+'</button>').join(' ')+'</div></div><b>'+won(val)+'</b><div class="rule">'+(val==null?formula||'미수신':'('+formula+') × '+won(a.price))+'</div></div>'}
+ report.innerHTML='<div class="card hero"><div class="row"><div><span class="tag '+(ok?'good':'')+'">'+tag+'</span><h2 style="margin-top:12px">'+title+'</h2></div><div class="amount '+(ok?'goodtext':'')+'">'+(a.difference>0?'+':'')+won(a.difference)+'</div></div><p>'+hint+'</p><div class="duo">'+panel('receipts','순입고'+(a.net==null?'':' '+a.net+'개'),a.due)+panel('invoices','청구 공급가',a.bill)+'</div><div class="buttons"><button onclick="proof.hidden?evidence():proof.hidden=true">전표 근거 보기 ↕</button><button onclick="scope.showModal()">모아의 업무 범위</button></div></div>'+
+ '<div class="card" id="proof" hidden><div class="row"><h2>발주 '+escapeText(a.order)+' · '+escapeText(a.line)+'</h2><button onclick="proof.hidden=true">닫기</button></div><p>'+escapeText(a.sku)+' · 발주 '+a.ordered+'개 × '+won(a.price)+(a.remaining==null?'':' · 잔량 '+a.remaining+'개')+'</p>'+
+ rows.map(r=>'<div class="row detail"><code>'+escapeText(r.id)+'</code><span>'+(r.returns?'반품 ← '+escapeText(r.returns):r.credits?'감액 ← '+escapeText(r.credits):r.source==='receipts'?'입고':'청구')+'</span><b>'+r.qty+' '+escapeText(r.unit)+' × '+won(r.unit_price)+'</b></div>').join('')+
+ '<div class="meta">청구 − 순입고 공급가　'+won(a.bill)+' − '+won(a.due)+' = '+won(a.difference)+'</div></div>'
+ if(!choices.childElementCount)choices.innerHTML=labels.slice(1,4).map((v,k)=>'<button onclick="choose('+(k+1)+');go(&quot;top&quot;)">'+v+'<small>'+['C1 추가 · 5개 감액','RT1 누락 · 반품 5개','I11 수정 · 100개 → 95개'][k]+'</small></button>').join('')
+ Array.from(choices.children).forEach((el,j)=>el.setAttribute('aria-pressed',i===j+1))
+ note.textContent=i===0?'차액 0원이면 모두 해소된 걸까요?':labels[i]+'  →  '+tag+'  ·  '+hint
+}
+choose(0)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')rail.classList.remove('open')})
+</script></html>
