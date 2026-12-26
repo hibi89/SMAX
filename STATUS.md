@@ -1,3 +1,5 @@
+> **판다 × 모아 · 2026-12-26 KST** · [사용법](cloud/PANDA.md) · 로컬 소스 f533bd8bb54bbc01da032d67e426ce7f1463c9ad, Git 원격 푸시 없음. Pages 8ccfd401, Worker ba23b827-60aa-4e07-a650-21ddbde58d4a. cloud/stock.mjs, panda.js, panda.css, build.py, worker.mjs, inbox.mjs. 자동 시험 18+19+6건 및 합성 150개 대조 통과. 시험 공간 4에서 모바일·PC 네 시나리오, 수신 예약 22시 54분 42초 발주안 4개 96,000원 확인 후 반복 종료. 실자료·독립 인수 미실시. 품목별 예산, 내부 승인만 지원. 전체 설계 UNASSESSED. 아래는 이전 기록.
+
 > **원장 자동 수신 · 2026-12-26 KST** · [연결 방법](cloud/INBOX.md) · 로컬 코드 24c7e08ba2147e4219efe6dfbfddab8c28716bcf, 원격 Git 푸시 없음. Pages c74ebd44, Worker 6dc75a8a-6dfc-4d26-897e-6236f89e8a08. cloud/worker.mjs, inbox.mjs, inbox.js, build.py, Drive.gs 및 시험 추가. 전용 시험 계정에서 22시 46분 53초 합성 CSV 지연 수신 후 22시 47분 42초 자동 검토 1건과 차액 12만원 확인. 중복 무시·충돌 차단·모바일 키 발급·반복 종료 통과. 클라우드 자동 시험 10건 통과. Drive는 모의 시험, 실계정 트리거 및 대표 원장 미연결. 별도 권한과 공급처 설정 필요. 전체 설계 UNASSESSED. 아래는 이전 기록.
 
 > **모아 Cloud · 2026-12-26** · [접속](https://smax-square.pages.dev/) · [발급과 예약](cloud/README.md) · 로컬 코드 fe38b904360a80ee33ffba964df5cc076ea715fd. 기존 로컬판과 별개. 대표 데이터 및 예약 이관 없음. 하단은 이전 기록.
