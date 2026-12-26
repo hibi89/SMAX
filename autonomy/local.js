@@ -1,0 +1,112 @@
+const names={NONE:'채용 전',DRAFT:'위임 초안',TESTED:'시험 통과',PENDING_APPROVAL:'승인 대기',ACTIVE:'업무 가능',PAUSED:'일시 정지'}
+const verbs={hire:'모아 채용',test:'합성 시험 통과',request:'권한 검토 요청',approve:'수동 위임 승인',pause:'업무 정지',resume:'업무 재개',reset:'버전 변경 · 재시험 필요'}
+const reasons={WAIT_CREDIT:'감액 확인 필요',CHECK_SHORT:'청구 부족 확인',RECONCILED:'금액 일치',HOLD_QUANTITY:'발주 초과',EMPTY:'순수량 없음'}
+const sessionKey='smax-local-'+location.port
+if(location.hash.startsWith('#key=')){
+ sessionStorage.setItem(sessionKey,location.hash.slice(5))
+ history.replaceState(null,'','/#/home')
+}
+let office,working=false,lastReport
+const cards=(title,body)=>'<div class="card"><h2>'+title+'</h2>'+body+'</div>'
+const eventTime=stamp=>new Date(stamp).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})
+const action=(key,label,cls='')=>'<button class="'+cls+'" data-local="'+key+'">'+label+'</button>'
+async function api(action,fields={}){
+ const res=await fetch('/local',{method:'POST',headers:{'Content-Type':'application/json','X-Smax':sessionStorage.getItem(sessionKey)||''},
+ body:JSON.stringify({action,rev:office?.rev,version:office?.version,...fields})})
+ if(!res.ok)throw Error((await res.json().catch(()=>({}))).error||'실행기 연결을 확인하고 SMAX.cmd로 다시 열어 주세요.')
+ return res.json()
+}
+function officeInfo(){
+ dialog('내 회사 · 이 PC', '<p>한 Windows 계정에서 사용하는 개인용 정산 도구예요. 동일 계정 사용자는 검토본을 볼 수 있어요.</p><p>저장 위치<br><code>%LOCALAPPDATA%&#92;IL-LABS&#92;SMAX-Square&#92;company.sqlite3</code></p><p>원본 파일은 수정하지 않아요. 검토본에는 선택한 전표의 수량, 단가, 품목과 식별자가 남아요.</p><p>창을 닫아도 직원과 검토본이 남아요. 실행 창을 종료했다면 SMAX.cmd를 다시 실행하세요.</p>')
+}
+function localMarket(){
+ return `<input class="filter" type="search" placeholder="직원 이름이나 필요한 업무로 찾기" aria-label="업무 검색" value="${esc(query)}">
+ <div id="result"><div class="hero market" id="localMoa"><div class="summary"><span class="pill">무료 · 내장 도구 1.0</span>
+ <h2>모아 · 정산 대조</h2><p>직접 고른 CSV 한 장에서 반품과 감액을 확인하고<br>발주행별 차이를 검토본으로 남겨요.</p>
+ <div class="actions">${office.state==='NONE'?action('hire','내 회사에 추가','primary'):link('people','모아에게 가기','btn primary')}${act('demo','실습하기')}</div></div><div class="art">${illustration(data.cases[0].lines[0],true)}</div></div>
+ <div class="grid">${cards('모아가 맡는 일',scope)}${cards('이 PC에서만 실행','<p>내장 정산 계산기를 사용해요. 사용자가 선택한 한 회차만 처리하고 자동으로 폴더를 읽지 않아요.</p><p>마켓의 외부 배포 후보는 실습 전용으로 유지됩니다.</p>'+link('market/proof','검증 기록 보기'))}</div></div><p id="empty" hidden>‘정산’으로 검색해 보세요.</p>`
+}
+function jobList(){
+ if(!office.jobs.length)return '<p>아직 맡긴 정산이 없어요.</p>'
+ return office.jobs.map(j=>j.damaged?'<p>저장본 손상 · 열람 차단</p>':`<button class="option" data-local="read:${j.id}"><span><b>${j.period} · ${j.mode==='sample'?'합성 예제':'선택한 CSV'}</b><small>${eventTime(j.stamp)} · ${j.count}개 발주행</small></span><span class="pill ${j.open?'warn':'green'}">확인 ${j.open}건</span>${icon('chev')}</button>`).join('')
+}
+function assignment(){
+ const month=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7)
+ return `<div class="card"><div class="row"><h2>정산 한 건 맡기기</h2>${action('template','예제 CSV 받기','text')}</div>
+ <p>한 달의 발주 · 입고 · 반품 · 청구 · 감액 자료를 한 파일로 준비해 주세요.</p>
+ <label>정산 월　<input id="month" type="month" value="${month}" required></label>
+ <label class="drop">내 PC에서 CSV 선택<input type="file" id="ledger" accept=".csv"></label>
+ <div class="actions">${action('file','선택한 파일 검토','primary')}${action('sample','합성 예제로 맡기기')}</div>
+ <details><summary>입력 양식과 저장 범위</summary><p>UTF-8 CSV · 최대 500행, 250 KB · 원화 공급가 · EA · 양의 정수. 발주 전표는 발주번호와 동일하게, 반품은 원입고를, 감액은 원청구를 참조하세요. 모든 발주행에 입고와 청구가 필요해요.</p><p>원본을 수정하거나 외부로 보내지 않아요. 전표 정보가 이 PC의 검토본에 남아요. 같은 월의 같은 파일은 기존 결과를 열어요. 다른 파일은 별도 건으로 검토하며 이전 파일의 소실이나 변경을 자동 판정하지 않아요.</p></details></div>`
+}
+function officePage(){
+ const state=office.state, active=state==='ACTIVE'
+ const employees=state==='NONE'?0:1
+ const history=office.events.map(e=>'<div class="paper">'+verbs[e.action]+'<br><small>'+eventTime(e.stamp)+'</small></div>').join('')
+ const ledger=cards('저장한 검토본',jobList())
+ if(route==='reports')return '<h1>경영 보고서</h1>'+ledger
+ if(route==='work')return '<h1>업무 현황</h1><div class="grid split">'+ledger+cards('위임 기록',history||'<p>아직 위임한 업무가 없어요.</p>')+'</div>'
+ if(route==='decisions')return '<h1>결정함</h1>'+cards('위임 승인 '+(state==='PENDING_APPROVAL'?1:0)+'건',state==='PENDING_APPROVAL'?scope+action('scope','권한 검토','primary'):'<p>대기 중인 위임이 없어요.</p>')+ledger
+ const flow={
+ NONE:['첫 직원을 데려오세요.','모아가 정산 차이와 근거 전표를 찾아요.',link('market/workers','AXMART³에서 모아 보기','btn primary')],
+ DRAFT:['모아가 합류했어요.','먼저 합성 자료로 12만 원 차이와 감액 후 0원을 검산해요.',action('test','합성 시험 실행','primary')],
+ TESTED:['두 가지 검산을 통과했어요.','반품 미반영 +120,000원 · 감액 반영 0원',action('request','위임 요청 만들기','primary')],
+ PENDING_APPROVAL:['맡길 범위를 확인해 주세요.','선택한 CSV만 읽고 검토본을 이 PC에 저장합니다.',action('scope','권한 검토','primary')],
+ ACTIVE:['모아에게 정산을 맡기세요.','직접 선택한 파일만 검토해요. 지급과 발송은 하지 않아요.',action('assign','업무 맡기기','primary')+action('pause','일시 정지')],
+ PAUSED:['모아의 업무가 멈춰 있어요.','기존 검토본을 볼 수 있어요. 새 정산은 재개 후에 가능해요.',action('resume','업무 재개','primary')]
+ }[state]
+ return `<h1>${menus[route]}</h1><div class="hero"><div class="summary"><span class="pill">${employees?'모아 · ':''}${names[state]}</span><h2>${flow[0]}</h2><p>${flow[1]}</p><div class="actions">${flow[2]}</div></div><div class="art">${illustration(data.cases[0].lines[0],true)}</div></div>
+ <div class="grid">${active?assignment():cards('업무 범위',scope+act('demo','정산 실습실'))}${ledger}</div>${route==='people'&&history?cards('최근 위임 기록',history):''}`
+}
+function drawOffice(){
+ if(!office)return
+ const practice=route==='lab'
+ $('#context').innerHTML=icon('building')+'내 회사 <span class="pill">'+(practice?'합성 실습':'내 PC · '+names[office.state])+'</span>'
+ $('#period').textContent=practice?'실습 전용 · 저장 안 함':'검토본 '+office.jobs.length+'건 · 지급 0건'
+ app.innerHTML=pages()+'<div class="foot">SMAX² 로컬판 · 수동 실행 · 외부 전송 없음</div>'
+ if($('#pick'))$('#pick').onchange=e=>choose(Number(e.target.value))
+ if($('.filter')){filter();$('.filter').oninput=e=>{query=e.target.value;filter()}}
+ window.scrollTo(0,0)
+}
+function showReport(r){
+ lastReport=r
+ dialog('정산 검토본 · '+r.period,`<p>${r.mode==='sample'?'합성 예제':'선택한 CSV'} · ${eventTime(r.created)}<br>파일 안의 대조만 확인했어요. 지급 실행 없음.</p>`+
+ r.lines.map(l=>`<div class="paper"><span class="pill">${reasons[l.status]||'확인 필요'}</span><h3>${esc(l.order)} / ${esc(l.line)} · ${esc(l.sku)}</h3>
+ <b class="blue">${l.difference>0?'+':''}${won(l.difference)}</b><p>발주 ${l.ordered}개 · 순입고 ${l.net}개 × ${won(l.price)}<br>청구 ${won(l.bill)} − 입고 ${won(l.due)}</p>
+ <details><summary>근거 전표 ${l.proof.length}개</summary>${l.proof.map(d=>'<div class="detail">'+esc(d.id)+' · '+(d.returns?'반품 ← '+esc(d.returns):d.credits?'감액 ← '+esc(d.credits):d.source==='receipts'?'입고':'청구')+' · '+d.qty+'개</div>').join('')}</details></div>`).join('')+action('export','검토본 저장 (JSON)','primary'))
+}
+function download(name,text){
+ const el=document.createElement('a')
+ el.href=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}))
+ el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),2000)
+}
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-local]')
+ if(!el||working)return
+ const [cmd,id]=el.dataset.local.split(':')
+ if(cmd==='scope')return dialog('모아 · 수동 위임 승인',scope+'<p>전표와 금액은 이 Windows 계정에 암호화 없이 저장돼요. 공유 PC에서는 예제만 사용하세요.</p><p>선택한 원화 CSV 한 건씩 검토합니다. 이 PC에 전표와 결과를 저장하며 정지하거나 버전이 바뀔 때까지 위임이 유지돼요. 예약과 외부 연동은 없습니다.</p>'+action('approve','이 범위로 승인','primary'))
+ if(cmd==='assign'){ $('#ledger').scrollIntoView({block:'center'});$('#ledger').focus();return }
+ if(cmd==='template')return download('SMAX-sample.csv','\ufeff'+data.sample)
+ if(cmd==='export')return download('SMAX-'+lastReport.period+'.json',JSON.stringify(lastReport,null,2))
+ working=true
+ el.disabled=true
+ try{
+  if(cmd==='read')return showReport(await api('read',{id}))
+  let args={},actionName=cmd
+  if(cmd==='file'||cmd==='sample'){
+   const f=$('#ledger').files[0]
+   if(cmd==='file'&&(!f||f.size>250000||!f.name.toLowerCase().endsWith('.csv')))throw Error('250 KB 이하의 CSV 파일 한 개를 선택하세요.')
+   actionName='run'
+   args={mode:cmd,period:$('#month').value}
+   if(cmd==='file')args.text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+  }
+  office=await api(actionName,args)
+  modal.close()
+  if(cmd==='hire')location.hash='/people'
+  draw()
+  if(office.selected)showReport(await api('read',{id:office.selected}))
+ }catch(err){
+  dialog('처리하지 못했어요','<p>'+esc(err.message)+'</p>'+action('state','최신 상태 불러오기'))
+ }finally{working=false;el.disabled=false}
+})
+api('state').then(v=>{office=v;draw()}).catch(()=>dialog('연결 확인','<p>SMAX.cmd를 다시 실행해 주세요.</p>'))

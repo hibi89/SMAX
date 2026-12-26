@@ -138,8 +138,12 @@ def reconcile(snapshot, prior, tables, conflicts, order, previous):
 def review(data):
     if data.get('synthetic') is not True or data.get('workspace')!='DEMO':
         raise ValueError('DEMO only')
+    return calculate(data['snapshots'])
+
+
+def calculate(snapshots):
     results, seen = [], {}
-    for batch in data['snapshots']:
+    for batch in snapshots:
         name, parent = batch['id'],batch['previous']
         if name in seen:
             if seen[name][0]!=encode(batch):

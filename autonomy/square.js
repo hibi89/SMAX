@@ -86,6 +86,7 @@ function market(){
  updates:['업데이트 내역','설치된 버전 없음','적용 가능 0건','실습용 후보는 설치되거나 자동 업데이트되지 않아요.']
  }
  let body
+ if(data.local&&tab==='workers')return '<h1>AXMART³</h1><div class="tabs">'+navigation+'</div>'+localMarket()
  if(tab==='workers'){
  body=`<input class="filter" type="search" aria-label="업무 검색" placeholder="직원 이름이나 필요한 업무로 찾기" value="${esc(query)}">
  <div id="result">${available?`<div class="hero market"><div class="summary"><span class="pill">무료 · 합성 실습</span><h2>모아 · 정산 대조</h2><p>발주부터 감액까지 다섯 자료를 비교해<br>청구 차이와 근거 전표를 찾아요.</p><div class="actions">${act('demo','시험해 보기','primary')}${draft?link('people','내 초안 보기'):act('draft','내 회사에 추가')}</div></div><div class="art">${illustration(data.cases[0].lines[0],true)}</div></div>
@@ -97,13 +98,14 @@ function market(){
  return '<h1>AXMART³</h1><div class="tabs">'+navigation+'</div>'+body
 }
 function pages(){
+ if(data.local && !["lab","market"].includes(route))return officePage()
  const a=line(),open=a.status!=='RECONCILED'
  const card=(title,body)=>'<div class="card"><h2>'+title+'</h2>'+body+'</div>'
  switch(route){
  case 'home':return home()
  case 'market':return market()
  case 'people':return '<h1>내 AI 직원</h1>'+card('모아 · 정산 검토',scope+'<p class="pill">'+(draft?'정산 대조 초안 1개 · 비활성 · 이 탭에서만 유지':'기본 실습 직원 · 운영 위임 없음')+'</p><div class="actions">'+link('market/workers','AXMART³ 열기')+act('demo','실습하기','primary')+(draft?act('discard','초안 취소'):'')+'</div>')
- case 'lab':return '<h1>성장 연구소</h1>'+card('정산 실습실','<p>상황을 선택해 최초 검토와 비교하세요. 각 상황은 독립된 합성 예시예요.</p>'+options())
+ case 'lab':if(data.local&&location.hash==='#/lab/preview')return home();return '<h1>성장 연구소</h1>'+card('정산 실습실','<p>상황을 선택해 최초 검토와 비교하세요. 각 상황은 독립된 합성 예시예요.</p>'+options())
  case 'decisions':return '<h1>결정함</h1>'+card('확인할 일 '+Number(open)+'건','<p>'+labels[current]+' · '+messages[a.status][1]+'</p><p>'+messages[a.status][2]+'</p><div class="actions">'+act('proof','전표 확인')+link('home','정산 검토로 이동','btn primary')+'</div>')
  case 'work':return '<h1>업무 현황</h1>'+card('모아의 회차 기록','<p>최초 검토에서 갈라진 다섯 가지 상황입니다. 현재 선택은 '+labels[current]+'입니다.</p>'+options())
  case 'reports':return '<h1>경영 보고서</h1>'+card('정산 검토본 · '+labels[current],'<p>선택한 합성 회차 한 건만 포함해요. 사업장 전체 집계가 아닙니다.</p>'+panel(a,'receipts','순입고',a.due)+panel(a,'invoices','청구',a.bill)+'<p>차액 '+won(a.difference)+' · '+messages[a.status][0]+'</p>'+act('download','이 회차 저장 (JSON)','primary'))
@@ -122,6 +124,7 @@ function draw(){
  document.title='SMAX² · '+menus[route]
  menu(false)
  nav.innerHTML=Object.entries(menus).map(([k,v])=>link(k==='market'?'market/workers':k,v,(route===k?'selected ':'')+(k==='market'?'marketLink':'navLink'))).join('')
+ if(data.local){drawOffice();return}
  $('#context').innerHTML=icon('building')+'내 회사 <span class="pill">합성 실습</span>'
  $('#period').textContent=data.period+' 기준 · 로컬 검토본 · 지급 0건'
  app.innerHTML=pages()+'<div class="foot">합성 자료로 만든 검토본입니다. 실제 원장 연결 · 송금 · 외부 전송 없음</div>'
@@ -130,6 +133,7 @@ function draw(){
  window.scrollTo(0,0)
 }
 function choose(i){
+ if(data.local){current=i;draw();return}
  current=i
  if(route==='home')draw()
  else location.hash='/home'
@@ -156,18 +160,18 @@ document.addEventListener('click',e=>{
  const [action,arg]=b.dataset.action.split(':')
  const a=line()
  switch(action){
- case 'case':choose(Number(arg));break
+ case 'case':if(data.local){current=Number(arg);location.hash='/lab/preview';draw()}else choose(Number(arg));break
  case 'menu':menu(!nav.classList.contains('open'));break
  case 'close':modal.close();break
- case 'company':dialog('합성 사업장 · DEMO','<p>대표 관점의 오프라인 체험입니다. 실사용 계정과 연결되지 않아요.</p>');break
+ case 'company':if(data.local){officeInfo();break}dialog('합성 사업장 · DEMO','<p>대표 관점의 오프라인 체험입니다. 실사용 계정과 연결되지 않아요.</p>');break
  case 'search':search();break
  case 'scope':dialog('모아의 업무 범위',scope+link('market/workers','AXMART³에서 보기','btn primary'));break
  case 'proof':dialog('전표 근거 · '+esc(a.order),'<p>발주 '+a.ordered+'개 × '+won(a.price)+(a.remaining==null?'':' · 잔량 '+a.remaining+'개')+'</p>'+
  a.proof.map((r,j)=>'<div class="detail '+(j===Number(arg)?'mark':'')+'"><code>'+esc(r.id)+'</code><span>'+(r.returns?'반품 ← '+esc(r.returns):r.credits?'감액 ← '+esc(r.credits):r.source==='receipts'?'입고':'청구')+'</span><b>'+r.qty+' '+esc(r.unit)+' × '+won(r.unit_price)+'</b></div>').join('')+
  '<p>'+(a.difference==null?messages[a.status][2]:won(a.bill)+' − '+won(a.due)+' = '+won(a.difference))+'</p>'+badge(a));break
  case 'demo':location.hash='/lab/practice';break
- case 'draft':if(available)dialog('모아에게 정산 대조 맡기기',scope+'<p>비활성 초안만 만듭니다. 새로고침하면 사라져요.</p>'+act('confirm','초안 추가','primary'));break
- case 'confirm':if(available){draft=true;modal.close();location.hash='/people'}break
+ case 'draft':if(data.local){location.hash='/market/workers';document.getElementById('localMoa')?.scrollIntoView();break}if(available)dialog('모아에게 정산 대조 맡기기',scope+'<p>비활성 초안만 만듭니다. 새로고침하면 사라져요.</p>'+act('confirm','초안 추가','primary'));break
+ case 'confirm':if(!data.local&&available){draft=true;modal.close();location.hash='/people'}break
  case 'discard':draft=false;draw();break
  case 'download':{
  const file=document.createElement('a')
@@ -182,4 +186,4 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}
 })
 window.addEventListener('hashchange',()=>{modal.close();draw()})
-draw()
+if(!data.local)draw()
