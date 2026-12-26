@@ -74,6 +74,23 @@ replace('원본 수정, 외부 전송, 지급 실행','원본 수정, 거래처 
 replace("const status=office.state", "const late=next&&Date.parse(n.now)-Date.parse(next)>180000; const status=office.state")
 replace("!next?'예약 없음':alive", "!next?'예약 없음':late?'예약 지연 · 대기 중인 회차를 확인하세요':alive")
 replace("모아의 아침 브리핑","모아의 아침 브리핑 · Cloud")
+replace("const verbs={","const verbs={connect:'자동 수신 키 발급',disconnect:'자동 수신 해제',")
+replace("if(cmd==='plan')", """if(cmd==='feedGuide')return guideFeed()
+ if(cmd==='linkFeed')return linkFeed()
+ if(cmd==='plan')""")
+replace("if(cmd==='schedule')args=", "if(cmd==='connect')args.consent=true\n  if(cmd==='schedule')args=")
+replace("office=await api(actionName,args)", """office=await api(actionName,args)
+  if(office.inboxToken){
+   const token=office.inboxToken
+   delete office.inboxToken
+   draw()
+   revealFeed(token)
+   return
+  }""")
+replace("morning()+agenda()", "morning()+inboxCard(office.night)+agenda()")
+replace("개별 파일 검산 · 지급 실행 없음", "개별 파일 검산 · 지급 실행 없음${r.received?'<br>자동 수신 · '+eventTime(r.received):''}")
+replace("반복 종료 시 대기 자료가 삭제돼요.", "반복 종료 시 수신 키와 대기 자료가 삭제돼요. 업무 현황에서 자동 수신도 연결할 수 있어요.")
+js+='\n'+(root/'inbox.js').read_text('utf8')
 public=root/'dist'
 public.mkdir(exist_ok=True)
 (public/'index.html').write_text(page.replace('/*APP*/',js),encoding='utf8')
@@ -84,4 +101,5 @@ public.mkdir(exist_ok=True)
   X-Content-Type-Options: nosniff
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://smax-square-moa.godls5898.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 """,encoding='utf8')
-assert {p.name for p in public.iterdir()}=={'_headers','index.html'}
+(public/'Drive.txt').write_bytes((root/'Drive.gs').read_bytes())
+assert {p.name for p in public.iterdir()}=={'_headers','index.html','Drive.txt'}

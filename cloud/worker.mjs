@@ -1,6 +1,7 @@
 import {compute,check,log,observe,examples,sample} from './engine.mjs'
+import {connect,disconnect,publicInbox,ingest} from './inbox.mjs'
 const origin='https://smax-square.pages.dev'
-const version='cloud-1'
+const version='cloud-2'
 const kst=time=>new Date(time+32400000).toISOString().slice(0,19)+'+09:00'
 const ms=d=>Date.parse(d)
 const period=p=>check(typeof p==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(p),'정산 월을 확인하세요.')
@@ -9,7 +10,7 @@ const flow={NONE:{hire:'DRAFT'},DRAFT:{test:'TESTED'},TESTED:{request:'PENDING_A
 export const fresh=()=>({state:'NONE',events:[],cases:[],jobs:[],tasks:[],items:[],files:{},daily:null,uid:0,heads:{}})
 function view(s,rev,beat,now,selected){
  const {state,events,jobs,items,cases,daily,tasks,files}=s
- return {version,state,events,jobs,rev,selected,night:{now,beat,items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
+ return {version,state,events,jobs,rev,selected,night:{now,beat,inbox:publicInbox(s),items:items.concat(cases.filter(c=>c.phase==='OPEN').map(c=>({caseId:c.id}))),
  cases:cases.map(({base,last,at,watch,...c})=>c),daily,files:Object.keys(files).sort(),tasks:tasks.map(({source,...t})=>t)}}
 }
 function review(s,text,mode,p,stamp,at){
@@ -50,7 +51,14 @@ export function tick(s,time){
   return {}
  }
  const report=review(s,csv,t.kind,t.period,now,ms(t.due))
- if(t.kind==='daily')delete s.files[date]
+ if(t.kind==='daily'){
+  if(s.receipts?.[date]){
+   report.received=s.receipts[date].received
+   t.received=report.received
+   if(s.inbox?.day===date)s.inbox.result='정산 완료'
+  }
+  delete s.files[date]
+ }
  Object.assign(t,{status:'done',job:report.id,finished:now})
  delete t.source
  s.tasks=s.tasks.filter((x,i)=>x.status==='pending'||x.status==='issue'||i<120)
@@ -74,7 +82,11 @@ export async function change(s,r,time){
    check(a==='ack'&&s.items.some(x=>x.id===r.id))
    s.items=s.items.filter(x=>x.id!==r.id)
   }
+ }else if(a==='disconnect'){
+  disconnect(s)
  }else if(a==='stopdaily'){
+  disconnect(s)
+  s.receipts={}
   s.daily=null
   s.files={}
   for(const t of s.tasks)if(t.kind==='daily'&&t.status==='pending')t.status='cancelled'
@@ -85,7 +97,13 @@ export async function change(s,r,time){
   delete t.source
  }else{
   check(s.state==='ACTIVE','위임 상태를 확인하세요.')
-  if(a==='schedule'){
+  if(a==='connect'){
+   check(r.consent===true,'자동 수신 범위를 확인하세요.')
+   const token=await connect(s,now)
+   s.events.unshift({action:a,stamp:now})
+   s.events=s.events.slice(0,8)
+   return {token}
+  }else if(a==='schedule'){
    check(r.consent===true&&['daily','once','demo'].includes(r.kind))
    check(typeof r.due==='string'&&r.due.length===16&&validDay(r.due.slice(0,10)))
    const at=ms(r.due+':00+09:00')
@@ -105,7 +123,10 @@ export async function change(s,r,time){
     check(s.daily&&!s.files[r.day]&&(r.day>=s.daily.slice(0,10)||s.tasks.some(t=>t.kind==='daily'&&['pending','issue'].includes(t.status)&&t.due.startsWith(r.day))),'예약일과 중복을 확인하세요.')
     compute(r.text)
     s.files[r.day]=r.text
-   }else delete s.files[r.day]
+   }else {
+    delete s.files[r.day]
+    if(s.receipts)delete s.receipts[r.day]
+   }
   }else if(a==='retry'){
    const t=s.tasks.find(x=>x.id===r.id&&x.status==='issue')
    check(t&&s.files[t.due.slice(0,10)],'업무 현황에 해당 날짜의 CSV를 먼저 올리세요.')
@@ -149,6 +170,7 @@ export default {
   }
  },
  async fetch(req,env){
+  if(new URL(req.url).pathname.startsWith('/inbox/'))return ingest(req,env,kst(Date.now()),validDay,save)
   const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'X-Smax,Content-Type','Access-Control-Allow-Methods':'POST','Cache-Control':'no-store'}
   const json=(v,status=200)=>Response.json(v,{headers,status})
   if(req.headers.has('Origin')&&req.headers.get('Origin')!==origin)return json({},403)
@@ -184,9 +206,11 @@ export default {
   if(['state','wake'].includes(r.action))return json(view(s,seq,beat,kst(time)))
   if(r.rev!==seq||r.version!==version)return json({error:'최신 상태를 불러온 후 다시 확인하세요.'},409)
   try{
-   const {report,selected}=await change(s,r,time)
+   const {report,selected,token}=await change(s,r,time)
    await save(env.DB,id,seq,s,report)
-   return json(view(s,seq+1,beat,kst(time),report?.id||selected))
+   const data=view(s,seq+1,beat,kst(time),report?.id||selected)
+   if(token)data.inboxToken=id+'.'+token
+   return json(data)
   }catch(e){return json({error:/^[가-힣]|^UTF/.test(e.message)?e.message:'저장 실패 · 입력과 연결을 확인하세요.'},400)}
  }
 }
