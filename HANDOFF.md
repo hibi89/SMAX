@@ -1,4 +1,7 @@
-> **2026-12-28 KST · SMAX² 시스템 설계 후속** · [기업 요구 대조·재검증](docs/autonomy/systems/README.md) · [상세설계](docs/autonomy/systems/BLUEPRINT.md) · [Codex 인계](docs/autonomy/systems/HANDOFF.md)  
+> **2026-12-28 03:18 KST · SYS-01~02 / SQ-01~03, A01~10·14 관련** · [기준선](docs/autonomy/systems/evidence/0881c4a62d4bce6902785253bef059c8dfed5cd3/summary.md) · [실행기 증거와 복구](docs/autonomy/systems/evidence/e645a1fa9ec50dcf624f1fdbd8c78959d093c680/summary.md)
+> 기능 e645a1fa9ec50dcf624f1fdbd8c78959d093c680 · autonomy/에서 python -B -m unittest로 기존·신규 72건 PASS. compare_runtime.py 예약과 수동 쓰기 경합 각 20/20 → 0/20. 단독 응답 증가도 기록. Windows Edge 기존 화면 5종 PASS. 다음은 SYS-03~04 범위·결정·화면. 독립 검수·다른 PC·배포 NOT_RUN, 공식률 UNASSESSED.
+
+> **2026-12-28 KST · SMAX² 시스템 설계 후속** · [기업 요구 대조·재검증](docs/autonomy/systems/README.md) · [상세설계](docs/autonomy/systems/BLUEPRINT.md) · [Codex 인계](docs/autonomy/systems/HANDOFF.md)
 > 기준 cdefd717bdfe0aecd674828c38818fc497927d39 · 문서만 반영. Linux 합성 77/78 통과, Windows 전용 1건 실패(msvcrt). 계산 중 쓰기 경합 3/3 재현. 다음은 SQ-01~02 대조 후 SYS-01~02. 공식률 UNASSESSED, Windows·독립 감사·배포 NOT_RUN.
 
 ### 2026-12-27 · 주문 검산 1.1 · 14ec238
