@@ -1,0 +1,2 @@
+{"actual":{"audit":50,"bookings":15,"drafts":100,"events":30,"runs":15,"stop":0},"edge":"159.0.4402.78","expected":{"audit":127,"bookings":18,"drafts":105,"events":34,"runs":34,"stop":1},"external":0,"issues":0,"passed":false,"sha":"0f2971067d80401a6d1be6be5203687595fa2d33"}
+{"actual":{"audit":127,"bookings":18,"drafts":105,"events":34,"runs":34,"stop":1},"edge":"159.0.4402.78","expected":{"audit":127,"bookings":18,"drafts":105,"events":34,"runs":34,"stop":1},"external":0,"issues":0,"passed":true,"sha":"54865ef5691c6a2883f279dc10dea98ca39d4635"}

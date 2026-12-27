@@ -1,3 +1,7 @@
+> **2026-12-28 05:58 KST · SYS-01~04/07 · SQ-03~06/14** · [긴 이력·최종 잠금 비교](docs/autonomy/systems/evidence/54865ef5691c6a2883f279dc10dea98ca39d4635/summary.md)
+> `54865ef5691c6a2883f279dc10dea98ca39d4635`에서 실제 Edge 긴 이력 조회 PASS. 초안 105개 뒤에도 정지·재개 접근 0→1, 실행 15→34건, 예약 15→18건, 감사 50→127건. 원판은 `check_history_ui.py --prior`에서 FAIL. 기존 4개 그룹 245 PASS. 구판 `aec8afb`과 잠금 264행을 다시 비교해 쓰기 실패 40/40→0/40, 정지 요청 뒤 새 발행 0건. 사본 재개봉 PASS.
+> 저장소 루트 `python -I -S -B -X utf8 research/check_systems.py`에서 29파일을 확인한다. A15 수식 형태의 20개 변형도 추가 거부 확인. 다음은 사례별 수용 근거와 배포 없는 검토 도구, 최종 통합 회귀다. 실물 두 번째 PC·블라인드 인수·실서비스 NOT_RUN.
+
 > **2026-12-28 05:49 KST · SYS-01/03/04/07 · SQ-04/05/06/09/11/12/14** · [위임 판본과 증빙](docs/autonomy/systems/evidence/3f16d4039495eb07aa842642179226ab24693ed9/summary.md) · [복원 전 내용 대조](docs/autonomy/systems/evidence/c1d93d9ae702de2b5e7e352f155b5daeda901f71/summary.md) · [실제 200% 탭 확대](docs/autonomy/systems/evidence/c456006d03467bb318e89fd1da937bb9a4f46533/summary.md) · [로컬 한도 연습](docs/autonomy/systems/evidence/e1cc62b61a6cf5f2eb418f72125ef438c9be3a43/summary.md)
 > `3f16d40` 변경 위임·손상 시험 3건 발행 3→0, 재승인 뒤 각 1건. `c1d93d9` 복원 불일치 3종 허용 3→0, 형식 1 및 새 형식 사본 같은 PC 재개봉 PASS. `c456006` 실제 Edge 탭 확대·초점 조합 80개 중 결함 22→0. `e1cc62b` 합성 용량 한도·오프라인 시험 14 PASS. A23 실물 두 번째 PC는 NOT_RUN.
 > 루트에서 `python -I -S -B -X utf8 research/check_systems.py` 저장된 26개 파일 대조. `python -B -X utf8 autonomy/probe_status_limit.py` 35행 일치, research 27 PASS. 다음은 긴 이력 조회와 정정 시점 재확인, 통합 회귀와 검증용 포트폴리오. 독립 인수·유료·운영·외부 동기화는 수행하지 않았다.

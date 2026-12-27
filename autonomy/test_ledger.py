@@ -156,6 +156,25 @@ class Ledger(unittest.TestCase):
         path.write_text(json.dumps(raw), encoding='utf8')
         self.assertEqual(moa.verify(self.root), expected)
 
+    def test_formula_like_ledger_cells_never_become_review_artifacts(self):
+        # A15. The Studio exports JSON. The original standalone CSV ingestion
+        # must also refuse formula-shaped values before producing a review.
+        _,original=self.submit(local.SAMPLE)
+        for value in ('=1+1',' +2','\t-9','@SUM(A1)'):
+            for cell in ('P100','RT1','부품A','24000',',R12\n'):
+                with self.subTest(value=value,cell=cell):
+                    ledger=local.SAMPLE.replace(cell,value if cell!=',R12\n' else ','+value+'\n')
+                    self.assertNotEqual(ledger,local.SAMPLE)
+                    with self.assertRaises(ValueError):
+                        self.call('run',mode='file',period='2026-12',text=ledger)
+        with closing(local.connect(self.root)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM jobs').fetchone()[0],1)
+            self.assertEqual(db.execute('SELECT count(*) FROM case_log').fetchone()[0],1)
+            self.assertEqual(local.read_job(db,original['id']),original)
+            raw=' '.join(str(tuple(r)) for r in db.execute('SELECT * FROM run_event'))
+            self.assertNotIn('SUM(A1)',raw)
+            self.assertNotIn('=1+1',raw)
+
     def test_db_reopen_integrity(self):
         self.submit(local.SAMPLE)
         with closing(local.connect(self.root)) as db:

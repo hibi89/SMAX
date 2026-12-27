@@ -41,7 +41,8 @@ REVISIONS={
     "grants": "3f16d4039495eb07aa842642179226ab24693ed9",
     "restore": "c1d93d9ae702de2b5e7e352f155b5daeda901f71",
     "zoom": "c456006d03467bb318e89fd1da937bb9a4f46533",
-    "capacity": "e1cc62b61a6cf5f2eb418f72125ef438c9be3a43"
+    "capacity": "e1cc62b61a6cf5f2eb418f72125ef438c9be3a43",
+    "history": "54865ef5691c6a2883f279dc10dea98ca39d4635"
 }
 
 
@@ -255,6 +256,24 @@ def check_studio():
                 drill=drill,status=dict(races=len(races),changes=changes,resumed=resumed))
 
 
+def check_history():
+    old,new=source('history')
+    wanted=dict(runs=34,bookings=18,events=34,stop=1,drafts=105,audit=127)
+    original=dict(runs=15,bookings=15,events=30,stop=0,drafts=100,audit=50)
+    require(old['sha']=='0f2971067d80401a6d1be6be5203687595fa2d33' and new['sha']==REVISIONS['history']
+            and old['expected']==new['expected']==wanted and old['actual']==original
+            and new['actual']==wanted and not old['passed'] and new['passed']
+            and old['external']==new['external']==old['issues']==new['issues']==0,
+            'missing or conflicting history')
+    restored,=source('history','upgrade.jsonl')
+    require(restored['baseline']==performance.BASE and restored['original_unchanged']
+            and restored['predecessor_readable'] and restored['mapped_jobs']==2
+            and restored['before']==['done','cancelled','pending']
+            and restored['after']==['done','cancelled','cancelled']
+            and restored['fresh_approval_required'] and restored['restarts']==2,'copy evidence')
+    return dict(visible=[original,wanted],upgrade=restored)
+
+
 def check():
     files=snapshot()
     reference=parse((EVIDENCE/'raw-digests.json').read_bytes())
@@ -268,7 +287,9 @@ def check():
     require(all(x['sha']==(desk_trial.PREVIOUS if x['variant']=='before' else REVISIONS['desk'])
                 for x in dashboard),'changed browser revision')
     return dict(source_count=len(files),baseline=performance.BASE,source=REVISIONS,
-          locks=dict(initial=original,current=candidates),work=check_load(),cost=check_cost(),
+          locks=dict(initial=original,second=candidates,
+                     current=check_locks(source('history','locks.jsonl'),REVISIONS['history'])),
+          history=check_history(),work=check_load(),cost=check_cost(),
           policy=check_policy(),team=probe_teams.verify(source('team')),
           desk=desk_trial.summary(dashboard,20),axi=compare_axi_local.summary(source('axi')),
           device=check_model(),studio=check_studio(),scope='LOCAL_SYNTHETIC_EVIDENCE_ONLY')
@@ -283,7 +304,7 @@ def main():
         print(json.dumps(data,sort_keys=True,allow_nan=False))
     else:
         print('Verified',data['source_count'],'synthetic metric files.')
-        print('Recomputed two lock crossovers, 14400 jobs, 36 restarts and desktop UI timings.')
+        print('Recomputed three lock crossovers, 14400 jobs, 36 restarts and desktop UI timings.')
         print('Preserved CPU and device stops. Reviewed inference, quota, AXI and team decisions.')
         print('Does not run an external audit, second-PC restore, service or deployment.')
 
