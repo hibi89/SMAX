@@ -457,7 +457,25 @@ def _commit(db, engine, folder, t, at, digest, signature, source_id, product, co
     return t.job_id
 
 
-def execute(engine, folder, ticket, clock=utc, heartbeat=True, command=None):
+@contextmanager
+def local_connection(engine,folder,existing):
+    """Borrow the current request's idle handle. Never reuse an open transaction."""
+    if existing is None:
+        with closing(engine.connect(folder)) as db:
+            yield db
+        return
+    if existing.in_transaction:
+        raise ValueError('Existing transaction not allowed')
+    # Folder validity was checked when the request opened this connection.
+    # Do not bind a caller-supplied handle from a different physical scope.
+    from pathlib import Path
+    main=next(x[2] for x in existing.execute('PRAGMA database_list') if x[1]=='main')
+    if not main or Path(main)!=(Path(folder)/'company.sqlite3').absolute():
+        raise ValueError('Connection scope mismatch')
+    yield existing
+
+
+def execute(engine, folder, ticket, clock=utc, heartbeat=True, command=None, *, connection=None):
     """Inputs and calculations deliberately live outside every write transaction."""
     t = ticket
     with renewing(engine, folder, t, clock, heartbeat):
@@ -500,7 +518,7 @@ def execute(engine, folder, ticket, clock=utc, heartbeat=True, command=None):
                 if not reread or reread[1] != source_id or sha(reread[0]) != digest:
                     fail(engine, folder, t, 'CHANGED', 'INPUT_CHANGED', clock)
                     return None
-            with closing(engine.connect(folder)) as db, db:
+            with local_connection(engine,folder,connection) as db, db:
                 db.execute('BEGIN IMMEDIATE')
                 at = clock()
                 if command:
@@ -528,16 +546,16 @@ def tick(engine, folder, at=None, *, clock=None):
             ticket, pending = claim_due(db, engine, clock())
         if not ticket:
             return pending
-        execute(engine, folder, ticket, clock, real)
+        execute(engine, folder, ticket, clock, real, connection=db)
         return bool(db.execute("""SELECT 1 WHERE EXISTS(SELECT 1 FROM recurrence)
                           OR EXISTS(SELECT 1 FROM queue WHERE status='pending')""").fetchone())
 
 
-def manual(engine, folder, req, *, command=None, clock=utc):
+def manual(engine, folder, req, *, command=None, clock=utc, connection=None):
     mode, period = req.get('mode'), req.get('period')
     text = engine.selection(req)
     digest = sha(text.encode('utf8'))
-    with closing(engine.connect(folder)) as db, db:
+    with local_connection(engine,folder,connection) as db, db:
         db.execute('BEGIN IMMEDIATE')
         at = clock()
         grant = authority(db, engine, at)
@@ -569,7 +587,7 @@ def manual(engine, folder, req, *, command=None, clock=utc):
             command.reserve(db,ticket.run_id)
     if ticket is None:
         raise Fenced('승인 범위를 확인하세요.')
-    selected = execute(engine, folder, ticket, clock, True, command)
+    selected = execute(engine, folder, ticket, clock, True, command, connection=connection)
     if not selected:
         raise Fenced('작업 권한 또는 자료가 바뀌어 새 결과를 저장하지 않았어요.')
     return selected

@@ -172,7 +172,7 @@ def handle(engine,folder,session,req,clock):
             if (req.get('mode')!='sample' or
                     req.get('scenario','base') not in ('base','credit','lost','rewrite')):
                 raise policy.Problem(422,'SYNTHETIC_ONLY')
-            return runtime.manual(engine,folder,req,command=cmd,clock=clock)
+            return runtime.manual(engine,folder,req,command=cmd,clock=clock,connection=db)
         if cmd.action=='poll_due':
             # This command acknowledges dispatch only. Completion lives on the run timeline.
             with db:
@@ -186,7 +186,7 @@ def handle(engine,folder,session,req,clock):
                 ticket,_=runtime.claim_due(db,engine,at)
                 receipt=cmd.complete(db,at,dict(dispatched=ticket.run_id if ticket else None))
             if ticket:
-                runtime.execute(engine,folder,ticket,clock)
+                runtime.execute(engine,folder,ticket,clock,connection=db)
             return receipt
         preparation=None
         if cmd.action in industry.ACTIONS:

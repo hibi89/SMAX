@@ -121,10 +121,13 @@ def report(row):
         raise ValueError('검토본 식별 정보가 일치하지 않습니다.')
     return doc
 
+VERIFIED_JOBS="""SELECT j.*,coalesce(o.digest,m.digest) AS bound_digest FROM jobs j
+        LEFT JOIN run_output o ON o.job_id=j.id LEFT JOIN legacy_job m ON m.job_id=j.id"""
+
 def read_job(db,key):
-    row=db.execute("""SELECT j.*,coalesce(o.digest,m.digest) AS bound_digest FROM jobs j
-        LEFT JOIN run_output o ON o.job_id=j.id LEFT JOIN legacy_job m ON m.job_id=j.id
-        WHERE j.id=?""",(key,)).fetchone()
+    return checked_report(db.execute(VERIFIED_JOBS+' WHERE j.id=?',(key,)).fetchone())
+
+def checked_report(row):
     if not row or row['bound_digest']!=row['checksum']:
         raise ValueError('검토본이 없거나 검증되지 않았어요.')
     doc=report(row)
@@ -205,9 +208,9 @@ def update(db,folder,req):
 def snapshot(db,selected=None):
     state,rev=db.execute('SELECT state,rev FROM employee').fetchone()
     jobs=[]
-    for row in db.execute('SELECT * FROM jobs ORDER BY rowid DESC'):
+    for row in db.execute(VERIFIED_JOBS+' ORDER BY j.rowid DESC'):
         try:
-            lines=read_job(db,row['id'])['lines']
+            lines=checked_report(row)['lines']
             jobs.append(dict(id=row['id'],period=row['period'],mode=row['mode'],stamp=row['stamp'],
                          count=len(lines),open=sum(l['status'] not in ('RECONCILED','EMPTY') for l in lines)))
         except ValueError:
@@ -237,7 +240,7 @@ def transact(folder,req,*,session=None,clock=runtime.utc):
             if action in ('state','wake') and not db.total_changes:
                 return snapshot(db)
         if action=='run':
-            selected=runtime.manual(engine,folder,req)
+            selected=runtime.manual(engine,folder,req,connection=db)
         elif action not in ('state','wake'):
             if action=='test':
                 preflight()

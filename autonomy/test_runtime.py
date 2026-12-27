@@ -61,6 +61,44 @@ class Runtime(unittest.TestCase):
             self.call('schedule', kind='daily', consent=True, due=self.due.strftime('%Y-%m-%dT%H:%M'))
         return self.root/'inbox'/night.dayfile(night.stamp(self.due))
 
+    def test_request_reuses_only_an_idle_connection(self):
+        opened=[]
+        real=local.connect
+        compute=local.compute
+        def connect(folder):
+            conn=real(folder)
+            opened.append(conn)
+            return conn
+        def inspect(text):
+            self.assertEqual(len(opened),1)
+            self.assertFalse(opened[0].in_transaction)
+            with closing(real(self.root)) as competitor, competitor:
+                competitor.execute('PRAGMA busy_timeout=0')
+                competitor.execute('BEGIN IMMEDIATE')
+            return compute(text)
+        with patch.object(local,'connect',connect), patch.object(local,'compute',inspect):
+            self.call('run',period='2026-11',mode='file',text=local.SAMPLE)
+            self.assertEqual(len(opened),1)
+            opened.clear()
+            self.tick()
+            self.assertEqual(len(opened),1)
+        self.assertEqual(self.counts(),(2,2,2))
+
+    def test_borrowed_handle_must_belong_to_scope_without_open_transaction(self):
+        with self.db() as borrowed:
+            with self.assertRaisesRegex(ValueError,'scope mismatch'):
+                with runtime.local_connection(local,self.root/'other',borrowed):
+                    self.fail('wrong file')
+            borrowed.execute('BEGIN IMMEDIATE')
+            with self.assertRaisesRegex(ValueError,'transaction'):
+                with runtime.local_connection(local,self.root,borrowed):
+                    self.fail('outer lock')
+            self.assertTrue(borrowed.in_transaction)
+            borrowed.rollback()
+            with runtime.local_connection(local,self.root,borrowed) as same:
+                self.assertIs(same,borrowed)
+            self.assertEqual(borrowed.execute('SELECT 7').fetchone()[0],7)
+
     def test_disposable_dbs_same_tick_do_not_share_job_ids(self):
         keys=[]
         for i in range(4):
