@@ -39,6 +39,21 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(panel).to_contain_text('24,000원')
         page.evaluate("location.hash='#/decisions'")
         expect(panel).to_contain_text('24,000원')
+        for i in range(14):
+            orders.execute(root,dict(orders.EXAMPLE,batch=f'hold{i}',retry_key=f'test{i}',orders=orders.EXAMPLE['orders'][:1]))
+        expect(panel.locator('[data-pending-all]')).to_contain_text('14건')
+        panel.locator('[data-pending-all]').click()
+        expect(page.locator('#order-position')).to_contain_text('1–10 / 14')
+        orders.execute(root,dict(orders.EXAMPLE,batch='hold12',revision=2,retry_key='fix12'))
+        page.click('#order-next')
+        expect(page.locator('#order-position')).to_contain_text('11–14 / 14')
+        expect(page.locator('#detail details')).to_have_count(4)
+        expect(page.locator('#detail')).to_contain_text('hold12')
+        page.click('#order-prev')
+        expect(page.locator('#order-position')).to_contain_text('1–10 / 14')
+        page.keyboard.press('Escape')
+        panel.locator('[data-pending-all]').click()
+        expect(page.locator('#order-position')).to_contain_text('1–10 / 13')
         assert not errors,errors
         print('PASS auto intake, evidence, correction, 3 widths, decisions, no outbound requests, unauthenticated POST denied')
     finally:

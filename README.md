@@ -1,4 +1,5 @@
-> **주문 검산 1.0 · 로컬 실행**　[사용법과 AI 호출](docs/autonomy/orders/README.md) · [연구 방향](docs/autonomy/orders/DIRECTION.md) · [검증 기록](docs/autonomy/orders/VERIFY.md)
+> **1.1 무인 수신** · `python -I -B -X utf8 autonomy/order_agent.py --watch` · [전체 예외·변경분·복구](docs/autonomy/orders/README.md)
+> **주문 검산 1.1 · 로컬 실행**　[사용법과 AI 호출](docs/autonomy/orders/README.md) · [연구 방향](docs/autonomy/orders/DIRECTION.md) · [검증 기록](docs/autonomy/orders/VERIFY.md)
 > 합성 실습은 `autonomy/Order-Demo.cmd`, 실제 자동 수신은 `autonomy/SMAX.cmd`에서 시작합니다. 검산 결과는 이 PC에만 남습니다.
 
 > **SMAX² 통합판 · 2026-12-26 KST · dev/smax-l4-l5**  

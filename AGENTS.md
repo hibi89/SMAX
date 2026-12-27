@@ -1,3 +1,5 @@
+> 주문 검산 1.1에서 status는 요약이다. 전체 미해결은 pending의 마지막 페이지까지 확인하거나 고정 consumer로 sync하고 audit로 대조한다. 변경분은 changes의 next_cursor를 결과 저장 후 보관한다. 중단 후 재개 시험은 임시 사용자 데이터에서 진행한다.
+
 ## SMAX² 저장소 관리
 한스 짐머가 SMAX² 저장소 관리와 설계·연구 방향 정리를 담당한다. 팀의 진행 중 변경을 보존한다. 주문 검산 작업은 [실행 규격](docs/autonomy/orders/README.md), [검증 기록](docs/autonomy/orders/VERIFY.md), [장기 설계](docs/autonomy/orders/DIRECTION.md)를 구분한다. 주문 검산 요청은 로컬 autonomy/orders.py의 schema로 확인하고 check의 JSON을 사용한다. 보류·충돌을 자동 승인하지 않는다. 테스트는 임시 작업 공간에서 합성 자료로만 수행한다. 운영 배포·실계정 연결·추가 비용은 사용자 승인 전 진행하지 않는다.
 

@@ -1,4 +1,5 @@
 """Start the existing SMAX local edition with a separate read-only order inbox."""
+from contextlib import closing
 import sqlite3
 import threading
 import webbrowser
@@ -20,6 +21,16 @@ def start(folder=local.HOME,seconds=10):
     health={'ok':None,'last':None,'seconds':seconds}
     stop=threading.Event()
     def transact(root,req):
+        if req.get('action')=='orders.pending':
+            cursor=req.get('cursor')
+            if cursor is not None and not isinstance(cursor,str):
+                raise ValueError('페이지를 다시 열어 주세요.')
+            try:
+                with closing(orders.connect(root)) as db:
+                    db.execute('BEGIN')
+                    return orders.feed.page(db,'pending',10,cursor)
+            except (OSError,sqlite3.Error,ValueError):
+                raise ValueError('전체 미해결 목록을 다시 확인하세요.') from None
         if req.get('action')=='orders.status':
             try:
                 snapshot=orders.summary(root)

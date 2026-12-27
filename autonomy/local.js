@@ -181,12 +181,14 @@ async function loadOrders(){
   '<p>일치 '+s.match+'건　·　보류 '+s.hold+'건　·　수신 문제 '+s.errors+'건</p>'+
   s.problems.map(([f,k])=>'<p style="overflow-wrap:anywhere">'+esc(f)+' · '+explainOrder(k)+'</p>').join('')+
   s.items.slice(0,5).map((r,i)=>'<button data-order="'+i+'" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left;background:#f0f5fb;color:#183654;width:100%;padding:12px;margin:6px 0;border:0;border-radius:10px;white-space:normal;overflow-wrap:anywhere"><b>'+esc(r.source)+' / '+esc(r.batch)+' · '+r.revision+'판</b><span>'+(r.status==='HOLD'?'보류 '+r.issue_count+'건 · 차액 '+orderMoney(r.delta_krw):'일치 · '+orderMoney(r.orders_krw))+'　근거 보기 →</span></button>').join('')+
+  '<button type="button" data-pending-all>미해결 전체 보기 · '+s.pending_count+'건</button><br>'+
   '<small>최신 판본 기준 · 보류 우선 최대 5개 표시 · 지급 0건<br>최근 일치 '+(s.last_match?eventTime(s.last_match):'없음')+' · 자동 확인 '+(healthy?'10초 간격':'상태 확인 필요')+'</small>'
   const view=box.querySelector('.order-results')
   if(view.signature!==content){
    const focused=view.contains(document.activeElement)?document.activeElement.dataset.order:null
    view.signature=content
    view.innerHTML=content
+   view.querySelector('[data-pending-all]').onclick=()=>openOrderPage([null])
    for(const b of view.querySelectorAll('[data-order]'))b.onclick=()=>orderEvidence(s.items[Number(b.dataset.order)])
    if(focused!=null)view.querySelectorAll('[data-order]')[Number(focused)]?.focus({preventScroll:true})
   }
@@ -201,3 +203,26 @@ async function loadOrders(){
 }
 setInterval(loadOrders,5000)
 document.addEventListener('visibilitychange',loadOrders)
+async function openOrderPage(stack){
+ const cursor=stack[stack.length-1]
+ dialog('주문 검산 · 미해결 전체','<p id="order-wait">기록 확인 중…</p>')
+ const wait=document.getElementById('order-wait')
+ try{
+  const s=await api('orders.pending',{cursor})
+  if(!modal.open||!wait.isConnected)return
+  if(cursor===null)stack[0]=s.first_cursor
+  const pos=s.count?(s.offset+1)+'–'+(s.offset+s.count)+' / '+s.total+'건':'미해결 항목 없음'
+  const rows=s.items.map(x=>{
+   if(!x.receipt)return '<p style="overflow-wrap:anywhere">수신 문제 · '+esc(x.file)+'<br>'+explainOrder(x.reason)+'</p>'
+   const r=x.receipt
+   const why=r.issues.map(y=>'<li>'+esc(y.order)+(y.line?' / '+esc(y.line):'')+' · '+explainOrder(y.code)+(y.delta_krw!=null?' · '+orderMoney(y.delta_krw):'')+'</li>').join('')
+   return '<details style="padding:10px 0;overflow-wrap:anywhere"><summary style="cursor:pointer">'+esc(r.source)+' / '+esc(r.batch)+' · '+r.revision+'판 · 차액 '+orderMoney(r.delta_krw)+'</summary><ul>'+why+'</ul><small>실행 번호 '+esc(r.run_id)+'</small></details>'
+  }).join('')
+  dialog('주문 검산 · 미해결 전체','<p id="order-position">'+pos+'</p><small>처음 연 시점 기준입니다. 최신 결과는 창을 닫고 다시 확인하세요.</small>'+rows+
+   '<div class="row">'+(stack.length>1?'<button id="order-prev">이전</button>':'')+(s.has_more?'<button id="order-next">다음</button>':'')+'</div>')
+  const prev=document.getElementById('order-prev'),next=document.getElementById('order-next')
+  if(prev)prev.onclick=()=>openOrderPage(stack.slice(0,-1))
+  if(next)next.onclick=()=>openOrderPage([...stack,s.next_cursor])
+  modal.scrollTop=0
+ }catch{if(wait.isConnected)wait.textContent='목록을 열지 못했습니다. 창을 닫고 다시 확인하세요.'}
+}

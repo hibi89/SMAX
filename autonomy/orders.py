@@ -1,5 +1,6 @@
 """SMAX order verification v1. One local OS user, KRW, no external side effects."""
 import argparse
+import importlib.util
 import csv
 import hashlib
 import io
@@ -14,12 +15,16 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+_module = importlib.util.spec_from_file_location('order_feed',Path(__file__).with_name('order_feed.py'))
+feed = importlib.util.module_from_spec(_module)
+_module.loader.exec_module(feed)
+
 HOME = Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'IL-LABS' / 'SMAX-Square'
 LIMIT = 1_000_000
 MAX_ROWS = 500
 TOKEN = re.compile(r'[A-Za-z0-9_-]{1,64}\Z')
 FIELDS = {'version','tool','source','batch','revision','as_of','retry_key','orders','deposits'}
-SCHEMA = dict(version=1, tool='orders.check', required=sorted(FIELDS),
+SCHEMA = dict(release='1.1',queries=['pending','changes','audit','sync'],version=1, tool='orders.check', required=sorted(FIELDS),
               currency='KRW', max_rows=MAX_ROWS, max_bytes=LIMIT,
               orders=['order_id','line_id','amount'],deposits=['order_id','amount'],
               status=['MATCH','HOLD','INVALID','CONFLICT','DENIED','ERROR'])
@@ -124,6 +129,8 @@ def connect(root):
     CREATE TABLE IF NOT EXISTS intake(name TEXT PRIMARY KEY,fp TEXT,status TEXT,reason TEXT,stamp TEXT);
     CREATE TABLE IF NOT EXISTS retries(name TEXT PRIMARY KEY,fp TEXT,attempts INTEGER);
     """)
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='order_stream'").fetchone() is None:
+        db.executescript(feed.MIGRATION)
     return db
 
 def execute(root,x):
@@ -201,24 +208,39 @@ def scan(root):
 
 def summary(root):
     with closing(connect(root)) as db:
+        db.execute('BEGIN')
         latest=[json.loads(r[0]) for r in db.execute("""SELECT receipt FROM runs r WHERE NOT EXISTS
         (SELECT 1 FROM runs s WHERE r.source=s.source AND r.batch=s.batch AND s.revision>r.revision)
         ORDER BY r.rowid DESC""")]
-        trouble=db.execute("""SELECT name,reason FROM intake WHERE status IN ('INVALID','CONFLICT','ERROR')
+        trouble=db.execute("""SELECT name,reason FROM intake WHERE status IN ('INVALID','CONFLICT','ERROR','DENIED')
         ORDER BY stamp DESC""").fetchall()
     holds=[r for r in latest if r['status']=='HOLD']
     ok=[r for r in latest if r['status']=='MATCH']
     return dict(status='REVIEW' if holds or trouble else 'MATCH' if ok else 'WAITING',
                 match=len(ok),hold=len(holds),errors=len(trouble),last_match=ok[0]['checked'] if ok else None,
-                problems=trouble[:10],items=(holds+ok)[:12])
+                problems=trouble[:10],items=(holds+ok)[:12],pending_count=len(holds)+len(trouble),
+                pending_query='pending',truncated=len(holds)+len(ok)>12 or len(trouble)>10)
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('command',choices=['schema','example','check','scan','status','read'])
+    parser.add_argument('command',choices=['schema','example','check','scan','status','read','pending','changes','audit','sync'])
     parser.add_argument('run_id',nargs='?')
+    parser.add_argument('--limit',type=int,default=25)
+    parser.add_argument('--cursor')
+    parser.add_argument('--consumer',default='default')
     args=parser.parse_args()
     try:
-        if args.command=='schema':r=SCHEMA
+        if not 1<=args.limit<=100 or (args.cursor is not None and args.command not in ('pending','changes')):
+            raise feed.FeedError('PAGE_ARGUMENT')
+        if args.command in ('pending','changes','audit','sync'):
+            with closing(connect(HOME)) as db:
+                if args.command=='sync':
+                    r=feed.consume(db,args.consumer,args.limit)
+                else:
+                    db.execute('BEGIN')
+                    if args.command=='audit':r=feed.audit(db)
+                    else:r=feed.page(db,args.command,args.limit,args.cursor)
+        elif args.command=='schema':r=SCHEMA
         elif args.command=='example':r=EXAMPLE
         elif args.command=='check':r=submit(HOME,sys.stdin.buffer.read(LIMIT+1))
         elif args.command=='scan':r=scan(HOME)
@@ -227,6 +249,8 @@ def main():
             with closing(connect(HOME)) as db:
                 row=db.execute('SELECT receipt FROM runs WHERE id=?',(args.run_id,)).fetchone()
                 r=json.loads(row[0]) if row else error('INVALID','RUN_NOT_FOUND')
+    except feed.FeedError as exc:
+        r=dict(status='ERROR',reason=str(exc),retryable=False,next='VERIFY_LEDGER_OR_CURSOR',external_writes=0)
     except (OSError,sqlite3.Error,ValueError):r=error('ERROR','STORAGE')
     print(encode(r))
     return 1 if r.get('status') in ('ERROR','DENIED','CONFLICT','INVALID') else 0
