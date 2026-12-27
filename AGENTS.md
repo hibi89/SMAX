@@ -1,3 +1,6 @@
+## SMAX² 저장소 관리
+한스 짐머가 SMAX² 저장소 관리와 설계·연구 방향 정리를 담당한다. 팀의 진행 중 변경을 보존한다. 주문 검산 작업은 [실행 규격](docs/autonomy/orders/README.md), [검증 기록](docs/autonomy/orders/VERIFY.md), [장기 설계](docs/autonomy/orders/DIRECTION.md)를 구분한다. 주문 검산 요청은 로컬 autonomy/orders.py의 schema로 확인하고 check의 JSON을 사용한다. 보류·충돌을 자동 승인하지 않는다. 테스트는 임시 작업 공간에서 합성 자료로만 수행한다. 운영 배포·실계정 연결·추가 비용은 사용자 승인 전 진행하지 않는다.
+
 > **이 브랜치에서 진행할 일 · SMAX² 자율업무판 · 2026-12-26 KST**  
 > [코덱스 시작점](CODEX_START.md) · [제품](docs/autonomy/PRODUCT.md) · [메뉴](docs/autonomy/SCREENS.md) · [실행](docs/autonomy/ENGINE.md) · [Cloudflare](docs/autonomy/CLOUDFLARE.md) · [개발 큐](docs/autonomy/BUILD.md) · [시험](docs/autonomy/ACCEPTANCE.md)
 > dev/smax-l4-l5는 기존 SELF를 보존하면서 신규 자율업무판의 설계와 개발을 분리하는 브랜치다. 현재 GitHub 가시성은 public이다. 이 브랜치의 임무가 명시된 경우에만 새 작업 큐를 적용한다. 이전 브랜치 목록·과거 일정과 새 개발 범위를 구분하고 기존 보안·승인 경계는 유지한다.

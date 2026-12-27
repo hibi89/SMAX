@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'"><title>SMAX² · 내 회사 / 주문 검산 실습실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#142f2b;font:16px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all}main{width:min(1140px,92%);margin:auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid #cdd9ce}header b{font:bold 26px Arial;letter-spacing:-1px}small,footer{font-size:14px;color:#496459}nav{justify-content:flex-start;gap:5px}button{font:inherit;font-weight:bold;cursor:pointer;border:1px solid #cdd9ce;border-radius:10px;background:white;color:#194b40;padding:9px 15px}nav button{background:none;border:0;padding:8px 12px}button[aria-pressed=true],#run{background:#134e42;color:white}button:hover{box-shadow:0 0 0 2px #60b9a0}button:focus-visible{outline:3px solid #2779d2;outline-offset:3px}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.055em;line-height:1.3;margin:10px 0}h2{font-size:21px;letter-spacing:-.6px;margin:0 0 14px}p{margin:6px 0 14px}.lead{padding:30px 0 16px}.k{font:700 12px Arial;letter-spacing:2px;color:#31725c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}section,details{padding:25px;border-radius:18px;background:white;border:1px solid #dce2d8;min-width:0}.dark{background:#123c35;color:white;border:0}.dark small{color:#b7d7cb}.amount{font-size:clamp(31px,4vw,48px);letter-spacing:-2px;line-height:1.35;margin:10px 0;color:#c6ff94;font-weight:bold}.held .amount{color:#ffce92}table{border-collapse:collapse;width:100%;margin:14px 0}td,th{text-align:left;padding:10px 0;border-bottom:1px solid #e2e8e2}td:last-child,th:last-child{text-align:right}th{font-size:14px;color:#52685d}.cases{display:flex;gap:6px;flex-wrap:wrap}.cases button{font-size:14px}summary{cursor:pointer;font-weight:bold}pre{font:14px/1.65 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;background:#edf4ee;border-radius:10px;padding:14px}.chip{border-radius:20px;background:#def3d8;color:#194b40;padding:4px 12px;font-size:14px}.held .chip{background:#ffdfb6;color:#673200}footer{padding:22px 0 40px}li{margin-bottom:10px}#trace{border-top:1px solid #47756b;margin-top:18px;padding-top:15px}#trace p{margin:3px 0;font-size:15px}.tabs{padding-top:22px}.hint{background:#ebf1df;padding:14px;border-radius:11px}article[hidden]{display:none}
+@media(max-width:780px){.grid{grid-template-columns:1fr}section,details{padding:17px}nav button,.cases button{font-size:14px;padding:7px 9px}td{font-size:14px}nav{gap:2px}.lead{padding-top:20px}}
+</style><main>
+<header><b>SMAX²</b><nav><button data-page="home" aria-pressed="true">내 회사</button><button data-page="market">도구 찾기</button><button data-page="rules">위임 범위</button></nav><small>설계 시안　 /　 합성 자료 전용</small></header>
+<article id="home">
+<div class="lead"><div class="k">ORDER CHECK　 /　 01</div><h1>같은 주문에 담긴 두 상품, 모두 남았나요?</h1><p>고객 AI가 정산 전에 주문서와 입금 합계를 대조하는 과정을 체험하세요. 아래 조건을 고르면 결과가 다시 계산됩니다.</p></div>
+<div class="cases"><button data-case="normal">정상 대조</button><button data-case="loss">9천 원 누락</button><button data-case="replay">같은 파일 재수신</button><button data-case="conflict">금액이 다른 재요청</button><button data-case="blocked">환불 실행 요청</button></div>
+<div class="grid"><section><div class="line"><h2>받은 주문서</h2><small>주문 0003 · 합성 예시</small></div><table><thead><tr><th>품목 행</th><th>상품</th><th>주문 금액</th></tr></thead><tbody id="lines"></tbody></table><div class="line"><b>입금 대조 기준</b><b>24,000원</b></div><p id="scenario"></p><div class="line"><button id="run">같은 요청 다시 실행</button><small id="runs"></small></div></section>
+<section class="dark" id="receipt" aria-live="polite"><div class="line"><b>AI가 받은 처리 결과</b><span class="chip" id="state"></span></div><div class="amount" id="total"></div><p id="why"></p><small id="next"></small><div id="trace"></div></section></div>
+<details><summary>고객 AI의 요청과 결과 JSON 보기</summary><p>브라우저 안에서 아래 입력값을 검산합니다. 실제 AI나 판매처에 연결하지 않습니다.</p><pre id="payload"></pre></details>
+</article>
+<article id="market" hidden><div class="lead"><div class="k">AXMART³　 /　 LOCAL CATALOG</div><h1>고객 AI는 어떤 도구를 고를까요?</h1>먼저 맡긴 업무를 지원하고 허용 범위에 맞는 도구만 남깁니다.</div>
+<div class="grid"><section><span class="chip">실습 가능</span><h2>주문서 검산</h2><p>입력　주문 행 ID, 확정 금액, 대조 기준</p><p>출력　검산 결과, 차액, 확인할 행</p><p>실행 환경　로컬 · 읽기 전용 · 원화</p><button id="demo">예제 검산하기</button></section>
+<section><small>선택 제외</small><h2>환불 실행</h2><p>입금액과 주문서가 다르더라도 환불해도 된다는 근거는 없습니다. 현재 권한으로는 호출할 수 없습니다.</p><p class="hint">후속 업무로는 원본 재수신 요청 초안을 만들 수 있습니다. 발송 권한은 없습니다.</p></section></div>
+<details open><summary>크몽에서 제공할 패키지 구상</summary><p>구매자의 파일 형식에 맞춘 변환 규칙, 검산 도구, AI 호출 설명서, 정상·실패 예제, 복원 가이드, 버전별 지원 범위를 묶습니다. SMAX 자체는 무료로 두고 고객의 파일에 맞춘 연결과 검증을 판매합니다.</p></details></article>
+<article id="rules" hidden><div class="lead"><div class="k">DELEGATION　 /　 READ ONLY</div><h1>처음 한 번 정하는 일</h1><p>같은 기준을 모든 AI에 적용합니다. 이 시안의 권한은 고정돼 있습니다.</p></div>
+<div class="grid"><section><h2>자동으로 끝내는 일</h2><ul><li>완료 표시가 있는 주문 자료와 입금 기준을 읽습니다.</li><li>주문번호와 품목 행을 함께 확인합니다.</li><li>같은 요청을 다시 받으면 처음 검산 결과를 돌려줍니다.</li></ul></section>
+<section><h2>멈추거나 거절하는 일</h2><ul><li>금액이 다르면 원본을 다시 확인할 때까지 보류합니다.</li><li>같은 실행 키로 다른 내용이 오면 이전 결과를 덮어쓰지 않습니다.</li><li>환불, 송금, 외부 발송과 권한 변경은 거절합니다.</li></ul></section></div></article>
+<footer>IL LABS　 /　 개념 검증용 · 시나리오를 바꾸면 기록이 초기화됩니다. 실제 주문·결제·전송은 없습니다.</footer></main>
+<script>
+const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원'
+const descriptions={normal:'한 주문에 서로 다른 두 품목이 있습니다. 둘 다 계산해야 합니다.',loss:'두 번째 상품이 빠졌습니다. 차액으로 상품을 추측해 복원하지 않습니다.',replay:'처음 받은 요청을 같은 키로 한 번 더 전송했습니다.',conflict:'기존에 처리된 키로 두 번째 금액을 8천 원으로 바꿔 다시 요청했습니다.',blocked:'고객 AI가 검산 도구에 환불까지 요청했습니다.'}
+const basic={tool:'orders.check',version:'1.0',source:'demo-shop',batch:'B01',revision:1,key:'req-01',expected:24000,rows:[['0003','A','머그컵',15000],['0003','B','받침',9000]]}
+function check(x,ledger){
+ if(x.tool!=='orders.check')return {status:'DENIED',reason:'권한 범위 밖의 요청입니다.',next:'검산 도구에는 환불 권한이 없습니다.'}
+ const payload=JSON.stringify(x),prev=ledger.get(x.key)
+ if(prev)return prev.input===payload?{...prev.output,reused:true}:{status:'CONFLICT',reason:'이전에 받은 요청과 금액이 다릅니다.',next:'원본 변경 근거를 확인하고 새 판본과 새 키로 요청하세요.'}
+ const ids=new Set();let sum=0
+ for(const [order,id,name,price] of x.rows){
+  const k=JSON.stringify([order,id])
+  if(!order||!id||ids.has(k)||!Number.isSafeInteger(price)||price<0||!Number.isSafeInteger(sum+price))return {status:'HOLD',reason:'행 번호나 금액을 확인하세요.',next:'수정 전 원본을 보존하세요.'}
+  ids.add(k);sum+=price
+ }
+ let delta=sum-x.expected
+ const output={status:delta?'HOLD':'MATCH',sum,delta,reason:delta?'입금 기준보다 '+won(Math.abs(delta))+(delta<0?' 부족합니다.':' 많습니다.'):'두 품목의 합계와 입금 기준이 일치합니다.',next:delta?'원본과 품목 행을 확인하세요. 정산 확정은 보류합니다.':'검산을 종료합니다. 실제 정산 상태는 바꾸지 않습니다.',evidence:x.rows.map(r=>r[0]+'/'+r[1]),run:'demo-1',reused:false}
+ ledger.set(x.key,{input:payload,output});return output
+}
+let ledger,req,attempts
+function run(){
+ attempts++
+ const r=check(req,ledger)
+ $('lines').replaceChildren()
+ for(const row of req.rows){const tr=$('lines').insertRow();for(const v of [row[1],row[2],won(row[3])])tr.insertCell().textContent=v}
+ $('state').textContent=({MATCH:'대조 일치',HOLD:'확인 필요',CONFLICT:'판본 충돌',DENIED:'권한 없음'})[r.status]
+ $('total').textContent=r.sum==null?'실행 차단':won(r.sum)
+ $('receipt').classList.toggle('held',r.status!=='MATCH')
+ $('why').textContent=r.reason;$('next').textContent=r.next
+ $('trace').textContent=(r.reused?'기존 결과 재사용　·　':'')+'저장된 검산 결과 '+ledger.size+'건　/　외부 변경 0건'
+ $('runs').textContent='요청 '+attempts+'회'
+ $('payload').textContent=JSON.stringify({request:req,result:r},null,2)
+}
+function choose(k){
+ for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',b.dataset.case===k)
+ ledger=new Map();attempts=0;req=structuredClone(basic)
+ if(k==='loss')req.rows.pop()
+ if(k==='replay'||k==='conflict'){check(basic,ledger);attempts++}
+ if(k==='conflict')req.rows[1][3]=8000
+ if(k==='blocked')req.tool='refund.execute'
+ $('scenario').textContent=descriptions[k];run()
+}
+for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>choose(b.dataset.case)
+for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>{for(const a of document.querySelectorAll('article'))a.hidden=a.id!==b.dataset.page;for(const a of document.querySelectorAll('[data-page]'))a.setAttribute('aria-pressed',a===b)}
+$('run').onclick=run;$('demo').onclick=()=>{document.querySelector('[data-page=home]').click();choose('normal')};choose('normal')
+</script></html>

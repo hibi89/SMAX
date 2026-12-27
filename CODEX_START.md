@@ -1,3 +1,6 @@
+> **주문 검산 1.0 · 로컬 실행**　[사용법과 AI 호출](docs/autonomy/orders/README.md) · [연구 방향](docs/autonomy/orders/DIRECTION.md) · [검증 기록](docs/autonomy/orders/VERIFY.md)
+> 합성 실습은 `autonomy/Order-Demo.cmd`, 실제 자동 수신은 `autonomy/SMAX.cmd`에서 시작합니다. 검산 결과는 이 PC에만 남습니다.
+
 # SMAX² · 사장님이 예외만 결정하는 회사
 
 2026-12-26 KST · 개발 인수인계 · [제품 설계](docs/autonomy/PRODUCT.md) · [개발 순서](docs/autonomy/BUILD.md) · [인수 기준](docs/autonomy/ACCEPTANCE.md)

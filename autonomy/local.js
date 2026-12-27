@@ -64,6 +64,10 @@ function drawOffice(){
  $('#context').innerHTML=icon('building')+'내 회사 <span class="pill">'+(practice?'합성 실습':'내 PC · '+names[office.state])+'</span>'
  $('#period').textContent=practice?'실습 전용 · 저장 안 함':'검토본 '+office.jobs.length+'건 · 지급 0건'
  app.innerHTML=pages()+'<div class="foot">SMAX² 로컬판 · 선택한 업무만 실행 · 외부 전송 없음</div>'
+ if(office.ordersEnabled&&['home','decisions'].includes(route)){
+  app.insertAdjacentHTML('afterbegin','<section class="card" id="order-inbox" style="margin-bottom:18px;overflow-wrap:anywhere"><div class="order-results">주문 검산 연결 중…</div><details><summary style="cursor:pointer;margin-top:10px">자동 수신 위치와 중지 방법</summary><p>고객 AI가 완성된 .ready.json 파일을 넣으면 검산합니다. 이 창을 연 실행 콘솔을 닫으면 자동 수신이 멈춥니다.</p><code>%LOCALAPPDATA%/IL-LABS/SMAX-Square/orders-v1/inbox</code><p>이 PC에 결과를 보관합니다. 개인 전용 Windows 계정에서 사용하세요.</p></details></section>')
+  loadOrders()
+ }
  if($('#pick'))$('#pick').onchange=e=>choose(Number(e.target.value))
  if($('.filter')){filter();$('.filter').oninput=e=>{query=e.target.value;filter()}}
  window.scrollTo(0,0)
@@ -154,3 +158,46 @@ async function refreshNight(){
 setInterval(refreshNight,15000)
 document.addEventListener('visibilitychange',refreshNight)
 window.addEventListener('focus',refreshNight)
+
+// Local order verification. This view cannot grant permissions or change orders.
+let orderBusy=false
+const orderMoney=n=>n.toLocaleString('ko-KR')+'원'
+const orderReason={DUPLICATE_LINE:'품목 행 번호 중복',DUPLICATE_DEPOSIT:'입금 기준 중복',MISSING_ORDER:'주문서 누락',MISSING_DEPOSIT:'입금 기준 누락',TOTAL_MISMATCH:'금액 불일치',EMPTY_OR_ROW_LIMIT:'빈 자료 또는 행 수 초과',REVISION_GAP:'앞 판본 미도착',STALE_REVISION:'이전 판본 재도착',KEY_REUSED:'요청 키 충돌',REVISION_CHANGED:'같은 판본 내용 변경',TOOL:'허용되지 않은 요청',JSON_OR_SIZE:'파일 형식 또는 크기 확인',UNREADABLE:'파일을 읽을 수 없음'}
+const explainOrder=k=>esc(orderReason[k]||k)
+function orderEvidence(r){
+ const list=r.issues.map(x=>'<li>'+esc(x.order)+(x.line?' / '+esc(x.line):'')+' · '+explainOrder(x.code)+(x.delta_krw!=null?' · 차액 '+orderMoney(x.delta_krw):'')+'</li>').join('')
+ dialog('검산 근거 · '+r.batch,'<p>주문 '+r.order_count+'건 · 품목 '+r.line_count+'행 · '+r.revision+'판</p><p>주문 합계 '+orderMoney(r.orders_krw)+' / 입금 기준 '+orderMoney(r.deposits_krw)+'</p><p>차액 '+orderMoney(r.delta_krw)+' (주문 − 입금)</p>'+(list?'<ul>'+list+'</ul><p>보류 사유 '+r.issue_count+'건 중 최대 10건입니다. 원본을 확인한 뒤 새 판본과 새 요청 키로 재검산하세요.</p>':'<p>주문별 금액이 모두 맞습니다. 지급하거나 주문을 변경하지 않았습니다.</p>')+'<p>자료 기준 '+eventTime(r.as_of)+'<br>검산 시각 '+eventTime(r.checked)+'</p><code style="overflow-wrap:anywhere">실행 번호 '+esc(r.run_id)+'</code>')
+}
+async function loadOrders(){
+ const box=document.getElementById('order-inbox')
+ if(!box||orderBusy||document.hidden||modal.open)return
+ orderBusy=true
+ try{
+  const s=await api('orders.status')
+  if(!box.isConnected)return
+  const healthy=s.watch.ok&&Date.now()-Date.parse(s.watch.last)<35000
+  const title=!healthy?'자동 수신 확인 필요':s.status==='WAITING'?'첫 주문 자료를 기다리는 중':s.status==='REVIEW'?'확인할 자료가 있어요':'주문별 금액이 일치합니다'
+  const content='<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center"><h2 style="margin:0">주문 검산</h2><b style="color:'+(healthy&&s.status!=='REVIEW'?'#145d55':'#985400')+'">'+title+'</b></div>'+
+  '<p>일치 '+s.match+'건　·　보류 '+s.hold+'건　·　수신 문제 '+s.errors+'건</p>'+
+  s.problems.map(([f,k])=>'<p style="overflow-wrap:anywhere">'+esc(f)+' · '+explainOrder(k)+'</p>').join('')+
+  s.items.slice(0,5).map((r,i)=>'<button data-order="'+i+'" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left;background:#f0f5fb;color:#183654;width:100%;padding:12px;margin:6px 0;border:0;border-radius:10px;white-space:normal;overflow-wrap:anywhere"><b>'+esc(r.source)+' / '+esc(r.batch)+' · '+r.revision+'판</b><span>'+(r.status==='HOLD'?'보류 '+r.issue_count+'건 · 차액 '+orderMoney(r.delta_krw):'일치 · '+orderMoney(r.orders_krw))+'　근거 보기 →</span></button>').join('')+
+  '<small>최신 판본 기준 · 보류 우선 최대 5개 표시 · 지급 0건<br>최근 일치 '+(s.last_match?eventTime(s.last_match):'없음')+' · 자동 확인 '+(healthy?'10초 간격':'상태 확인 필요')+'</small>'
+  const view=box.querySelector('.order-results')
+  if(view.signature!==content){
+   const focused=view.contains(document.activeElement)?document.activeElement.dataset.order:null
+   view.signature=content
+   view.innerHTML=content
+   for(const b of view.querySelectorAll('[data-order]'))b.onclick=()=>orderEvidence(s.items[Number(b.dataset.order)])
+   if(focused!=null)view.querySelectorAll('[data-order]')[Number(focused)]?.focus({preventScroll:true})
+  }
+ }catch{
+  if(box.isConnected){
+   const view=box.querySelector('.order-results')
+   view.signature=null
+   view.textContent='주문 검산 연결을 확인할 수 없습니다. SMAX.cmd를 다시 실행하세요.'
+  }
+ }
+ finally{orderBusy=false}
+}
+setInterval(loadOrders,5000)
+document.addEventListener('visibilitychange',loadOrders)

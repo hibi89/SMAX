@@ -1,0 +1,1 @@
+{"as_of":"2026-12-27T09:00:00+09:00","batch":"match","deposits":[["0003",24000]],"orders":[["0003","A",15000],["0003","B",9000]],"retry_key":"match","revision":1,"source":"demo","tool":"orders.check","version":1}
