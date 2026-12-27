@@ -8,6 +8,7 @@ import json
 
 from playwright.sync_api import expect, sync_playwright
 
+import policy
 import studio
 
 
@@ -123,6 +124,75 @@ def improvement(p,out):
     expect(p.locator('.tiles')).to_contain_text('25건')
 
 
+def reports_and_practice(p,out):
+    navigate(p,'reports')
+    act(p,'source:missing').click()
+    expect(p.locator('#app')).to_contain_text('자료 미수신 · 합계 미확인')
+    act(p,'closeView').click()
+    for key,value in [('manual','40'),('prepare','10'),('review','15'),('repair','20')]:
+        p.locator('#time-'+key).fill(value)
+    act(p,'makeClose').click()
+    expect(p.locator('#detail')).to_contain_text('-5분')
+    expect(p.locator('#detail')).to_contain_text('일부 누락')
+    with p.expect_download() as data:
+        act(p,'downloadClose:1').click()
+    stored=json.loads(data.value.path().read_bytes())
+    assert data.value.suggested_filename=='SMAX-close-1.json'
+    assert stored.pop('id')==1
+    assert stored.pop('digest')==policy.digest(stored)
+    assert stored['partial'] is True and stored['minutes']['net']==-5
+    assert stored['branch']['total_krw'] is None
+    p.keyboard.press('Escape')
+    capture(p,out,'weekly')
+    navigate(p,'lab/practice')
+    expect(p.locator('#app')).not_to_contain_text('감액 C1이 원청구')
+    act(p,'submitLesson').click()
+    expect(p.locator('#detail')).to_contain_text('감액 C1')
+    p.keyboard.press('Escape')
+    act(p,'lesson:2').click()
+    expect(p.locator('[data-do="lesson:2"]')).to_have_class('primary')
+    p.locator('#reason').select_option('lost')
+    act(p,'submitLesson').click()
+    expect(p.locator('#heading')).to_have_text('정답입니다')
+    p.locator('#modal [data-do="copyLesson:2"]').click()
+    expect(p.locator('#create input[name=title]')).to_have_value('정산 검토 담당자')
+    assert not p.locator('#create input[type=checkbox]').is_checked()
+    expect(p.locator('#context')).to_contain_text('업무 가능')
+    # Exercise the actual form and leave the 48-character name on screen for
+    # the complete viewport and zoom sweep. No automatic approval follows.
+    long_title='정산담당자합성실험용직원'*2+'123456789012345678901234'
+    assert len(long_title)==48
+    p.locator('#create input[name=title]').fill(long_title)
+    box=p.locator('#create input[name=confirmation]')
+    box.focus()
+    p.keyboard.press('Space')
+    p.keyboard.press('Tab')
+    expect(p.locator('#create button')).to_be_focused()
+    p.keyboard.press('Enter')
+    expect(p.get_by_role('heading',name=long_title)).to_have_count(1)
+
+
+def full_widths(p,out):
+    for w in (360,390,768,1366,1920):
+        p.set_viewport_size(dict(width=w,height=900))
+        for route in ('people','work','decisions','market/workers','lab/practice','reports','home'):
+            navigate(p,route)
+            check_shape(p)
+        if w in (390,768):
+            capture(p,out,'home-'+str(w))
+    p.set_viewport_size(dict(width=1366,height=900))
+    # DOM zoom and a second, constrained CSS viewport. Not a physical OS magnifier.
+    p.evaluate("document.documentElement.style.zoom='2'")
+    for route in ('people','work','decisions','market/workers','lab/practice','reports','home'):
+        navigate(p,route)
+        check_shape(p)
+    p.evaluate("document.documentElement.style.zoom=''")
+    p.set_viewport_size(dict(width=683,height=450))
+    for route in ('people','work','decisions','market/workers','lab/practice','reports','home'):
+        navigate(p,route)
+        check_shape(p)
+
+
 def switch(p):
     p.locator('[data-action=company]').click()
     act(p,'switch:south').click()
@@ -167,16 +237,11 @@ def check(out):
                 switch(p)
                 improvement(p,out)
                 market_checks(p,out)
-                for w in (360,390,768,1366,1920):
-                    p.set_viewport_size(dict(width=w,height=900))
-                    for route in ('people','work','decisions','home'):
-                        navigate(p,route)
-                        check_shape(p)
-                    if w in (390,768):
-                        capture(p,out,'home-'+str(w))
+                reports_and_practice(p,out)
+                full_widths(p,out)
                 assert not errors and not external,(errors,external)
                 print(json.dumps(dict(edge=browser.version,widths=[360,390,768,1366,1920],
-                         pages=6,errors=len(errors),external=len(external),exports_verified=1)))
+                         pages=7,errors=len(errors),external=len(external),exports_verified=2)))
             finally:
                 browser.close()
         finally:

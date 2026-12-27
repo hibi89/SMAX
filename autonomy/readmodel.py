@@ -4,6 +4,7 @@ import base64
 import hmac
 import json
 
+import night
 import policy
 import runtime
 
@@ -131,7 +132,8 @@ def overview(db,session,version,at):
     marks=db.execute("""SELECT (SELECT coalesce(max(id),0) FROM run_event),
            (SELECT coalesce(max(seq),0) FROM audit),(SELECT count(*) FROM command_receipt),
            (SELECT coalesce(max(id),0) FROM incident)""").fetchone()
-    snapshot=policy.digest([session.workspace,session.space,version,revision,high,counts,source,*marks])
+    day=at.astimezone(night.KST).date().isoformat()
+    snapshot=policy.digest([session.workspace,session.space,version,day,revision,high,counts,source,*marks])
     response=dict(scope_ref=session.scope_ref,workspace=session.workspace,space=session.space,
                   role=session.role,version=version,state=state,rev=revision,snapshot_id=snapshot,
                   as_of_utc=runtime.iso(at),last_success=last,heartbeat=heartbeat,health=health,

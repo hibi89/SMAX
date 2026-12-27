@@ -5,6 +5,8 @@ import json
 import sqlite3
 
 import bora
+import practice
+import closings
 import market
 import follow
 import night
@@ -15,6 +17,8 @@ import runtime
 GRANT_ACTIONS={'draft','simulate','request','approve','pause','resume','revoke'}
 EXTRA={
     **bora.ACTIONS,
+    **practice.ACTIONS,
+    **closings.ACTIONS,
     **market.ACTIONS,
     'draft': {'source','title','goal','confirmation','resources','allowed'},
     'simulate': {'id'}, 'request': {'id'},'approve': {'id','scope_digest','simulation_ref'},
@@ -53,6 +57,8 @@ def read(engine,db,cmd,at):
     action,s,req=cmd.action,cmd.session,cmd.req
     if action in market.ACTIONS:
         return market.query(db,cmd,at)
+    if action in closings.ACTIONS:
+        return closings.query(db,cmd,at)
     if action in bora.ACTIONS:
         return bora.query(db,cmd)
     if action=='overview':
@@ -142,6 +148,8 @@ def authorized(db,engine,cmd,at):
 def handle(engine,folder,session,req,clock):
     cmd=policy.Command(session,req,engine.VERSION,clock())
     validate(cmd)
+    if cmd.action in practice.ACTIONS:
+        return practice.handle(folder,cmd,engine.VERSION,clock)
     with closing(engine.connect(folder)) as db:
         cmd.check(db,clock())
         refresh(db,engine.VERSION,clock)
@@ -200,6 +208,8 @@ def handle(engine,folder,session,req,clock):
                 return previous
             if cmd.action in market.ACTIONS:
                 result=market.action(db,cmd,engine,at)
+            elif cmd.action in closings.ACTIONS:
+                result=closings.action(db,cmd,engine,at)
             elif cmd.action in bora.ACTIONS:
                 result=bora.action(db,cmd,at,preparation)
             elif cmd.action in GRANT_ACTIONS:

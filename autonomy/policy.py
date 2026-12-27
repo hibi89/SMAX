@@ -45,7 +45,7 @@ READS = frozenset(('overview','case','run.detail','read','export','search','pend
     'market.evidence','practice.list','proposal.list','proposal.detail','team.list',
     'industry.list','inquiry.summary'))
 OWNER = frozenset(('draft','simulate','request','approve','revoke','pause','resume',
-    'run','schedule','cancel','poll_due','follow','ack','close','practice.submit','practice.copy',
+    'run','schedule','cancel','poll_due','follow','ack','close','source.sample','practice.submit','practice.copy',
     'practice.reset','proposal.create','proposal.evaluate','proposal.approve',
     'proposal.reject','proposal.rollback','proposal.monitor','market.refresh','market.adopt',
     'market.withdraw','industry.check','team.plan','team.replay','team.review'))

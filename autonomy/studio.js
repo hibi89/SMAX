@@ -51,11 +51,11 @@ function dismiss(){
  $('detail').replaceChildren()
  proof=null
 }
-function downloadReport(doc){
+function downloadReport(doc,base='review-'+String(doc.id).slice(0,10)){
  const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}))
  const a=document.createElement('a')
  a.href=url
- a.download='SMAX-review-'+doc.id.slice(0,10)+'.json'
+ a.download='SMAX-'+base+'.json'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(url),900)
 }
@@ -115,7 +115,7 @@ function diagnostics(){
 function home(){
  const g=active()
  return intro()+countStrip()+`<div class="cols"><div>${panel('정산 결정함',caseRows(office.items.slice(0,4)),go('decisions','전체 보기','text'))}
- ${panel('최근 업무',runRows(),go('work','기록 보기','text'))}</div><div>
+ ${changes()}${panel('최근 업무',runRows(),go('work','기록 보기','text'))}</div><div>
  ${g?grantCard(g):panel('시작하는 방법',`<p>내장 직원이나 직접 만든 정산 담당자에게 합성 자료를 맡길 수 있어요.</p><div class="actions">${go('people','직접 만들기')}${go('market/workers','직원 둘러보기')}</div>`)}
  ${diagnostics()}</div></div>`
 }
@@ -238,7 +238,7 @@ async function dispatch(key){
   sessionStorage.setItem(sessionKey,auth.key)
   seq++
   dismiss()
-  office=null;grants=[];extras={};chosen='';teamResult=null
+  office=null;grants=[];extras={};chosen='';teamResult=null;lesson=1
   $('app').replaceChildren();$('context').replaceChildren();$('period').textContent=''
   history.replaceState(null,'','/#/home')
   await refresh('사업장을 전환했어요.');return
