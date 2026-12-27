@@ -38,3 +38,7 @@ SMAX is a self-service **AX standardization and automation platform**. A busines
 ## SMAX² × IL LABS VOICE
 
 [연구개발센터](https://smax-square.pages.dev/research)에서 상황 6종과 AI 합성음 2종을 비교하고 GitHub 공개 이슈로 의견을 남길 수 있습니다. 회사 자료와 개인정보는 올리지 마세요. [운영 및 분리 배포 안내](cloud/README.md#voice-025)를 확인하세요.
+
+### SMAX² 연구 브리핑 026
+[공개 브리핑](https://smax-square.pages.dev/lab) · [PC 출근 및 심의 연동 안내](research/README.md)
+Windows에서는 research/SMAX-Brief.cmd를 실행해 PC 전용 요약을 갱신합니다.

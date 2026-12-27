@@ -125,7 +125,7 @@ replace("if(updated&&(!$('#ledger')", "if(updated&&!$('.brief details[open]')&&(
 page=page.replace('</style>',(root/'brief.css').read_text('utf8')+'</style>')
 js+='\n'+(root/'brief.mjs').read_text('utf8').replace('export function ','function ')+'\n'+(root/'brief.js').read_text('utf8')
 # Public R&D is a separate static page. The owner shell never calls GitHub.
-portal='''<a class="rd-link" href="/research"><span class="rd-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><b>연구개발센터</b><small>공개 음성 비교 · 피드백</small></span><strong>열기　→</strong></a>'''
+portal='''<a class="rd-link" href="/research"><span class="rd-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span><b>연구개발센터</b><small>연구 브리핑 · 음성 비교</small></span><strong>열기　→</strong></a>'''
 replace('붙여넣기</p></div><div class="art">','붙여넣기</p>'+portal+'</div><div class="art">')
 replace('<div class="bcols">',portal+'<div class="bcols">')
 page=page.replace('</style>', '''.rd-link{display:flex;gap:12px;align-items:center;border:1px solid #c7daef;background:linear-gradient(110deg,#f5fbff,#e8f2ff);color:#163d68;border-radius:15px;text-decoration:none;padding:14px 16px;margin:16px 0;line-height:1.4;text-align:left;max-width:100%;min-width:0}.rd-link:hover{border-color:#4279bb}.rd-link b{font-size:16px}.rd-link small{display:block;font-size:12px;color:#536987;margin-top:3px}.rd-link strong{margin-left:auto;font-size:13px;color:#244fae;white-space:nowrap}.rd-art{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:2px;background:#183f73;flex-shrink:0}.rd-art i{display:block;width:2px;border-radius:2px;background:#92eddb;height:6px}.rd-art i:nth-child(2n){height:16px}.rd-art i:nth-child(3n){height:24px}.rd-art i:nth-child(6){height:12px}@media(max-width:460px){.rd-link{padding:10px;gap:8px}.rd-art{display:none}.rd-link strong{font-size:11px}}</style>''')
@@ -139,16 +139,19 @@ public.mkdir(exist_ok=True)
   X-Content-Type-Options: nosniff
 /research
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com/repos/hibi89/SMAX/; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+/lab
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com/repos/hibi89/SMAX/; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 /index.html
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://smax-square-moa.godls5898.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 /
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://smax-square-moa.godls5898.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 """,encoding='utf8')
 (public/'Drive.txt').write_bytes((root/'Drive.gs').read_bytes())
+(public/'lab.html').write_bytes((root/'lab.html').read_bytes())
 (public/'research.html').write_bytes((root/'research.html').read_bytes())
 (public/'rd').mkdir(exist_ok=True)
 clips={v+'-'+x+'.mp3' for v in ('F1','M1') for x in ('decision','empty','late','silent','paused','demo')}
 for name in clips:(public/'rd'/name).write_bytes((root/'rd'/name).read_bytes())
 assert {p.name for p in (public/'rd').iterdir()}==clips
 (public/'404.html').write_text('<!doctype html><title>SMAX</title><a href=/ >SMAX Home</a>',encoding='utf8')
-assert {p.name for p in public.iterdir()}=={'_headers','index.html','Drive.txt','research.html','rd','404.html'}
+assert {p.name for p in public.iterdir()}=={'_headers','index.html','Drive.txt','research.html','rd','404.html','lab.html'}
