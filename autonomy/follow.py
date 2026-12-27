@@ -72,10 +72,16 @@ def observe(db,engine,report):
     stamp=report['created']
     seen=datetime.fromisoformat(report.get('due',stamp)).timestamp()
     cache={}
-    # A night run separates two manual submissions of the same original document.
     if 'due' in report:
-        db.execute('DELETE FROM manual_head WHERE scope=? AND period=?',
-                   ('sample' if scope(report['mode'])=='demo' else 'file',report['period']))
+        identity=('sample' if scope(report['mode'])=='demo' else 'file',report['period'])
+        # A catch-up booking is still recorded, but cannot undo the newer
+        # cumulative snapshot or evict its verified deduplication head.
+        manual=db.execute("""SELECT s.due_utc FROM manual_head h
+            JOIN run_output o ON o.job_id=h.job JOIN run_slot s ON s.id=o.run_id
+            WHERE h.scope=? AND h.period=?""",identity).fetchone()
+        if manual and datetime.fromisoformat(manual[0]).timestamp()>seen:
+            return
+        db.execute('DELETE FROM manual_head WHERE scope=? AND period=?',identity)
     for line in report['lines']:
         ident=(scope(report['mode']),report['period'],line['order'],line['line'])
         c=db.execute('SELECT * FROM cases WHERE scope=? AND period=? AND po=? AND ref=?',ident).fetchone()

@@ -89,7 +89,7 @@ function caseRows(items){
 const reasons={VERIFIED:'검증 완료',CLAIMED:'담당 실행기 배정',SAME_LEDGER:'같은 근거 재사용',
  PAUSED:'일시 정지',REVOKED:'위임 철회',RESUMED:'다시 시작',EXPIRED:'담당 시간 만료',
  CLOCK_REVERSED:'시계 확인 필요',NOT_AUTHORIZED:'위임 확인 필요',INPUT_PINNED:'입력 판본 확정',
- BOOKING_CHANGED:'예약 변경',CANCELLED:'예약 취소',DEADLINE:'기한 도달'}
+ BOOKING_CHANGED:'예약 변경',SUPERSEDED:'새로 선택한 원장으로 교체',CANCELLED:'예약 취소',DEADLINE:'기한 도달'}
 const reasonName=key=>reasons[key]||blockReason(key)||'상세 기록 확인'
 function runRows(rows=office.recent){
  return stack(rows.map(r=>linkRow('trace:'+r.id,`정산 #${r.id} · ${r.period}`,`시도 ${r.generation}회 · ${reasonName(r.reason_code)}`,tag(nameOf(r.state),r.state==='PUBLISHED'?'green':'warn'))),'아직 실행 기록이 없어요.')

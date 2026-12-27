@@ -406,6 +406,40 @@ def prepare(engine, ticket, lines, at):
     return fields, raw, checksum
 
 
+def obsolete_manual(db, slot):
+    """Compare a manual submission with later accepted revisions of that snapshot.
+
+    A fresh manual command is ordered by slot id. A booking has a business time
+    even if a stopped laptop processes it much later. Never let its completion
+    order stand in for the time of that snapshot.
+    """
+    if slot is None or slot['queue_id'] is not None or slot['reason_code']=='SUPERSEDED':
+        return True
+    newer = db.execute("""SELECT 1 FROM run_slot WHERE kind=? AND period=? AND id>?
+            AND input_digest<>? AND state IN ('RUNNING','PUBLISHED','EMPTY','REUSED')
+            LIMIT 1""",(slot['kind'],slot['period'],slot['id'],slot['input_digest'])).fetchone()
+    if newer:
+        return True
+    scheduled = ('demo','demo') if slot['kind']=='sample' else ('once','daily')
+    return db.execute("""SELECT 1 FROM run_slot WHERE period=? AND kind IN (?,?)
+            AND state IN ('PUBLISHED','EMPTY') AND queue_id IS NOT NULL
+            AND (due_utc,id)>(?,?) LIMIT 1""",
+            (slot['period'],*scheduled,slot['due_utc'],slot['id'])).fetchone() is not None
+
+
+def reconfirm(db, mode, period, digest, at):
+    """A fresh choice of the existing head can supersede work without a new output.
+
+    This runs under the command's own BEGIN IMMEDIATE *after* verifying the
+    saved review. Replaying an already acknowledged request never reaches it.
+    """
+    prior = db.execute("""SELECT * FROM run_slot WHERE state='RUNNING'
+           AND queue_id IS NULL AND kind=? AND period=? AND input_digest<>?""",
+           (mode,period,digest)).fetchall()
+    for slot in prior:
+        reject(db, slot, 'SUPERSEDED', at)
+
+
 def _commit(db, engine, folder, t, at, digest, signature, source_id, product, compute_ms):
     start = perf_counter()
     slot, code = current(db, engine, t, at)
@@ -419,10 +453,7 @@ def _commit(db, engine, folder, t, at, digest, signature, source_id, product, co
         _failure(db, engine, t, slot, 'CHANGED', 'INPUT_CHANGED', at)
         return None
     if not t.queue_id:
-        newer = db.execute("""SELECT 1 FROM run_slot WHERE kind=? AND period=? AND id>?
-                AND input_digest<>? AND state IN ('RUNNING','PUBLISHED','EMPTY','REUSED')""",
-                (t.kind, t.period, t.run_id, digest)).fetchone()
-        if newer:
+        if obsolete_manual(db, slot):
             reject(db, slot, 'SUPERSEDED', at)
             return None
         head = db.execute('SELECT * FROM manual_head WHERE scope=? AND period=?',
@@ -575,6 +606,7 @@ def manual(engine, folder, req, *, command=None, clock=utc, connection=None):
                     (mode, period, engine.VERSION, digest)).fetchone()
         if existing:
             saved = engine.read_job(db, existing[0])['id']
+            reconfirm(db, mode, period, digest, at)
             return command.complete(db,at,dict(job=saved)) if command else saved
         # A stopped manual process never needs access to the original bytes again.
         for old in db.execute("""SELECT s.* FROM run_slot s JOIN run_attempt a ON s.id=a.run_id

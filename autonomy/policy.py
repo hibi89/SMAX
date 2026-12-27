@@ -193,6 +193,10 @@ class Command:
                               AND lease_until>?""",(row['run_id'],runtime.iso(at))).fetchone()
         if active:
             raise Problem(409,'IN_PROGRESS')
+        if self.action=='run' and runtime.obsolete_manual(db,runtime.get(db,row['run_id'])):
+            # No success was recorded. Resending an old request must not
+            # mint a new input revision that overrides a newer choice.
+            raise Problem(409,'SUPERSEDED')
         return None
 
     def reserve(self,db,run_id):
