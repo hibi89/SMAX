@@ -120,6 +120,7 @@ def overview(db,session,version,at):
                   AND NOT EXISTS(SELECT 1 FROM run_slot s WHERE s.queue_id=q.id AND s.state='RUNNING')"""),
                 outputs=scalar(db,'SELECT count(*) FROM run_output'),
                 policy_pending=scalar(db,"SELECT count(*) FROM delegation WHERE state='PENDING_APPROVAL'"),
+                improvements=scalar(db,"SELECT count(*) FROM proposal WHERE state='EVALUATED'"),
                 incidents=scalar(db,'SELECT count(*) FROM incident WHERE closed_at IS NULL'))
     source=dict(db.execute("""SELECT state,count(*) FROM run_slot
         WHERE id IN(SELECT max(id) FROM run_slot GROUP BY COALESCE(queue_id,-id))

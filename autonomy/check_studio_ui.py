@@ -83,6 +83,22 @@ def core(p,out):
     expect(act(p,'sample:base')).to_be_enabled()
 
 
+def improvement(p,out):
+    p.goto(p.url.split('#')[0]+'#/lab/improve')
+    act(p,'discover').click()
+    act(p,'evaluate:1').click()
+    expect(p.locator('.compare')).to_contain_text('140 / 180')
+    capture(p,out,'candidate')
+    act(p,'adoptRule:1').click()
+    act(p,'monitor:1').click()
+    expect(p.locator('#detail')).to_contain_text('후속 시험')
+    act(p,'drill:1').click()
+    expect(p.locator('#detail')).to_contain_text('직전 정책으로 복귀')
+    capture(p,out,'restored')
+    p.keyboard.press('Escape')
+    expect(p.locator('.tiles')).to_contain_text('25건')
+
+
 def switch(p):
     p.locator('[data-action=company]').click()
     act(p,'switch:south').click()
@@ -125,6 +141,7 @@ def check(out):
                 navigate(p,'people')
                 core(p,out)
                 switch(p)
+                improvement(p,out)
                 for w in (360,390,768,1366,1920):
                     p.set_viewport_size(dict(width=w,height=900))
                     for route in ('people','work','decisions','home'):
@@ -134,7 +151,7 @@ def check(out):
                         capture(p,out,'home-'+str(w))
                 assert not errors and not external,(errors,external)
                 print(json.dumps(dict(edge=browser.version,widths=[360,390,768,1366,1920],
-                         pages=4,errors=len(errors),external=len(external),exports_verified=1)))
+                         pages=5,errors=len(errors),external=len(external),exports_verified=1)))
             finally:
                 browser.close()
         finally:

@@ -10,6 +10,7 @@ import secrets
 import tempfile
 import webbrowser
 
+import bora
 import local
 import moa
 import night
@@ -18,6 +19,8 @@ import runtime
 
 WORKSPACES={'north':'한빛 공방','south':'여름 문구'}
 SYNTHETIC='office-demo'
+SCRIPTS=('studio.js','lab.js')
+STYLES=('square.css','studio.css','features.css')
 
 
 def open_partition(folder,workspace,space):
@@ -33,6 +36,7 @@ def open_partition(folder,workspace,space):
         binding=db.execute('SELECT workspace,space FROM runtime_binding').fetchone()
         if tuple(binding)!=(workspace,space):
             raise policy.Problem(403,'SCOPE_DENIED')
+        bora.install(db,workspace)
     return folder
 
 
@@ -103,8 +107,8 @@ class Studio:
         return night.tick(local,self.folders[work],clock=self.clock)
 
     def page(self,template):
-        styles='\n'.join((moa.HERE/name).read_text(encoding='utf8') for name in ('square.css','studio.css'))
-        scripts=(moa.HERE/'studio.js').read_text(encoding='utf8')
+        styles='\n'.join((moa.HERE/name).read_text(encoding='utf8') for name in STYLES)
+        scripts='\n;\n'.join((moa.HERE/name).read_text(encoding='utf8') for name in SCRIPTS)
         return (template.replace('/*STYLE*/',styles).replace('/*PAYLOAD*/','{synthetic:true};')
                 .replace('/*APP*/',scripts).encode('utf-8'))
 

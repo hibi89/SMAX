@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 import json
 import sqlite3
 
+import bora
 import follow
 import night
 import policy
@@ -12,6 +13,7 @@ import runtime
 
 GRANT_ACTIONS={'draft','simulate','request','approve','pause','resume','revoke'}
 EXTRA={
+    **bora.ACTIONS,
     'draft': {'source','title','goal','confirmation','resources','allowed'},
     'simulate': {'id'}, 'request': {'id'},'approve': {'id','scope_digest','simulation_ref'},
     'pause': {'id'},'resume': {'id'},'revoke': {'id'},
@@ -47,6 +49,8 @@ def refresh(db,version,clock):
 
 def read(engine,db,cmd,at):
     action,s,req=cmd.action,cmd.session,cmd.req
+    if action in bora.ACTIONS:
+        return bora.query(db,cmd)
     if action=='overview':
         return readmodel.overview(db,s,engine.VERSION,at)
     if action=='grant.list':
@@ -165,6 +169,13 @@ def handle(engine,folder,session,req,clock):
                 runtime.execute(engine,folder,ticket,clock)
             return receipt
         preparation=None
+        if cmd.action in bora.ACTIONS:
+            with db:
+                db.execute('BEGIN')
+                previous=cmd.replay(db,clock())
+                if previous:
+                    return previous
+                preparation=bora.prepare(db,cmd)
         if cmd.action=='simulate':
             with db:
                 db.execute('BEGIN')
@@ -182,7 +193,9 @@ def handle(engine,folder,session,req,clock):
             previous=cmd.replay(db,at)
             if previous:
                 return previous
-            if cmd.action in GRANT_ACTIONS:
+            if cmd.action in bora.ACTIONS:
+                result=bora.action(db,cmd,at,preparation)
+            elif cmd.action in GRANT_ACTIONS:
                 result=policy.change(db,cmd,engine,at,preparation)
             elif cmd.action in ('follow','ack'):
                 policy.match(req.get('rev'),

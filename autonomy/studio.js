@@ -153,7 +153,9 @@ function runPanel(){
 }
 function decisionsView(){
  const toSign=grants.filter(g=>g.state==='PENDING_APPROVAL')
+ const improvements=extras.bora?.items.filter(r=>r.state==='EVALUATED')||[]
  return heading('결정함','정산 예외와 새 위임 승인을 구분합니다.')+countStrip()+toSign.map(grantCard).join('')+
+ (improvements.length?panel('정책 승인 대기',boraQueue(improvements)):'' )+
  panel('증빙 확인',`<div id="decisionRows">${caseRows(office.items)}</div><div id="more">${office.pending_cursor?button('more','다음 사건 더 보기'):''}</div>`,tag(`대기 ${office.counts.pending}건`))+
  panel('추적·해소 기록',`<p>발주번호 또는 정산 월로 지난 사건의 처리 이력을 찾으세요.</p>${button('search','전체 사건 검색')}`)
 }
