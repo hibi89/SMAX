@@ -1,0 +1,69 @@
+{
+  "sha": "33d3525f7ed3f921a3c8c4085dba250fd9197da2",
+  "dirty": false,
+  "start": "2026-12-27T21:29:33.028177+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "sqlite": "3.45.1",
+  "python": "3.11.9",
+  "node": "v24.22.3",
+  "results": [
+    {
+      "group": "autonomy",
+      "cwd": "autonomy",
+      "command": "python -B -m unittest -v test_moa test_follow test_night test_orders test_order_feed test_ledger test_runtime test_publication test_office test_studio_http test_bora test_bundle test_market test_closings test_practice test_week test_industry test_teams test_team_comparison test_dispatch test_resources test_load_trial test_cost_trial test_performance test_dashboard test_grant_fence test_snapshot_checks test_status_limit test_history_walk test_supersession test_settle_due",
+      "rc": 0,
+      "elapsed_s": 67.49,
+      "tail": [
+        "Ran 198 tests in 66.852s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "group": "research",
+      "cwd": "research",
+      "command": "python -B -m unittest -v test_research test_model_trial test_device_trial test_intent_trial test_check_systems test_evidence_report",
+      "rc": 0,
+      "elapsed_s": 5.621,
+      "tail": [
+        "Ran 34 tests in 4.943s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "group": "cloud",
+      "cwd": ".",
+      "command": "node --test cloud/test.mjs cloud/test-brief.mjs cloud/test-drive.mjs cloud/test-inbox.mjs cloud/test-sovia.mjs cloud/test-stock.mjs",
+      "rc": 0,
+      "elapsed_s": 0.522,
+      "tail": [
+        "ℹ tests 28",
+        "ℹ suites 0",
+        "ℹ pass 28",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 389.3467"
+      ]
+    },
+    {
+      "group": "core",
+      "cwd": ".",
+      "command": "node --test tests/core.test.mjs",
+      "rc": 0,
+      "elapsed_s": 0.241,
+      "tail": [
+        "ℹ tests 6",
+        "ℹ suites 0",
+        "ℹ pass 6",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 144.5308"
+      ]
+    }
+  ]
+}
