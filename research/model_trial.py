@@ -70,12 +70,12 @@ def inputs():
 
 def rpc(endpoint, params=None):
     require(endpoint in ('tags', 'ps', 'version', 'chat'), 'local route only')
-    http = http.client.HTTPConnection('127.0.0.1', 11434, timeout=70)
+    connection = http.client.HTTPConnection('127.0.0.1', 11434, timeout=70)
     try:
         packet = None if params is None else canonical(params).encode()
-        http.request('GET' if packet is None else 'POST', '/api/' + endpoint, body=packet,
+        connection.request('GET' if packet is None else 'POST', '/api/' + endpoint, body=packet,
                      headers={'Content-Type': 'application/json'})
-        res = http.getresponse()
+        res = connection.getresponse()
         require(res.status == 200, 'local service unavailable')
         raw = res.read(2000001)
         require(len(raw) <= 2000000, 'payload too large')
@@ -83,7 +83,7 @@ def rpc(endpoint, params=None):
         require(isinstance(obj, dict), 'unexpected response')
         return obj
     finally:
-        http.close()
+        connection.close()
 
 
 def check_model(model):

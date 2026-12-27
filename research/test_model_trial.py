@@ -27,6 +27,23 @@ def emulate(endpoint, payload=None):
 
 
 class LocalTrial(unittest.TestCase):
+    @patch('http.client.HTTPConnection')
+    def test_fixed_loopback_transport_and_no_redirect(self, constructor):
+        client=constructor.return_value
+        reply=client.getresponse.return_value
+        reply.status=200
+        reply.read.return_value=b'{"version":"test"}'
+        self.assertEqual(m.rpc('version'),{'version':'test'})
+        constructor.assert_called_once_with('127.0.0.1',11434,timeout=70)
+        self.assertEqual(client.request.call_args.args,('GET','/api/version'))
+        client.close.assert_called_once()
+        reply.status=302
+        with self.assertRaises(ValueError):
+            m.rpc('chat',m.request(m.PREP))
+        self.assertEqual(client.request.call_args.args,('POST','/api/chat'))
+        self.assertEqual(client.request.call_count,2)
+        self.assertEqual(client.close.call_count,2)
+
     def test_corpus_is_separate_with_bounded_traffic(self):
         corpus=m.inputs()
         self.assertEqual(len(corpus),40)
