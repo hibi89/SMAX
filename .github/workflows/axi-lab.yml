@@ -1,0 +1,102 @@
+name: AXI public lab
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '9,39 12-23 27 12 *'
+    - cron: '9,39 0-10 28 12 *'
+permissions: {}
+concurrency:
+  group: axi-settlement-v1
+  cancel-in-progress: false
+jobs:
+  experiment:
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      result: ${{ steps.test.outputs.result }}
+      number: ${{ steps.plan.outputs.number }}
+    steps:
+      - id: plan
+        run: |
+          set -eu
+          test "$(date -u +%Y)" = 2026 || exit 0
+          git init -q
+          git remote add origin https://github.com/hibi89/SMAX.git
+          git fetch -q --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:research/axi_trial.py" > trial.py
+          if git ls-remote --exit-code origin refs/heads/axi-feed >/dev/null; then
+            git fetch -q --depth=1 origin axi-feed
+            git show FETCH_HEAD:index.json > prior.json
+            n=$(python3 -I -c 'import json;print(len(json.load(open("prior.json"))["rounds"])+1)')
+          else
+            test "$?" = 2
+            n=1
+          fi
+          if [ "$n" -le 32 ]; then echo "number=$n" >> "$GITHUB_OUTPUT"; fi
+      - id: test
+        if: steps.plan.outputs.number != ''
+        env:
+          N: ${{ steps.plan.outputs.number }}
+        run: |
+          set -eu
+          git init -q axi-source
+          git -C axi-source fetch -q --depth=1 --filter=blob:none https://github.com/hibi89/AXI.git 2db2e91c1efa49322db804f47489ea89fb44343c
+          git -C axi-source checkout -q FETCH_HEAD -- src fixtures/settlement.json docs/settlement_cases.v1.json
+          sudo unshare --net -- sudo -u "$(id -un)" env -i PATH=/usr/bin:/bin python3 -I -B trial.py "$N"
+          git -C axi-source diff --exit-code
+          echo "result=$(cat result.json)" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: experiment
+    if: needs.experiment.outputs.result != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          N: ${{ needs.experiment.outputs.number }}
+          RESULT: ${{ needs.experiment.outputs.result }}
+        run: |
+          set -eu
+          git init -q -b axi-feed
+          git remote add origin https://github.com/hibi89/SMAX.git
+          git fetch -q --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:research/axi_report.py" > report.py
+          if [ "$N" -gt 1 ]; then
+            git fetch -q --depth=1 origin axi-feed
+            git update-ref HEAD FETCH_HEAD
+            git read-tree HEAD
+            git show HEAD:index.json > index.json
+          fi
+          python3 -I - <<'PY'
+          from pathlib import Path
+          import os, json, re, datetime, statistics
+          n=int(os.environ["N"])
+          index=Path("index.json")
+          ax="2db2e91c1efa49322db804f47489ea89fb44343c"
+          data=json.loads(index.read_bytes()) if n>1 else dict(source=ax,rounds=[])
+          assert data["source"]==ax and 1<=n<=32 and len(data["rounds"])==n-1
+          result=json.loads(os.environ["RESULT"])
+          rows=result["cases"]
+          rejected=result["rejected"]
+          assert len(rejected)==2 and all(x in ("HOLD","FAILED") for x in rejected)
+          assert len(rows)==24
+          for name,x in rows.items():
+              assert re.fullmatch(r"(D0[1-8]|T[0-9]{1,2}c[0-7])v[012]",name)
+              assert set(x)=={"status","input","digest","rows","L1","AXNODE"}
+              assert x["status"] in ("OK","HOLD") and all(re.fullmatch("[a-f0-9]{64}",x[k]) for k in ("input","digest"))
+              assert all(type(x[k])==int and 0<=x[k]<10**12 for k in ("L1","AXNODE","rows"))
+          medians={k:round(statistics.median(x[k] for x in rows.values())/1e6,3) for k in ("L1","AXNODE")}
+          data["rounds"].append(dict(n=n,rejected=rejected,run=os.environ["GITHUB_RUN_ID"],code=os.environ["GITHUB_SHA"],at=datetime.datetime.now(datetime.timezone.utc).isoformat(),hold=sum(x["status"]=="HOLD" for x in rows.values())*2,**medians))
+          Path(f"round-{n}.json").write_text(json.dumps(rows,sort_keys=True,indent=2))
+          index.write_text(json.dumps(data,indent=2))
+          PY
+          python3 -I report.py
+          git add README.md index.json "round-$N.json"
+          git -c user.name=SMAX -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "AXI settlement experiment $N"
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q origin HEAD:refs/heads/axi-feed

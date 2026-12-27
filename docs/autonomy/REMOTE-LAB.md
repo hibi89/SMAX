@@ -1,5 +1,7 @@
 # SMAX² 원격 연구실 · 노트북을 끈 하루
 
+[멤버 기억과 공동 연구 최종 설계도](MEMORY-PLAN.md) · [폰 노이만 실험 현황](https://smax-square.pages.dev/axi)
+
 2026-12-27 · 설계안 0.3 · 실행·계정 연결·배포 전
 [AXI 연구 원칙](AXI-RESEARCH.md) · [모바일 모의 화면](remote-lab-demo.html) · [멤버 소개](https://github.com/hibi89/IL-LABS#멤버-소개)
 

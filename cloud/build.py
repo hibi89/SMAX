@@ -139,6 +139,8 @@ public.mkdir(exist_ok=True)
   X-Content-Type-Options: nosniff
 /research
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com/repos/hibi89/SMAX/; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+/axi
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com/repos/hibi89/SMAX/; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 /lab
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com/repos/hibi89/SMAX/; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 /index.html
@@ -147,6 +149,7 @@ public.mkdir(exist_ok=True)
   Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://smax-square-moa.godls5898.workers.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 """,encoding='utf8')
 (public/'Drive.txt').write_bytes((root/'Drive.gs').read_bytes())
+(public/'axi.html').write_bytes((root/'axi.html').read_bytes())
 (public/'lab.html').write_bytes((root/'lab.html').read_bytes())
 (public/'research.html').write_bytes((root/'research.html').read_bytes())
 (public/'rd').mkdir(exist_ok=True)
@@ -154,4 +157,4 @@ clips={v+'-'+x+'.mp3' for v in ('F1','M1') for x in ('decision','empty','late','
 for name in clips:(public/'rd'/name).write_bytes((root/'rd'/name).read_bytes())
 assert {p.name for p in (public/'rd').iterdir()}==clips
 (public/'404.html').write_text('<!doctype html><title>SMAX</title><a href=/ >SMAX Home</a>',encoding='utf8')
-assert {p.name for p in public.iterdir()}=={'_headers','index.html','Drive.txt','research.html','rd','404.html','lab.html'}
+assert {p.name for p in public.iterdir()}=={'_headers','index.html','Drive.txt','research.html','rd','404.html','lab.html','axi.html'}

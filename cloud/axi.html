@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AXI 연구실 · SMAX²</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#152b45;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}main{max-width:960px;margin:auto;padding:24px 18px 60px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:24px}a{color:#21518a;text-underline-offset:4px}header a{text-decoration:none}aside,section{border-radius:21px;background:white;padding:clamp(18px,4vw,34px);margin-bottom:16px}aside{background:radial-gradient(ellipse at top right,#185664,#102841 68%);color:white}small{font-size:14px;color:#526881}aside small{color:#97ead4;letter-spacing:.08em}h1,h2,p{margin:0 0 12px}h1{letter-spacing:-.04em;font-size:clamp(25px,4vw,36px);margin:10px 0}h2{font-size:20px}aside p{color:#dce9f8}.meter{display:flex;gap:3px;margin:12px 0}.meter i{height:12px;background:#ffffff28;border-radius:3px;flex:1}.meter i.done{background:#71ebc2}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1px solid #ffffff38;margin-top:24px;padding-top:18px}.stats strong{display:block;font-size:clamp(19px,4vw,32px);font-variant-numeric:tabular-nums}.stats span{font-size:14px;color:#c5d9e9}button{border:none;background:#ddebf7;color:#173958;font:inherit;border-radius:12px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.55}details{padding:12px 0;border-top:1px solid #e2e9f0}summary{cursor:pointer;font-weight:600}details p{margin:10px 0}summary small{display:block;font-weight:400}#note{margin:12px 0 0}footer{font-size:14px;color:#425777}#last{color:#97ead4}#status{font-weight:600;color:#933d26}#status:empty{display:none}#live{margin-top:12px}#next{margin:0}.tag{font-size:14px;padding:6px 11px;border-radius:24px;background:#e1f5ed;color:#11664f}
+</style>
+<main><header><b>SMAX²　 /　 AXI</b><a href="/lab">연구 브리핑 ↗</a></header>
+<aside><small>폰 노이만　 /　 입고 정산 실험</small>
+<h1>저장한 절차로 다시 계산해도<br>같은 답이 나올까?</h1>
+<p>자동 계산과 저장한 절차를 같은 자료로 비교해요. 금액이 충돌하면 합계를 내지 않고 멈추는지도 확인합니다.</p>
+<b id="progress">결과를 확인하고 있어요</b><div class="meter" id="meter" aria-hidden="true"></div>
+<div id="last"></div>
+<div class="stats"><div><strong id="matched">—</strong><span>기대값 일치</span></div><div><strong id="hold">—</strong><span>그중 충돌 보류</span></div><div><strong id="reject">—</strong><span>오용 차단 별도</span></div></div></aside>
+<section><div class="line"><span class="tag">공개 합성 자료 · 모델 사용 없음</span><button id="refresh">새로 확인</button></div>
+<p role="status" id="status"></p><div id="live"><h2 id="now">마지막 성공 기록</h2><p id="next"></p></div>
+<p id="note"><small>한국 시간 12월 27일 21시 09분부터 28일 19시 39분까지 매시 09분·39분에 예약됩니다. 32회차를 채우면 새 실험을 멈춥니다. 예약은 지연되거나 누락될 수 있어요.</small></p>
+<a href="https://github.com/hibi89/SMAX/actions/workflows/axi-lab.yml">실행 중인 작업과 실패 기록 ↗</a></section>
+<section><h2>회차별 결과</h2><p>한 회차는 8개 입력을 3가지 형태로 두 경로에 넣어 48번 비교합니다. 빈 입력은 변형이 같을 수 있어요. 회차를 눌러 세부 기록을 확인하세요.</p>
+<div id="list"></div></section>
+<footer>2026년 12월 · AXI 소스 고정판 / Linux 실험<br>공개 계산 사례의 일치 여부만 검증합니다. 실제 고객 데이터, 노트북 성능, 모델의 판단력이나 자동 코드 수정은 평가하지 않습니다. 중간값은 실행 구간만 측정하며 준비와 검증 시간은 제외합니다.<p><a href="https://github.com/hibi89/AXI/blob/2db2e91c1efa49322db804f47489ea89fb44343c/docs/FIRST_MISSION.md">연구 가설</a>　<a href="https://github.com/hibi89/SMAX/tree/axi-feed">전체 결과</a></p></footer></main>
+<script>
+const $=id=>document.getElementById(id),repo='https://github.com/hibi89/SMAX/',api='https://api.github.com/repos/hibi89/SMAX/';
+const label=n=> n===1?'공개 기준 사례':n===2?'빈 입력·0원·음수·큰 금액':[4,16,64,200,499][Math.floor((n-3)/6)]+'행 · '+['동일 행 반복','다른 거래처, 같은 금액','다른 거래처, 다른 금액','같은 거래처의 충돌','금액 상한과 하한','섞인 중복 행'][(n-3)%6];
+const stamp=s=>new Date(s).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function add(root,tag,txt){const e=document.createElement(tag);e.textContent=txt;root.append(e);return e}
+async function get(){
+ if($('refresh').disabled)return;
+ $('refresh').disabled=true;
+ try{
+ const r=await fetch(api+'contents/index.json?ref=axi-feed',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw Error();
+ const data=JSON.parse(atob((await r.json()).content)),rows=data.rounds,n=rows.length;
+ if(data.source!=='2db2e91c1efa49322db804f47489ea89fb44343c'||!n||n>32||n<$('list').childElementCount||!rows.every((x,i)=>x.n===i+1&&/^\d+$/.test(x.run)&&Number.isInteger(x.hold)&&x.hold>=0&&x.hold<=48&&x.rejected.length===2&&x.rejected.every(s=>['HOLD','FAILED'].includes(s))&&Number.isFinite(Date.parse(x.at))&&Number.isFinite(x.L1)&&Number.isFinite(x.AXNODE)))throw Error();
+ $('progress').textContent=n+' / 32회차 완료';
+ $('last').textContent='마지막 성공　'+stamp(rows.at(-1).at)+' KST';
+ $('meter').replaceChildren();for(let i=0;i<32;i++)add($('meter'),'i','').className=i<n?'done':'';
+ $('matched').textContent=(n*48).toLocaleString()+'건';$('hold').textContent=rows.reduce((a,x)=>a+x.hold,0)+'건';$('reject').textContent=n*2+'건';
+ $('now').textContent='최근 실험　'+label(n);
+ $('next').textContent=n===32?'계획한 비교가 모두 끝났어요. 다음 단계는 결과 검토입니다.':(Date.now()>Date.parse('2026-12-28T11:00Z')?'예약 기간 종료 · 남은 첫 조건은 ':'다음 비교는 ')+label(n+1)+'입니다.';
+ const open=new Set([...document.querySelectorAll('details[open]')].map(el=>el.id));
+ $('list').replaceChildren();
+ for(const x of [...rows].reverse()){
+ const d=add($('list'),'details','');d.id='round'+x.n;d.open=open.has(d.id);
+ const s=add(d,'summary',x.n+'회　'+label(x.n));add(s,'small',stamp(x.at)+' · 48건 일치 · 충돌 보류 '+x.hold+'건');
+ add(d,'p','실행 시간 중간값　자동 '+x.L1+' ms / 저장 절차 '+x.AXNODE+' ms');
+ add(d,'p','적용 조건이 다른 파일 2건은 결과 생성 차단. 원장 상태 '+x.rejected.join(' / '));
+ add(d,'a','실행 근거 ↗').href=repo+'actions/runs/'+x.run;d.append('　');add(d,'a','상세 비교 ↗').href=repo+'blob/axi-feed/round-'+x.n+'.json';
+ }
+ $('status').textContent='';
+ }catch{$('status').textContent='최신 결과를 확인하지 못했어요. 아래 실행 기록에서 확인해 주세요.';if(!$('list').childElementCount)$('progress').textContent='조회 보류'}
+ finally{$('refresh').disabled=false}
+}
+$('refresh').onclick=get;get();setInterval(()=>{if(!document.hidden)get()},300000)
+</script></html>

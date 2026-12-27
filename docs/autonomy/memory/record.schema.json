@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IL LABS public memory record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "member",
+    "key",
+    "revision",
+    "at",
+    "scope",
+    "kind",
+    "state",
+    "visibility",
+    "origin",
+    "topic",
+    "context",
+    "choice",
+    "reason",
+    "outcome",
+    "exception",
+    "expires",
+    "evidence"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "member": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "kind": {
+      "enum": [
+        "profile",
+        "experience",
+        "decision",
+        "handoff"
+      ]
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "verified",
+        "withdrawn"
+      ]
+    },
+    "visibility": {
+      "const": "public"
+    },
+    "origin": {
+      "enum": [
+        "human",
+        "model",
+        "program",
+        "review"
+      ]
+    },
+    "topic": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 320,
+      "pattern": "\\S"
+    },
+    "choice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 320,
+      "pattern": "\\S"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 320,
+      "pattern": "\\S"
+    },
+    "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 320,
+      "pattern": "\\S"
+    },
+    "exception": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 320,
+      "pattern": "\\S"
+    },
+    "expires": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "evidence": {
+      "type": "string",
+      "maxLength": 400,
+      "pattern": "^https://github\\.com/hibi89/[a-zA-Z0-9._-]+/blob/[a-f0-9]{40}/[a-zA-Z0-9_][a-zA-Z0-9_./-]*$"
+    }
+  }
+}
