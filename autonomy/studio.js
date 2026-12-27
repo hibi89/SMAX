@@ -153,9 +153,10 @@ function intro(){
  const g=active()
  const paused=g?.state==='PAUSED'
  const bill=office.items[0]
- const prompt=paused?'정산 업무를 멈췄어요.':n.pending?`확인할 정산이 <em>${n.pending}건</em> 있어요.`:n.policy_pending?'위임 승인을 기다리고 있어요.':g?'지금은 확인할 정산이 없어요.':'첫 정산을 맡겨 보세요.'
- const explanation=paused?'기존 기록은 유지됩니다. 재개할 때 위임 조건을 다시 확인해요.':bill?`${bill.po}에서 ${nameOf(bill.reason)} · ${won(bill.amount)}. 원전표와 검토 근거를 확인하세요.`:g?'등록한 위임 범위 안에서 예제 원장을 검산합니다.':'반품 5개로 생긴 정산 차이를 직접 확인하고 감액 증빙까지 추적해 보세요.'
- const next=paused?button('resume:'+g.id,'업무 재개','light'):n.pending?go('decisions','근거 확인하기','light'):g?button('sample:base','합성 정산 실행','light'):go('people','직원 설정하기','light')
+ const timeIssue=office.health==='CLOCK_CHANGED'
+ const prompt=timeIssue?'PC 시각을 확인해 주세요.':paused?'정산 업무를 멈췄어요.':n.pending?`확인할 정산이 <em>${n.pending}건</em> 있어요.`:n.policy_pending?'위임 승인을 기다리고 있어요.':g?'지금은 확인할 정산이 없어요.':'첫 정산을 맡겨 보세요.'
+ const explanation=timeIssue?'최근 기록보다 시간이 이릅니다. 날짜와 시각을 확인하고 다시 불러오세요. 기존 기록은 그대로 열어볼 수 있어요.':paused?'기존 기록은 유지됩니다. 재개할 때 위임 조건을 다시 확인해요.':bill?`${bill.po}에서 ${nameOf(bill.reason)} · ${won(bill.amount)}. 원전표와 검토 근거를 확인하세요.`:g?'등록한 위임 범위 안에서 예제 원장을 검산합니다.':'반품 5개로 생긴 정산 차이를 직접 확인하고 감액 증빙까지 추적해 보세요.'
+ const next=timeIssue?button('refresh','다시 확인','light'):paused?button('resume:'+g.id,'업무 재개','light'):n.pending?go('decisions','근거 확인하기','light'):g?button('sample:base','합성 정산 실행','light'):go('people','직원 설정하기','light')
  return `<section class="cover"><div><div class="eyebrow">${icon('pulse')} 오늘의 브리핑 <i></i> ${esc(office.companies[office.workspace])}</div><h1 tabindex="-1">${prompt}</h1><p>${esc(explanation)}</p>
  <div class="actions">${next}${go(g?'work':'lab/practice',g?'업무 현황':'먼저 실습하기','ghost')}</div></div>${ledgerArt()}</section>`
 }
@@ -168,7 +169,7 @@ function diagnostics(){
  <dt>처리 중 / 예약 대기</dt><dd>${office.counts.in_progress}건 / ${office.counts.queued}건</dd>
  <dt>미수신 / 유효한 빈 원장</dt><dd>${(source.MISSING||0)+(source.WAITING_SOURCE||0)}건 / ${source.EMPTY||0}건</dd>
  <dt>기한 초과 / 장애</dt><dd>${office.counts.overdue}건 / ${office.counts.incidents}건</dd>
- </dl>${(office.incidents||[]).map(x=>`<p class="alert">${esc(blockReason(x.code))} · ${kst(x.opened_at)}</p>`).join('')}
+ </dl>${office.health==='CLOCK_CHANGED'?'<p class="alert">PC 시각이 최근 기록보다 이릅니다. 시간을 확인한 뒤 새로고침하세요.</p>':''}${(office.incidents||[]).map(x=>`<p class="alert">${esc(blockReason(x.code))} · ${kst(x.opened_at)}</p>`).join('')}
  <div class="row info"><small>마지막 조회 ${kst(office.as_of_utc,true)} KST</small>${button('refresh',icon('reload')+' 새로고침','text')}</div>`,tag(status,office.health==='RECENT'?'green':'warn'))
 }
 function home(){
@@ -213,7 +214,7 @@ function people(){
  ${panel('승인 이력',`<p>판본과 담당자별 처리 기록을 확인할 수 있어요.</p>${button('history','기록 열기')}`)}</div></div>`
 }
 function runPanel(){
- const paused=active()?.state!=='ACTIVE'
+ const paused=active()?.state!=='ACTIVE'||office.health==='CLOCK_CHANGED'
  return panel('정산 맡기기',`<p>한 달의 누적 합성 자료를 한 번씩 선택해 이전 근거와 비교하세요.</p>
  <div class="actions">${[['base','첫 원장'],['credit','감액 도착'],['lost','반품 누락'],['rewrite','원청구 변경']].map(([k,label])=>button('sample:'+k,label,k==='base'?'primary':'',paused)).join('')}</div>
  <p class="hint">지급과 외부 전송은 실행하지 않습니다.</p>`,tag('모아'))
@@ -241,9 +242,9 @@ function work(){
  industryTabs()+
  `<div class="cols"><div>
  ${panel('실행 시간선',`<div id="runRows">${runRows()}</div>${older('olderRuns',office.runs_cursor,'이전 회차 더 보기')}`)}
- ${panel('예약 목록',`<div id="taskRows">${taskRows(office.tasks)}</div>${older('olderTasks',office.tasks_cursor,'다음 예약 더 보기')}`,button('schedule','예약 등록','',g?.state!=='ACTIVE'))}
+ ${panel('예약 목록',`<div id="taskRows">${taskRows(office.tasks)}</div>${older('olderTasks',office.tasks_cursor,'다음 예약 더 보기')}`,button('schedule','예약 등록','',g?.state!=='ACTIVE'||office.health==='CLOCK_CHANGED'))}
  ${capacityPanel()}</div>
- <div>${g?runPanel():''}${diagnostics()}${panel('합성 실행기',`<p>시각이 지난 합성 예약을 한 건 확인해요. 브라우저를 닫은 뒤에는 설치본의 START.md에서 일괄 확인 방법을 볼 수 있어요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
+ <div>${g?runPanel():''}${diagnostics()}${panel('합성 실행기',`<p>시각이 지난 합성 예약을 한 건 확인해요. 브라우저를 닫은 뒤에는 설치본의 START.md에서 일괄 확인 방법을 볼 수 있어요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE'||office.health==='CLOCK_CHANGED')}`)}</div></div>`
 }
 function showReport(doc){
  proof=doc
@@ -288,7 +289,7 @@ async function openCase(id){
  if(f&&(!f.isConnected||searches.get(f)!==search))return
  const prior=search?.versions.get(id)
  const update=prior&&prior!==item.revision?'<p class="alert">검색 뒤 기록이 바뀌었어요. 최신 근거부터 다시 확인하세요.</p>':''
- const buttons=(item.decision_allowed&&office.state==='ACTIVE')?`<div class="actions">${button('follow:'+id+':'+item.revision,'추가 증빙 확인 맡기기','primary')}${item.phase==='OPEN'?button('ack:'+id+':'+item.revision,'읽음 처리'):''}</div>`:''
+ const buttons=(item.decision_allowed&&office.state==='ACTIVE'&&office.health!=='CLOCK_CHANGED')?`<div class="actions">${button('follow:'+id+':'+item.revision,'추가 증빙 확인 맡기기','primary')}${item.phase==='OPEN'?button('ack:'+id+':'+item.revision,'읽음 처리'):''}</div>`:''
  const info=item.damaged?'<p class="alert">검토본이 손상되어 판단과 저장을 중지했어요.</p>':
  `<div class="breakdown"><b>${esc(nameOf(item.reason))}</b><h2>${won(item.amount)}</h2><p>최초 순입고 ${item.base.net}개 → 현재 ${item.latest_line.net}개<br>청구 ${item.latest_line.bill.toLocaleString()}원 − 입고 공급가 ${item.latest_line.due.toLocaleString()}원</p>
  ${evidence(item.latest_line)}${button('read:'+item.latest,'검토본 열기','text')}</div>`

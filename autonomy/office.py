@@ -236,6 +236,8 @@ def handle(engine,folder,session,req,clock):
                 if replay:
                     return replay
                 cmd.check_employee(db.execute('SELECT rev FROM employee').fetchone()[0])
+                if runtime.behind_checkpoint(db,at):
+                    raise policy.Problem(409,'CLOCK_CHANGED')
                 ticket,_=runtime.claim_due(db,engine,at)
                 receipt=cmd.complete(db,at,dict(dispatched=ticket.run_id if ticket else None))
             if ticket:
@@ -274,6 +276,9 @@ def handle(engine,folder,session,req,clock):
             previous=cmd.replay(db,at)
             if previous:
                 return previous
+            timed=cmd.action in ('follow','ack','schedule','close','source.sample')
+            if timed and runtime.behind_checkpoint(db,at):
+                raise policy.Problem(409,'CLOCK_CHANGED')
             if cmd.action in market.ACTIONS:
                 result=market.action(db,cmd,engine,at)
             elif cmd.action in closings.ACTIONS:
@@ -292,4 +297,6 @@ def handle(engine,folder,session,req,clock):
                 result=booking(db,engine,cmd,folder,at)
             else:
                 raise policy.Problem(403,'SCOPE_DENIED')
+            if timed:
+                runtime.remember_confirmation(db,at)
             return cmd.complete(db,at,result)

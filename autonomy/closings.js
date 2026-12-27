@@ -11,7 +11,8 @@ function branchStatus(b){
 function reports(){
  const b=extras.brief,w=extras.week
  const known=w.net_minutes
- return heading('경영 보고서',`한국 시간 ${b.day} · 기준 ${b.snapshot_id.slice(0,10)} · ${kst(b.as_of_utc,true)}`,button('closeView',b.revision?'오늘 마감 정정':'오늘 마감하기','primary'))+
+ return heading('경영 보고서',`한국 시간 ${b.day} · 기준 ${b.snapshot_id.slice(0,10)} · ${kst(b.as_of_utc,true)}`,button('closeView',b.revision?'오늘 마감 정정':'오늘 마감하기','primary',office.health==='CLOCK_CHANGED'))+
+ (office.health==='CLOCK_CHANGED'?'<p class="alert">최근 기록보다 PC 시각이 이릅니다. 시간 확인 후 마감을 다시 시도하세요.</p>':'')+
  countStrip()+`<div class="cols"><div>
  ${panel('마감 기록',stack(extras.closes.map(c=>linkRow('closing:'+c.id,`${c.day} · ${c.revision}판`,kst(c.at_utc,true),tag(c.prior_close?'정정':'최초'))),'아직 작성된 마감표가 없어요.'))}
  ${changes()}</div><div>${panel('주간 성과',`<p>${esc(w.start)} ~ ${esc(w.end)}</p>
@@ -20,7 +21,7 @@ function reports(){
  <dt>순절감 시간</dt><dd>${known==null?'미측정':known+'분'}</dd>
  <dt>이용료 / 자원 비용</dt><dd>0원 / 미측정</dd></dl>
  <p class="hint">수작업에서 준비·검토·수습 시간을 뺍니다. 의심 금액은 확정 이익에 포함하지 않습니다.</p>`)}
- ${panel('지점 원장 실험',`<p>${esc(branchStatus(b.branch))}</p><div class="actions">${button('source:missing','미도착')}${button('source:empty','정상 0건')}${button('source:normal','자료 도착')}</div>`)}
+ ${panel('지점 원장 실험',`<p>${esc(branchStatus(b.branch))}</p><div class="actions">${button('source:missing','미도착','',office.health==='CLOCK_CHANGED')}${button('source:empty','정상 0건','',office.health==='CLOCK_CHANGED')}${button('source:normal','자료 도착','',office.health==='CLOCK_CHANGED')}</div>`)}
  </div></div>`
 }
 ext.pages.reports=reports

@@ -50,6 +50,8 @@ def admitted(db,workspace,now):
         return 'PAUSED' if state and state['state']=='PAUSED' else 'NO_ACTIVE_GRANT'
     if state['version']!=local.VERSION or not runtime.authority(db,local,now):
         return 'RECHECK_APPROVAL'
+    if runtime.behind_checkpoint(db,now):
+        return 'CLOCK_CHANGED'
     if db.execute("SELECT 1 FROM recurrence").fetchone():
         return 'UNEXPECTED_SOURCE'
     if db.execute("""SELECT 1 FROM queue WHERE status='pending' AND (

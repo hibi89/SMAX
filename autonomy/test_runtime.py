@@ -80,7 +80,9 @@ class Runtime(unittest.TestCase):
             self.call('run',period='2026-11',mode='file',text=local.SAMPLE)
             self.assertEqual(len(opened),1)
             opened.clear()
-            self.tick()
+            # The preceding manual request used the real clock. Run the due
+            # booking at or after that instant, even years past the fixture.
+            night.tick(local,self.root,max(self.due,runtime.utc()))
             self.assertEqual(len(opened),1)
         self.assertEqual(self.counts(),(2,2,2))
 

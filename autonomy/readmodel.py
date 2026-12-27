@@ -208,6 +208,8 @@ def overview(db,session,version,at):
     lag=(at-datetime.fromisoformat(heartbeat)).total_seconds() if heartbeat else None
     health=('NEVER' if lag is None else 'CLOCK_CHANGED' if lag < -1 else
             'STALE' if lag>25 else 'RECENT')
+    if (last is not None and runtime.iso(at)<last) or runtime.behind_checkpoint(db,at):
+        health='CLOCK_CHANGED'
     grouping=dict(db.execute('SELECT phase,count(*) FROM cases GROUP BY phase'))
     counts=dict(total=sum(grouping.values()),pending=grouping.get('OPEN',0),
                 tracking=grouping.get('TRACKING',0)+grouping.get('ACK',0),

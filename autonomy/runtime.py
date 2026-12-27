@@ -234,6 +234,21 @@ def _claim(db, engine, at, auth, *, row=None, text=None, kind=None, period=None,
                   qid, sha(engine.moa.encode(key).encode()), text, subject)
 
 
+def behind_checkpoint(db, at):
+    """Never date new work before a confirmed review or internal decision."""
+    floor = db.execute('SELECT high_water FROM run_clock WHERE singleton=1').fetchone()
+    if floor is None:
+        # Previously produced synthetic workspaces already store checked_at.
+        floor = db.execute('SELECT max(checked_at) FROM run_output').fetchone()
+    return floor[0] is not None and iso(at)<floor[0]
+
+
+def remember_confirmation(db, at):
+    # Called in the same guarded transaction as the change. Never advance on
+    # a mere read, a machine-clock sample, or an unsuccessful attempt.
+    db.execute('INSERT OR REPLACE INTO run_clock VALUES(1,?)', (iso(at),))
+
+
 def verified_booking(db, engine, row, at):
     if db.execute('SELECT space FROM runtime_binding').fetchone()[0]=='local':
         return True
@@ -255,6 +270,11 @@ def claim_due(db, engine, at):
     auth = authority(db, engine, at)
     if not auth:
         return None, False
+    if behind_checkpoint(db, at):
+        # Still allow cancellation, suspension, and reads while time is suspect.
+        pending = db.execute("""SELECT 1 WHERE EXISTS(SELECT 1 FROM recurrence)
+                     OR EXISTS(SELECT 1 FROM queue WHERE status='pending')""").fetchone()
+        return None,bool(pending)
     ts = engine.night.stamp(at.astimezone(engine.night.KST))
     db.execute('INSERT OR REPLACE INTO clock VALUES(1,?)', (ts,))
     daily = db.execute('SELECT * FROM recurrence WHERE version=?', (engine.VERSION,)).fetchone()
@@ -284,7 +304,10 @@ def current(db, engine, ticket, at):
         return None, 'LOST_LEASE'
     if row['lease_until'] <= iso(at):
         return row, 'EXPIRED'
-    if iso(at) < row['started_at']:
+    # Every successful renewal sets the deadline to its UTC instant + LEASE.
+    # Never shorten that interval or publish before an observed renewal.
+    confirmed = datetime.fromisoformat(row['lease_until'])-timedelta(seconds=LEASE)
+    if iso(at)<row['started_at'] or at<confirmed or behind_checkpoint(db,at):
         return row, 'CLOCK_REVERSED'
     if (row['policy_version'] != engine.VERSION or row['authority'] != ticket.authority
             or authority(db, engine, at) != ticket.authority):
@@ -312,6 +335,9 @@ def renew(engine, folder, ticket, clock=utc):
         at = clock()
         slot, code = current(db, engine, ticket, at)
         if code:
+            if code in ('CLOCK_REVERSED','EXPIRED'):
+                # An owner observed without a lease cannot revive on clock rollback.
+                reject(db,slot,code,at)
             return False
         return db.execute("""UPDATE run_attempt SET lease_until=? WHERE run_id=? AND
                    generation=? AND owner=? AND ended_at IS NULL AND lease_until>?""",
@@ -463,6 +489,9 @@ def _commit(db, engine, folder, t, at, digest, signature, source_id, product, co
     if code:
         reject(db, slot, code, at)
         return None
+    if not slot['started_at']<=product[0]['created']<=iso(at):
+        reject(db,slot,'CLOCK_REVERSED',at)
+        return None
     if slot['input_digest'] != digest:
         _failure(db, engine, t, slot, 'CHANGED', 'INPUT_CHANGED', at)
         return None
@@ -490,6 +519,7 @@ def _commit(db, engine, folder, t, at, digest, signature, source_id, product, co
         raise ValueError('저장 검산 실패')
     follow.observe(db, engine, fields)
     db.execute('INSERT INTO run_output VALUES(?,?,?,?)', (t.run_id, t.job_id, checksum, iso(at)))
+    remember_confirmation(db, at)
     if t.queue_id:
         if db.execute("""UPDATE queue SET status='done',finished=?,job=?,source=NULL,
                  attempts=attempts+1 WHERE id=? AND status='pending'""",
@@ -627,6 +657,10 @@ def manual(engine, folder, req, *, command=None, clock=utc, connection=None):
             command.check_employee(rev)
         if not grant or req.get('version') != engine.VERSION or req.get('rev') != rev:
             raise Fenced('권한 또는 버전이 바뀌었어요. 새로고침하세요.')
+        if behind_checkpoint(db,at):
+            if command:
+                raise engine.policy.Problem(409,'CLOCK_CHANGED')
+            raise Fenced('PC 시각이 최근 검산보다 이릅니다. 시간을 확인하고 다시 시도하세요.')
         existing = db.execute("""SELECT h.job FROM manual_head h JOIN run_output o ON o.job_id=h.job
                     JOIN run_slot s ON s.id=o.run_id WHERE h.scope=? AND h.period=?
                     AND s.policy_version=? AND s.input_digest=?""",
