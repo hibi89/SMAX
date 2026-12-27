@@ -34,3 +34,7 @@ SMAX is a self-service **AX standardization and automation platform**. A busines
 - Product is **not built/sold yet**. Price, timing, valuations and market-size claims are hypotheses until tested.
 - This is **separate from KIC, PayPal and UGREEN hackathons**. Those repos/deadlines must not be modified by SMAX tasks.
 - Owner final decision maker; assistant acts as integrated hackathon supervisor and SMAX planning/development lead.
+
+## SMAX² × IL LABS VOICE
+
+[연구개발센터](https://smax-square.pages.dev/research)에서 상황 6종과 AI 합성음 2종을 비교하고 GitHub 공개 이슈로 의견을 남길 수 있습니다. 회사 자료와 개인정보는 올리지 마세요. [운영 및 분리 배포 안내](cloud/README.md#voice-025)를 확인하세요.

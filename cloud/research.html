@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMAX² · 연구개발센터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Segoe UI","Malgun Gothic",sans-serif;background:#f4f6fb;color:#16294a;word-break:keep-all}main{max-width:1100px;margin:auto;padding:26px 4vw 42px}a,button,select{color:inherit;text-decoration:none;font:inherit}button,select,.btn{border:1px solid #d4ddeb;border-radius:11px;padding:10px 14px;cursor:pointer;background:#fff;font-weight:650}button:hover,a:hover,select:hover{filter:brightness(.92);text-decoration:underline}button:disabled{opacity:.5}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e58759;outline-offset:3px}
+header,.line,footer{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}header{margin-bottom:22px}header b{font:900 24px Arial;letter-spacing:-1px}header span{margin-left:13px;font-size:13px;color:#5a6986}small,footer,p{font-size:13px;color:#536584}p{margin:6px 0 14px}h1,h2,h3{margin:0;letter-spacing:-.045em}h1{font-size:clamp(29px,4vw,43px);margin:6px 0}h2{font-size:21px}h3{font-size:17px}.hero{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(118deg,#11294e,#234d87 70%,#2c698e);padding:34px;color:white}.hero p{color:#d8e6ff;font-size:15px;margin:0}.hero svg{width:43%;height:100%;position:absolute;right:0;top:0}.hero div{position:relative;max-width:63%}.eyebrow{font:bold 12px/1.6 Consolas,monospace;letter-spacing:1.2px;color:#9ce7d8}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:18px 0}.card{background:white;border:1px solid #dce3ef;border-radius:20px;padding:24px;min-width:0;box-shadow:0 4px 14px #172b4d05}.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.counts button{text-align:left;padding:13px 10px;font-size:13px;background:#f5f7fd;border-color:transparent}.counts b{display:block;font-size:29px;font-weight:700;font-variant-numeric:tabular-nums}.counts [aria-pressed=true]{background:#eaf1ff;border-color:#8aa5ea;color:#244ca9}#status{font-size:13px;padding:4px 10px;border-radius:30px;background:#fff1dc;color:#88450d}#status.good{background:#dcf7ee;color:#12604b}.minor{font-size:13px;padding:6px 10px}#feed{max-height:212px;overflow:auto;margin-top:14px}#feed a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;border-top:1px solid #e2e7f0}#feed p{padding:14px;background:#f7f9fd;border-radius:10px}#feed a b,.link{color:#2856af}.line select{width:100%;margin-top:8px}.voices{display:flex;gap:6px;margin:10px 0}.voices button{flex:1;font-size:14px}.voices button[aria-pressed=true],.primary{background:#244db4;color:white;border-color:#244db4}.speech{background:#f2f6fc;padding:14px;border-radius:13px;margin:12px 0}.speech strong{min-height:50px;display:block}.speech audio{margin-top:10px;display:block;width:100%;height:39px}.footlinks{display:flex;flex-wrap:wrap;gap:14px;align-items:center}footer{margin-top:20px}#info{margin-top:8px}.prompt{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.prompt p{margin-bottom:0}.prompt a{font-size:14px}
+@media(max-width:790px){.grid{grid-template-columns:1fr}.hero div{max-width:82%}.hero svg{width:36%;opacity:.38}.card,.hero{padding:20px}main{padding:16px}.hero p{font-size:14px}.prompt .footlinks{gap:8px}.btn{padding:9px}.counts{gap:5px}.counts button{padding:9px}.line{gap:6px}header span{display:none}}
+</style></head>
+<body><main>
+<header><div><b>SMAX²</b><span>IL LABS　 /　공개 연구실</span></div><a href="/" class="btn">내 회사로 돌아가기</a></header>
+<section class="hero"><svg viewBox="0 0 410 180" aria-hidden="true"><defs><linearGradient id="pulse"><stop stop-color="#98f3da"/><stop offset="1" stop-color="#ebd5ff"/></linearGradient></defs><g fill="none" stroke="#c4f2fc" opacity=".15"><circle cx="205" cy="90" r="62"/><circle cx="205" cy="90" r="82"/><circle cx="205" cy="90" r="105"/></g><path d="M20 90h15m340 0h15M52 86v8m12-14v20m12-28v36m12-24v12m12-29v46m12-63v80m12-64v48m12-35v22m12-43v64m12-90v116m12-105v88m12-68v48m12-85v124m12-140v156m12-122v88m12-70v52m12-86v118m12-106v92m12-60v28m12-39v50m12-59v68m12-53v38m12-26v14m12-25v36m12-29v22m12-16v10" stroke="url(#pulse)" stroke-width="6" stroke-linecap="round"/></svg><div><span class="eyebrow">RESEARCH　/　01　VOICE</span><h1>연구개발센터</h1><p>같은 안내를 두 목소리로 들어보고, 바꾸고 싶은 부분을 알려주세요.</p></div></section>
+<div class="grid">
+<section class="card"><div class="line"><h2>공개 피드백</h2><span id="status" role="status">확인 중</span></div><p>IL LABS VOICE · GitHub에서 열린 이슈</p>
+<div class="counts"><button data-kind="all" aria-pressed="true">전체<b>–</b></button><button data-kind="quality">음성 품질<b>–</b></button><button data-kind="feature">개발 요청<b>–</b></button></div>
+<div class="line"><small id="time">수집 내역을 확인하고 있어요.</small><button id="refresh" class="minor">새로 읽기</button></div>
+<div id="feed" aria-live="polite"></div>
+<div class="footlinks"><a class="link" href="https://github.com/hibi89/IL-LABS-VOICE/issues" target="_blank" rel="noopener noreferrer">이슈 원문 ↗</a><a class="link" href="https://github.com/hibi89/SMAX/actions/workflows/voice-queue.yml" target="_blank" rel="noopener noreferrer">수집 이력 ↗</a></div>
+<p id="info">15분 간격으로 수집을 요청합니다. 실행이 늦어질 수 있어요. 기타 이슈는 전체에 포함됩니다.</p></section>
+<section class="card"><div class="line"><h2>브리핑 청취실</h2><small>023 · AI 합성 음성</small></div>
+<p>실제 업무와 분리된 예시 문장입니다.</p>
+<label class="line"><select id="scene" aria-label="안내 상황"></select></label>
+<div class="voices"><button id="F1">A · 밝은 안내</button><button id="M1">B · 차분한 진행</button></div>
+<div class="speech"><strong id="quote"></strong><audio controls preload="none" id="player"></audio></div>
+<div class="line"><small id="sample"></small><a class="primary btn" id="report" target="_blank" rel="noopener noreferrer">이 음성 피드백 ↗</a></div>
+</section></div>
+<section class="card prompt"><div><h3>다른 목소리가 필요하세요?</h3><p>새 창에서 직접 제출합니다. 공개 글에 회사 자료, 개인정보, 미공개 대본을 넣지 마세요.</p></div><div class="footlinks"><a class="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/hibi89/IL-LABS-VOICE/blob/main/VOICES.md">350개 시안 듣기 ↗</a><a class="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/hibi89/IL-LABS-VOICE/issues/new?template=voice.yml">기능 제안 ↗</a></div></section>
+<footer>IL LABS　 /　SMAX² × VOICE <span>공개 제보만 표시 · 회사 결정함과 별도 운영</span></footer></main>
+<script>
+const $=id=>document.getElementById(id), samples={"decision": "대표님, 확인하실 일이 있어요. 결정함을 열어 주세요.", "empty": "지금은 결정할 일이 없어요.", "late": "예약이 지연되고 있어요. 업무 현황을 확인해 주세요.", "silent": "실행 신호가 확인되지 않아요. 업무 현황을 확인해 주세요.", "paused": "업무가 일시 정지 상태예요.", "demo": "연습용 예제입니다. 실제 업무와 구분해 주세요."}
+const names={decision:'확인할 일이 있을 때',empty:'남은 결정이 없을 때',late:'예약이 지연됐을 때',silent:'실행 신호가 끊겼을 때',paused:'일시 정지했을 때',demo:'연습용 예제를 볼 때'}
+for(const [k,v] of Object.entries(names))$('scene').add(new Option(v,k))
+let voice='F1',kind='all',rows=null,last=0,failed=false
+function change(v,play=false){
+ voice=v
+ const key=$('scene').value, id=voice+'-'+key+'.mp3'
+ $('player').pause();$('player').src='/rd/'+id;$('quote').textContent=samples[key];$('sample').textContent='023 / '+id
+ for(const k of ['F1','M1'])$(k).setAttribute('aria-pressed',String(k===voice))
+ const link=new URL('https://github.com/hibi89/IL-LABS-VOICE/issues/new')
+ link.search=new URLSearchParams({template:'quality.yml',title:'[품질] SMAX² 023 / '+id,track:'023 / '+id})
+ $('report').href=link.href
+ if(play)$('player').play().catch(()=>{})
+}
+$('scene').onchange=()=>change(voice)
+for(const v of ['F1','M1'])$(v).onclick=()=>change(v,true)
+change(voice)
+function label(t){return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(t)}
+function render(){
+ const stale=failed||Date.now()-last>45*60000
+ $('status').textContent=!rows?'연결 확인 필요':stale?'최근 수집 확인 필요':'수집 확인'
+ $('status').className=stale?'':'good'
+ $('time').textContent=last?'마지막 성공 · '+label(last)+' KST':'수집 이력 미확인'
+ const list=$('feed');list.replaceChildren()
+ for(const b of document.querySelectorAll('[data-kind]')){
+  const k=b.dataset.kind
+  b.setAttribute('aria-pressed',String(k===kind))
+  b.querySelector('b').textContent=rows&&(rows.length||!stale)?rows.filter(x=>k==='all'||k===x.kind).length:'–'
+ }
+ const filtered=(rows||[]).filter(x=>kind==='all'||kind===x.kind)
+ if(stale||!filtered.length){
+  const p=document.createElement('p')
+  p.textContent=stale?'최신 상태를 확인하지 못했어요. 이슈 원문을 확인하세요.':kind==='all'?'마지막 확인 시점에 열린 이슈가 없습니다.':'이 분류에는 열린 이슈가 없습니다.'
+  list.append(p)
+ }
+ for(const r of filtered){
+  const a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('small')
+  a.href='https://github.com/hibi89/IL-LABS-VOICE/issues/'+r.number;a.target='_blank';a.rel='noopener noreferrer'
+  b.textContent='#'+r.number+' · '+({quality:'음성 품질',feature:'개발 요청',other:'기타'})[r.kind]
+  s.textContent=label(new Date(r.updated))+' ↗';a.append(b,s);list.append(a)
+ }
+}
+async function get(path){
+ const r=await fetch('https://api.github.com/repos/hibi89/SMAX/'+path,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)})
+ if(!r.ok)throw Error();return r.json()
+}
+async function refresh(){
+ if($('refresh').disabled)return
+ $('refresh').disabled=true
+ try{
+  const [file,log]=await Promise.all([get('contents/voice.json?ref=rd-feed'),get('actions/workflows/voice-queue.yml/runs?per_page=10&branch=main')])
+  const data=JSON.parse(atob(file.content)),runs=log.workflow_runs.filter(x=>x.status==='completed')
+  const t=Date.parse(runs.find(x=>x.conclusion==='success')?.updated_at)
+  if(!Number.isFinite(t)||!data.day||data.version!==1||!Array.isArray(data.issues)||!data.issues.every(x=>Number.isSafeInteger(x.number)&&x.number>0&&['quality','feature','other'].includes(x.kind)&&Number.isFinite(Date.parse(x.updated))))throw Error()
+  rows=data.issues;last=t;failed=runs[0].conclusion!=='success'||!(Math.abs(t-Date.parse(data.day+'T00:00:00Z'))<86500000)
+ }catch{failed=true}
+ render();$('refresh').disabled=false
+}
+for(const b of document.querySelectorAll('[data-kind]'))b.onclick=()=>{kind=b.dataset.kind;render()}
+$('refresh').onclick=refresh
+refresh();setInterval(()=>{if(!document.hidden)refresh()},900000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>900000)refresh()})
+</script></body></html>
