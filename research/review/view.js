@@ -44,8 +44,8 @@ function control(){
  const only=read('old','single')[rank],now=read('new','single')[rank]
  const scale=Math.ceil(Math.max(a,b,200)/50)*50,delay=now-only
  const label=(path==='scheduled'?'예약':'수동')+' 실행 · '+(rank==='p50'?'중앙값':'95백분위')
- const current={initial:'first_lock',second:'load2',integrated:'history',current:'repeat'}[cycle]
- const settings=fields(choices('cycle','측정 판본',[['initial','1차'],['second','2차'],['integrated','3차'],['current','4차']])+
+ const current={initial:'first_lock',second:'load2',integrated:'history',corrected:'repeat',current:'clock'}[cycle]
+ const settings=fields(choices('cycle','측정 판본',[['initial','1차'],['second','2차'],['integrated','3차'],['corrected','4차'],['current','5차']])+
   choices('method','실행 경로',[['scheduled','예약'],['manual','수동']])+choices('percent','응답 시간',[['p50','중앙값'],['p95','p95']]))
  const hero=box(`<div class="row"><h2>정지 요청 응답 시간</h2>${pill(label)}</div>
   <div><div class="value" id="time">${fmt(b,2)}<small>ms</small></div>
@@ -132,7 +132,8 @@ function recovery(){
   gap(box(inline('다시 보낸 요청이 최근 결정을 뒤집지 않도록')+
     `<div class="metrics pane">${side('정정 순서 오류',measured.revisions[0],measured.revisions[1],'8가지 교차 실행에서 실패한 경우')}${side('승인과 달라진 예약 발행',measured.unapproved[0],measured.unapproved[1],'정상 1건과 변형 6건을 대조')}</div>`+
     note('사용자가 최초 청구서를 새로 선택하면 계산 중이던 감액은 취소됩니다. 과거 요청을 재전송하면 기존 영수증만 확인합니다. 이미 교체된 미완료 요청은 거절됩니다.')+
-    src('늦은 감액과 중복 응답 · 시각, 월, 출처, 승인 판본, 기록과 지문 변경','revision','due')))+
+    note(`PC 시각이 뒤로 가거나 만료된 실행이 되살아났을 때 잘못 확정한 경우가 ${measured.clock[0]}건에서 ${measured.clock[1]}건으로 줄었어요. 시각 복구 후 감액 증빙을 다시 받으면 0원으로 마감되고 추적 중이던 사건도 닫혀요.`)+
+    src('늦은 감액과 중복 응답 · 시각, 월, 출처, 승인 판본, 기록과 지문 변경','revision','due','clock')))+
   gap(pair(box(inline('실행 예산 10건 동시 요청')+
    `<div class="metrics pane"><div><p class="label">실행 허용</p><span class="mini">${cpu.executed}건</span></div><div><p class="label">자원 부족 보류</p><span class="mini">${cpu.RESOURCE_EXHAUSTED}건</span></div></div>
    <p class="small">합성 예산을 원자적으로 예약했어요. 실제 유료 호출은 없었고 미정산 잔액도 없었어요.</p>`),
@@ -207,7 +208,7 @@ function decisions(){
 
 function method(){
  const command = s=>`<code class="command">${e('python -I -S -B -X utf8 research/'+s)}</code>`
- const labels={first_lock:'잠금 1차',load2:'잠금 2차 · 부하',history:'잠금 3차 · 장기 이력',repeat:'잠금 4차 · 정정 후',revision:'정정 순서',due:'예약 검산',desk:'홈 갱신',
+ const labels={first_lock:'잠금 1차',load2:'잠금 2차 · 부하',history:'잠금 3차 · 장기 이력',repeat:'잠금 4차 · 정정 후',clock:'잠금 5차 · 시각 검증 후',revision:'정정 순서',due:'예약 검산',desk:'홈 갱신',
   grants:'위임 검토',restore:'사본 복원',zoom:'확대·키보드',capacity:'한도 소진',bora:'정책 복귀',team:'팀 편성',axi:'AXI',transfer:'문의 판정'}
  return lead('06　/　SCOPE','어디까지 확인했을까?',`${evidence.source_count}개 원시 파일을 오프라인에서 대조한 기록입니다. 화면을 눌러도 새로운 업무나 모델 호출은 시작하지 않습니다.`,pill('개발자 검증'))+
   box(inline('한 사무실에서 결과를 확정하기까지')+

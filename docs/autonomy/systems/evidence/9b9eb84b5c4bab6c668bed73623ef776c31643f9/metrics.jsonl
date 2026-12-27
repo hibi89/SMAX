@@ -1,0 +1,12 @@
+{"accepted":1,"case":"manual_rewind","observed":"FAIL","outputs":2,"phase_after":"TRACKING","prior_health":"NEVER","sha":"73c3c0eea9a2a5f83482ebef0ce9a3c568db6af0"}
+{"accepted":1,"attempts":1,"case":"before_commit","extra_renewal":null,"observed":"FAIL","outputs":1,"reason":"VERIFIED","sha":"73c3c0eea9a2a5f83482ebef0ce9a3c568db6af0"}
+{"accepted":1,"attempts":1,"case":"after_renew","extra_renewal":null,"observed":"FAIL","outputs":1,"reason":"VERIFIED","sha":"73c3c0eea9a2a5f83482ebef0ce9a3c568db6af0"}
+{"accepted":1,"attempts":1,"case":"second_renew","extra_renewal":true,"observed":"FAIL","outputs":1,"reason":"VERIFIED","sha":"73c3c0eea9a2a5f83482ebef0ce9a3c568db6af0"}
+{"accepted":1,"attempts":1,"case":"after_expiry","extra_renewal":false,"observed":"FAIL","outputs":1,"reason":"VERIFIED","sha":"73c3c0eea9a2a5f83482ebef0ce9a3c568db6af0"}
+{"accepted":1,"case":"same_instant","observed":"PASS","outputs":2,"phase_after":"CLOSED","prior_health":"NEVER","sha":"73c3c0eea9a2a5f83482ebef0ce9a3c568db6af0"}
+{"accepted":0,"case":"manual_rewind","observed":"PASS","outputs":2,"phase_after":"CLOSED","prior_health":"CLOCK_CHANGED","sha":"9b9eb84b5c4bab6c668bed73623ef776c31643f9"}
+{"accepted":0,"attempts":2,"case":"before_commit","extra_renewal":null,"observed":"PASS","outputs":1,"reason":"CLOCK_REVERSED","sha":"9b9eb84b5c4bab6c668bed73623ef776c31643f9"}
+{"accepted":0,"attempts":2,"case":"after_renew","extra_renewal":null,"observed":"PASS","outputs":1,"reason":"CLOCK_REVERSED","sha":"9b9eb84b5c4bab6c668bed73623ef776c31643f9"}
+{"accepted":0,"attempts":2,"case":"second_renew","extra_renewal":false,"observed":"PASS","outputs":1,"reason":"CLOCK_REVERSED","sha":"9b9eb84b5c4bab6c668bed73623ef776c31643f9"}
+{"accepted":0,"attempts":2,"case":"after_expiry","extra_renewal":false,"observed":"PASS","outputs":1,"reason":"EXPIRED","sha":"9b9eb84b5c4bab6c668bed73623ef776c31643f9"}
+{"accepted":1,"case":"same_instant","observed":"PASS","outputs":2,"phase_after":"CLOSED","prior_health":"NEVER","sha":"9b9eb84b5c4bab6c668bed73623ef776c31643f9"}

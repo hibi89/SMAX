@@ -1,3 +1,9 @@
+## 2026-12-28 06:53 KST · 완료 시점 검증과 시계 복구
+
+- SQ-03·05·12, A09·14·31. [시계 역행 비교와 5차 잠금 재시험](docs/autonomy/systems/evidence/9b9eb84b5c4bab6c668bed73623ef776c31643f9/summary.md) 기능판 `9b9eb84`. 시각 이상·만료 후 잘못된 확정 5→0, 유효한 동일 시각 대조 통과. 전용 4개와 기존 101개, Edge에서 경고와 차단 5개·정상 재개 확인.
+- 동일 기기 ABBA 264회. 쓰기 충돌 40→0, 정지 선행 후 결과 발행 40→0. 정상 단건 p50은 예약 1.32ms, 수동 1.61ms 증가. 연구 검사 35개 통과. `python -I -S -B -X utf8 research/check_systems.py`로 36개 원시 파일과 5차까지 재검산한다. 오프라인 검토 화면 42개 조합과 시간 40개 대조 PASS.
+- 다음은 44항목의 판본·검사별 연결과 종합 회귀. 별도 Windows 기기, 독립 검수, 실서비스 검증 NOT_RUN. 시계가 아예 멈추거나 미래 시각이 잘못 기록된 상황의 자동 교정은 지원하지 않는다.
+
 > **2026-12-28 06:40 KST · SYS-01~04/07 · SQ-03~05/09/12~14** · [4차 잠금 대조](docs/autonomy/systems/evidence/70095e219f752ee42438042029f0421ad63aac8d/summary.md) · [34개 입력 재계산](docs/autonomy/systems/evidence/33d3525f7ed3f921a3c8c4085dba250fd9197da2/summary.md) · [34개월 검색과 늦은 응답](docs/autonomy/systems/evidence/27fb0d58c39a6a23598bfccd43fcc850e02cbd63/summary.md) · [브라우저의 7일 운영과 재연결](docs/autonomy/systems/evidence/27e6beb3461ebdb82ceb3b89841e883ec125aee3/summary.md)
 > `33d3525` 회귀 266 PASS, `python -I -S -B -X utf8 research/check_systems.py` 원시 자료 34개. 4차 정지 중앙값 예약 276.49→11.93 ms, 수동 274.49→11.70 ms. 정지 요청 뒤 발행 40→0. `27fb0d5`에서 Edge 검색 누락 4→0, 늦은 결과 30→0, 한국어 검색 0→34. `27e6beb3461ebdb82ceb3b89841e883ec125aee3`에서 `python -I -B -X utf8 autonomy/check_week_ui.py` PASS. 가상 7일, 재접속 직후 1초 자동 요청 0.
 > 추가로 합성 시각을 되돌리면 검토본과 추적 상태가 달라지는 문제를 재현했다. 다음은 시각 역행 처리와 인수 조건별 통합 증거다. 물리 PC 추가 복원·실제 정전·독립 인수 NOT_RUN.

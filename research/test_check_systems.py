@@ -17,6 +17,17 @@ class Replay(unittest.TestCase):
         self.assertEqual(model['missed'],['R57','R62'])
         self.assertFalse(model['screen'])
 
+    def test_rewind_recovers_without_reviving_a_stale_owner(self):
+        rows=c.source('clock')
+        self.assertEqual(c.check_clock(rows),[5,0])
+        for k,invalid in [(0,dict(phase_after='CLOSED')),(6,dict(accepted=False)),
+                          (7,dict(outputs=2)),(9,dict(extra_renewal=True)),
+                          (10,dict(reason='VERIFIED')),(11,dict(accepted=0))]:
+            with self.subTest(case=k),self.assertRaises(ValueError):
+                c.check_clock(rows[:k]+[dict(rows[k],**invalid)]+rows[k+1:])
+        with self.assertRaises(ValueError):
+            c.check_clock(rows[:-1])
+
     def test_lock_precedence_is_not_a_speed_claim(self):
         rows=c.source('load2','locks.jsonl')
         check=lambda x:c.check_locks(x,c.REVISIONS['load2'])

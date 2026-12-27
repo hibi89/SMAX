@@ -45,7 +45,8 @@ REVISIONS={
     "history": "54865ef5691c6a2883f279dc10dea98ca39d4635",
     "revision": "09303602271358715e5de23d03a506259042458a",
     "due": "ac0d66e707be0ba34d20dad86e0252f2da8412ae",
-    "repeat": "70095e219f752ee42438042029f0421ad63aac8d"
+    "repeat": "70095e219f752ee42438042029f0421ad63aac8d",
+    "clock": "9b9eb84b5c4bab6c668bed73623ef776c31643f9"
 }
 
 
@@ -345,12 +346,39 @@ def check_bookings(rows,recovery):
                 restart_s=recovery['restart_after_exit_s'],**facts)
 
 
+def check_clock(rows):
+    """Count false confirmations, and verify the same-instant control on both builds."""
+    plan=('manual_rewind','before_commit','after_renew','second_renew','after_expiry','same_instant')
+    require(len(rows)==2*len(plan),'clock denominator')
+    wrong=[0,0]
+    for i,row in enumerate(rows):
+        after,k=divmod(i,len(plan))
+        name=plan[k]
+        accepted=1 if not after or name=='same_instant' else 0
+        passed=bool(after or name=='same_instant')
+        require(row['sha']==(REVISIONS['clock'] if after else '73c3c0eea9a2a5f83482ebef0ce9a3c568db6af0')
+                and row['case']==name and type(row['accepted']) is int and row['accepted']==accepted
+                and row['observed']==('PASS' if passed else 'FAIL'),'clock decision')
+        wrong[after]+=int(accepted and name!='same_instant')
+        if name in ('manual_rewind','same_instant'):
+            require(row['outputs']==2 and row['phase_after']==('CLOSED' if passed else 'TRACKING')
+                    and row['prior_health']==('CLOCK_CHANGED' if after and name=='manual_rewind' else 'NEVER'),
+                    'clock recovery')
+        else:
+            code='EXPIRED' if name=='after_expiry' else 'CLOCK_REVERSED'
+            renewal=bool(not after and name=='second_renew') if k in (3,4) else None
+            require(row['extra_renewal'] is renewal and row['reason']==(code if after else 'VERIFIED')
+                    and type(row['outputs']) is type(row['attempts']) is int
+                    and row['outputs']==1 and row['attempts']==after+1,'clock lease')
+    return wrong
+
+
 def check_catchup():
     a=check_revisions(source('revision'),REVISIONS['revision'])
     b=check_revisions(source('due','revisions.jsonl'),REVISIONS['due'])
     require(a==b,'recheck differs')
     recovery,=source('due','recovery.jsonl')
-    return dict(revisions=b,**check_bookings(source('due'),recovery))
+    return dict(revisions=b,clock=check_clock(source('clock')),**check_bookings(source('due'),recovery))
 
 
 def check():
@@ -368,7 +396,8 @@ def check():
     return dict(source_count=len(files),baseline=performance.BASE,source=REVISIONS,
           locks=dict(initial=original,second=candidates,
                      integrated=check_locks(source('history','locks.jsonl'),REVISIONS['history']),
-                     current=check_locks(source('repeat','locks.jsonl'),REVISIONS['repeat'])),
+                     corrected=check_locks(source('repeat','locks.jsonl'),REVISIONS['repeat']),
+                     current=check_locks(source('clock','locks.jsonl'),REVISIONS['clock'])),
           catchup=check_catchup(),
           history=check_history(),work=check_load(),cost=check_cost(),
           policy=check_policy(),team=probe_teams.verify(source('team')),
@@ -385,7 +414,7 @@ def main():
         print(json.dumps(data,sort_keys=True,allow_nan=False))
     else:
         print('Verified',data['source_count'],'synthetic metric files.')
-        print('Recomputed four lock crossovers, 14400 jobs, 36 restarts and desktop UI timings.')
+        print('Recomputed five lock crossovers, 14400 jobs, 36 restarts and desktop UI timings.')
         print('Rechecked ordering, booking approval and the real lease after an interrupted worker.')
         print('Preserved CPU and device stops. Reviewed inference, quota, AXI and team decisions.')
         print('Does not run an external audit, second-PC restore, service or deployment.')
