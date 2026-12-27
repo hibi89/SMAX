@@ -239,7 +239,7 @@ def rank(series, q):
     return sorted(series)[math.ceil(len(series) * q) - 1]
 
 
-def check_prefix(data, complete=False):
+def check_prefix(data, complete=False, *, request_fn=request, initial_ram=4096):
     source = [PREP, *inputs()]
     require(2 <= len(data) <= 2 + len(source), 'observation count')
     meta, rows, end = data[0], data[1:-1], data[-1]
@@ -258,14 +258,14 @@ def check_prefix(data, complete=False):
             'experimental conditions')
     for src, row in zip(batch, rows, strict=True):
         require(row['kind'] == 'prediction' and row['id'] == src['id']
-                and row['request'] == digest(request(src)), 'changed order or input')
+                and row['request'] == digest(request_fn(src)), 'changed order or input')
         require(row['rule'] is inquiry.risk(src) and row['attempt'] == 1
                 and (type(row['model']) is bool or row['model'] is None), 'invalid measurement')
         for key, limit in (('prompt', 768), ('output', 32), ('model_ns', 75_000_000_000),
                            ('rule_ns', 75_000_000_000)):
             require(type(row[key]) is int and 0 < row[key] <= limit, 'clock or token budget')
         require(type(row['segment_start']) is bool and row['free_mib_before'] >=
-                (4096 if row['segment_start'] else 1536), 'resource floor')
+                (initial_ram if row['segment_start'] else 1536), 'resource floor')
     require(not rows or rows[0]['segment_start'], 'missing start')
     require(ledger['unsettled'] == 0
             and ledger['charged_micro'] == ledger['retry_micro'] == 0
@@ -278,6 +278,11 @@ def check_prefix(data, complete=False):
 
 def review(data):
     check_prefix(data,complete=True)
+    return scores(data)
+
+
+def scores(data):
+    """Call only after validating the adapter's inputs, device and accounting."""
     rows, ledger = data[1:-1], data[-1]
     n = len(rows)
     # No labels are opened on the generation path.
@@ -309,8 +314,9 @@ def review(data):
                 segments=[r['id'] for r in rows if r['segment_start']],
                 input_including_prep=sum(r['prompt'] for r in rows),
                 output_including_prep=sum(r['output'] for r in rows),
-                observed_max={key:max((r[key] for r in rows if r[key] is not None), default=None)
-                    for key in ('client_rss','server_rss','worker_rss','resident_context','vram_bytes')},
+                observed_max={key:max((r[key] for r in rows if r.get(key) is not None), default=None)
+                    for key in ('client_rss','server_rss','worker_rss','resident_context','vram_bytes')
+                    if all(key in r for r in rows)},
                 micro_krw=ledger['charged_micro'])
 
 
