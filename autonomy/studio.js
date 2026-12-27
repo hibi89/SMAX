@@ -109,7 +109,7 @@ function diagnostics(){
  <dt>처리 중 / 예약 대기</dt><dd>${office.counts.in_progress}건 / ${office.counts.queued}건</dd>
  <dt>미수신 / 유효한 빈 원장</dt><dd>${(source.MISSING||0)+(source.WAITING_SOURCE||0)}건 / ${source.EMPTY||0}건</dd>
  <dt>기한 초과 / 장애</dt><dd>${office.counts.overdue}건 / ${office.counts.incidents}건</dd>
- </dl>${(office.incidents||[]).map(x=>`<p class="alert">${esc(x.code)} · ${kst(x.opened_at)}</p>`).join('')}
+ </dl>${(office.incidents||[]).map(x=>`<p class="alert">${esc(blockReason(x.code))} · ${kst(x.opened_at)}</p>`).join('')}
  <div class="row info"><small>마지막 조회 ${kst(office.as_of_utc,true)} KST</small>${button('refresh',icon('reload')+' 새로고침','text')}</div>`,tag(status,office.health==='RECENT'?'green':'warn'))
 }
 function home(){
@@ -125,18 +125,25 @@ function grantButtons(g){
  const act=acts[g.state]
  return act?`<div class="actions">${button(act[0]+':'+id,act[1],g.state==='ACTIVE'?'':'primary')}${button('revokeView:'+id,'철회','text')}</div>`:''
 }
+const blockReason=code=>({
+ POLICY_CHANGED:'업무 처리 기준이 바뀌었어요',SIMULATION_CHANGED:'시험 증빙이 일치하지 않아요',
+ APPROVAL_CHANGED:'승인 이력을 확인할 수 없어요',EXPIRED:'위임 기간이 지났어요',
+ SOURCE_REVOKED:'공급자의 사용 조건을 확인할 수 없어요',REVOKED:'위임을 철회했어요',
+ REAUTHORIZE_AFTER_RESTORE:'다른 위치에서 복원한 기록이에요'
+})[code]||code
 function grantCard(g){
  const labels={built_in:'기본 제공',custom:'직접 제작',candidate:'009 후보 · 실습만',market:'연구용 시험 명세'}
  return panel(`<span class="avatar">모</span> ${esc(g.spec.title)}`,`<p class="lead">${esc(labels[g.source])} · 정산 검토</p><p>${esc(g.spec.goal)}</p>
  <div class="scopeLine">합성 전표 읽기 · 내부 검토본 작성<br>지급, 발송, 원본 수정은 차단</div>
  <div class="row info"><small>위임 ${g.id} · ${g.revision}판${g.expires_at?' · 만료 '+kst(g.expires_at):''}</small>${tag('이용료 0원')}</div>
- ${g.reason?`<p class="alert">${esc(g.reason)} · 새 시험과 승인이 필요합니다.</p>`:''}
+ ${g.reason?`<p class="alert">${esc(blockReason(g.reason))}. 다시 맡기려면 새 초안으로 시험하고 승인하세요.</p>`:''}
  ${grantButtons(g)}`,tag(nameOf(g.state),g.state==='ACTIVE'?'green':'warn'))
 }
 function people(){
  const g=active()
+ const start=grants.some(entry=>entry.source==='built_in'&&!['BLOCKED','RETIRED'].includes(entry.state))?'':panel('정산 담당자',`<p>발주량과 순입고, 청구 차액을 행별로 비교하고 증빙 변경을 확인해요.</p>${button('draft','경리 모아 추가','primary')}`)
  return heading('내 AI 직원','허용 자료와 결과물을 정한 뒤 시험을 거쳐 승인합니다.',go('market/workers','AXMART³ 열기'))+
- `<div class="cols"><div>${grants.length?grants.map(grantCard).join(''):panel('정산 담당자',`<p>발주량과 순입고, 청구 차액을 행별로 비교하고 증빙 변경을 확인해요.</p>${button('draft','경리 모아 추가','primary')}`)}</div>
+ `<div class="cols"><div>${start}${grants.map(grantCard).join('')}</div>
  <div>${g?runPanel():''}
  ${panel('직원 제작소',`<form id="create" class="inputs"><label>표시 이름<input name="title" maxlength="48" required value="우리 정산 담당자"></label>
  <label>맡길 업무<input name="goal" required maxlength="90" value="정산 차이 검토"></label>

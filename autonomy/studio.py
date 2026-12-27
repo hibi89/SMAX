@@ -57,6 +57,7 @@ class Studio:
             marker.write_text('SMAX-DEMO-1',encoding='ascii')
         if not marker.is_file() or marker.is_symlink() or marker.read_text(encoding='ascii')!='SMAX-DEMO-1':
             raise ValueError('비어 있는 별도 합성 폴더가 필요합니다.')
+        policy.studio_revision()
         self.clock=clock
         self.lock=RLock()
         self.sessions={}

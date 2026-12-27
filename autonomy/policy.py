@@ -4,7 +4,9 @@ SQLite files are partitioned by workspace and space. Do not use this fixture
 issuer for real identities or share an OS account with untrusted users.
 """
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
+from functools import cache
+from pathlib import Path
 from threading import Event
 import json
 import re
@@ -89,6 +91,18 @@ def digest(value):
     return moa.digest(moa.encode(value).encode('utf-8'))
 
 
+@cache
+def studio_revision():
+    """The classic standalone worker has no Studio dependencies.
+
+    A scoped approval also covers the code deciding which Studio requests
+    and suppliers can reach that worker. Load once per process, never hot-swap.
+    """
+    root=Path(__file__).resolve().parent
+    names=('studio.py','office.py','market.py','readmodel.py')
+    return digest([(name,moa.digest((root/name).read_bytes())) for name in names])
+
+
 def strict_int(value, minimum=0):
     if type(value) is not int or value<minimum or value>moa.LIMIT:
         raise Problem(422,'INTEGER_REQUIRED')
@@ -135,8 +149,10 @@ class Command:
         self.req=req
         self.action=req.get('action')
         session.allow(self.action,at)
-        if DENY_KEYS.intersection(req) or (self.action!='overview' and
-                                          req.get('scope_ref')!=session.scope_ref):
+        # Only the bootstrap read may omit the scope. Refuse a stale one even
+        # on a plain overview so a late request cannot switch identities.
+        if DENY_KEYS.intersection(req) or ((self.action!='overview' or 'scope_ref' in req)
+                                          and req.get('scope_ref')!=session.scope_ref):
             raise Problem(403,'SCOPE_DENIED')
         self.read=self.action in READS
         if self.read:
@@ -146,7 +162,7 @@ class Command:
         if req.get('version')!=version:
             raise Problem(409,'POLICY_CHANGED')
         self.key=(session.workspace,session.space,session.actor,self.action,self.request_id)
-        self.body_digest=digest({k:v for k,v in req.items() if k!='scope_ref'})
+        self.body_digest=digest([studio_revision(),{k:v for k,v in req.items() if k!='scope_ref'}])
 
     def check_employee(self,rev):
         match(self.expected,rev)
@@ -167,6 +183,11 @@ class Command:
         if row['body_digest']!=self.body_digest:
             raise Problem(409,'REQUEST_REUSED')
         if row['receipt']:
+            if self.action in ('simulate','request','approve','resume'):
+                current=record(db,self.req.get('id'))
+                # An old acknowledgment must not imply its delegation is usable.
+                if current['state'] in ('BLOCKED','RETIRED'):
+                    raise Problem(409,'REAPPROVAL_REQUIRED',current['revision'])
             return json.loads(row['receipt'])
         active=db.execute("""SELECT 1 FROM run_attempt WHERE run_id=? AND ended_at IS NULL
                               AND lease_until>?""",(row['run_id'],runtime.iso(at))).fetchone()
@@ -216,33 +237,58 @@ def source_ok(db, row, at, *, adopting=False):
     return False
 
 
-def scope_digest(workspace,space,employee,spec,version,supply_ref):
-    return digest([workspace,space,employee,'reconcile',SCOPE,RESOURCES,spec,version,supply_ref])
+def scope_digest(workspace,space,employee,spec,version,supply_ref,source):
+    return digest([workspace,space,employee,'reconcile',SCOPE,RESOURCES,spec,version,
+                   supply_ref,source,studio_revision()])
 
 
 def checked_scope(row,version):
-    return (row['policy_version']==version and row['workflow']=='reconcile' and
-            json.loads(row['allowed'])==list(SCOPE) and json.loads(row['resources'])==list(RESOURCES)
-            and row['scope_digest']==scope_digest(row['workspace'],row['space'],row['employee_id'],
-                json.loads(row['spec']),version,row['supply_ref']))
+    try:
+        return (row['policy_version']==version and row['workflow']=='reconcile' and
+                json.loads(row['allowed'])==list(SCOPE) and json.loads(row['resources'])==list(RESOURCES)
+                and row['scope_digest']==scope_digest(row['workspace'],row['space'],row['employee_id'],
+                    json.loads(row['spec']),version,row['supply_ref'],row['source']))
+    except (ValueError,TypeError,RecursionError):
+        return False
 
 
 def active(db, version, at):
     row=db.execute("""SELECT d.* FROM delegation d JOIN runtime_binding b ON
                    b.workspace=d.workspace AND b.space=d.space AND b.delegation=CAST(d.id AS TEXT)
                    WHERE d.state='ACTIVE' AND d.revoked_at IS NULL""").fetchone()
-    if (not row or not row['approval_revision'] or not row['approved_by'] or
-            row['approved_by']==row['employee_id'] or not row['expires_at']
-            or row['expires_at']<=runtime.iso(at) or not checked_scope(row,version)
-            or not verified(db,row) or not source_ok(db,row,at)):
+    if (not row or not checked_scope(row,version) or not verified(db,row)
+            or not approved(db,row,at) or not source_ok(db,row,at)):
         return None
     return row
 
 
 def verified(db, row):
-    return db.execute("""SELECT 1 FROM simulation WHERE id=? AND delegation_id=?
-                AND policy_version=? AND scope_digest=? AND outcome='PASS'""",
-                (row['simulation_ref'],row['id'],row['policy_version'],row['scope_digest'])).fetchone()
+    proof=db.execute("""SELECT input_digest,verified_at FROM simulation WHERE id=? AND delegation_id=?
+                    AND policy_version=? AND scope_digest=? AND outcome='PASS'""",
+                    (row['simulation_ref'],row['id'],row['policy_version'],row['scope_digest'])).fetchone()
+    return (proof is not None and all(isinstance(v,str) for v in proof)
+            and row['simulation_ref']==digest([row['id'],row['scope_digest'],row['policy_version'],
+                                               proof[0],proof[1]]))
+
+
+def approved(db,row,at):
+    """Require the original approval event as well as the current policy."""
+    if (not row['approved_by'] or row['approved_by']==row['employee_id']
+            or row['revoked_at'] is not None):
+        return False
+    try:
+        start=datetime.fromisoformat(row['approved_at'])
+        if (not start<=at<start+timedelta(days=30)
+                or row['expires_at']!=runtime.iso(start+timedelta(days=30))):
+            return False
+    except (TypeError,ValueError,OverflowError):
+        return False
+    event=db.execute("""SELECT 1 FROM events WHERE rev=? AND action='approve' AND stamp=?
+                       AND version=?""",(row['approval_revision'],row['approved_at'],
+                                         row['policy_version'])).fetchone()
+    return event is not None and db.execute("""SELECT 1 FROM audit WHERE verb='approve' AND target=?
+                AND actor=? AND at_utc=? AND reason='APPROVED'""",
+                (str(row['id']),row['approved_by'],row['approved_at'])).fetchone() is not None
 
 
 def execution_scope(db, version, at, grant):
@@ -286,10 +332,14 @@ def invalid_grants(db, version, at):
            ('ACTIVE','PAUSED','DRAFT','TESTED','PENDING_APPROVAL')""").fetchall():
         if not checked_scope(row,version):
             yield row,'POLICY_CHANGED'
+        elif row['state']!='DRAFT' and not verified(db,row):
+            yield row,'SIMULATION_CHANGED'
         elif row['state'] in ('ACTIVE','PAUSED'):
-            if not row['expires_at'] or row['expires_at']<=runtime.iso(at):
+            if not isinstance(row['expires_at'],str) or row['expires_at']<=runtime.iso(at):
                 yield row,'EXPIRED'
-            elif not verified(db,row) or not source_ok(db,row,at):
+            elif not approved(db,row,at):
+                yield row,'APPROVAL_CHANGED'
+            elif not source_ok(db,row,at):
                 yield row,'SOURCE_REVOKED'
 
 
@@ -309,7 +359,7 @@ def draft(db,session,req,version,at,source='built_in',supply_ref=None):
     spec=dict(title=title,goal=goal,reviewer='owner',period='KST',deadline='11:00',
               schedule='explicit_once',permission='read_only',expiry_days=30)
     worker='moa' if source!='custom' else 'custom-'+digest(spec)[:16]
-    key=scope_digest(session.workspace,session.space,worker,spec,version,supply_ref)
+    key=scope_digest(session.workspace,session.space,worker,spec,version,supply_ref,source)
     found=db.execute("""SELECT * FROM delegation WHERE scope_digest=?
         AND state IN ('DRAFT','TESTED','PENDING_APPROVAL','ACTIVE','PAUSED')""",(key,)).fetchone()
     if found:
@@ -377,7 +427,7 @@ def change(db,command,engine,at,simulation_digest=None):
         set_employee(db,version,'PAUSED',action,at,key)
         next_state='PAUSED'
     elif action=='resume' and state=='PAUSED':
-        if not verified(db,row) or not source_ok(db,row,at) or row['expires_at']<=runtime.iso(at):
+        if not verified(db,row) or not source_ok(db,row,at) or not approved(db,row,at):
             raise Problem(409,'REAPPROVAL_REQUIRED')
         runtime.resume(db,at)
         set_employee(db,version,'ACTIVE',action,at,key)
@@ -396,7 +446,12 @@ def grants(db):
                       policy_version,scope_digest,simulation_ref,approval_revision,expires_at,
                       revoked_at,state,revision,reason FROM delegation ORDER BY id DESC LIMIT 100"""):
         item=dict(row)
-        for k in ('allowed','resources','spec'):
-            item[k]=json.loads(item[k])
+        try:
+            for k,kind in (('allowed',list),('resources',list),('spec',dict)):
+                item[k]=json.loads(item[k])
+                if not isinstance(item[k],kind):
+                    raise ValueError('Invalid scope record')
+        except (ValueError,TypeError,RecursionError):
+            item.update(allowed=[],resources=[],spec=dict(title='위임 정보 확인 필요',goal='기록 손상'))
         output.append(item)
     return output
