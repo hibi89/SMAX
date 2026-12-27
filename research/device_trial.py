@@ -142,6 +142,13 @@ def environment(exe,dll,temp):
     return env
 
 
+def validate_warmup(log):
+    # A server can return 'ok' from /health even when its warmup graph failed.
+    failed=re.search(r'failed to compute graph|graph_compute:.*failed with error|'
+                     r'llama_process\(\) failed|decode\(\) failed|Compute error\.',log,re.I)
+    require(not failed, 'startup graph failed, do not issue requests')
+
+
 @contextmanager
 def engine(temp,layers=LAYERS):
     import psutil
@@ -183,6 +190,7 @@ def engine(temp,layers=LAYERS):
                 raise ValueError('device startup timeout')
             warmed=now()
             raw=log.read_text('utf-8',errors='replace')
+            validate_warmup(raw)
             require(re.search(r'using device Vulkan1 \(NVIDIA GeForce GTX 1050 Ti\)',raw),
                     'device selection unconfirmed')
             offload=re.findall(r'offloaded (\d+)/(\d+) layers to GPU',raw)
@@ -215,23 +223,23 @@ def packet(row):
                     'name':'review','strict':True,'schema':src['format']}})
 
 
-def parse(response):
+def parse(response,decode=trial.decision):
     require(response.get('model')==ALIAS and len(response.get('choices',()))==1, 'unknown output')
     choice=response['choices'][0]
     message=choice['message']
     require(not message.get('tool_calls') and not message.get('function_call'), 'tools disabled')
-    verdict=trial.decision(dict(message=message,done=True,done_reason=choice.get('finish_reason')))
+    verdict=decode(dict(message=message,done=True,done_reason=choice.get('finish_reason')))
     usage=response['usage']
     require(usage['total_tokens']==usage['prompt_tokens']+usage['completion_tokens'],'token counts')
     return verdict,usage['prompt_tokens'],usage['completion_tokens']
 
 
-def execute(worker,port,key,meter,row,initial):
+def execute(worker,port,key,meter,row,initial,*,encode=packet,decode=trial.decision):
     import psutil
     t0=now()
     observation=guard()
     require(owned_port(worker,port),'owned loopback required')
-    payload=packet(row)
+    payload=encode(row)
     fingerprint=digest(payload)
     task=row['id']
     t=now()
@@ -242,7 +250,7 @@ def execute(worker,port,key,meter,row,initial):
     try:
         start=now()
         result=call(port,key,payload)
-        verdict,prompt,output=parse(result)
+        verdict,prompt,output=parse(result,decode)
         duration=now()-start
         usage=resources.Usage(1,prompt,output,math.ceil(duration/1e6))
     except Exception:

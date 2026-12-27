@@ -7,6 +7,14 @@ import device_trial as gpu
 
 
 class Device(unittest.TestCase):
+    def test_compute_failure_beats_healthy_listener(self):
+        for record in ('failed to compute graph, compute status: -1',
+                       'graph_compute: operation failed with error -1',
+                       'llama_process() failed: -3'):
+            with self.subTest(record=record),self.assertRaisesRegex(ValueError,'startup graph'):
+                gpu.validate_warmup(record+'\nserver is listening')
+        gpu.validate_warmup('model loaded\nserver is listening')
+
     def test_fixed_layer_profiles(self):
         self.assertEqual(gpu.flags(26),gpu.CHILD_BASE)
         changed=[(x,y) for x,y in zip(gpu.flags(26),gpu.flags(37)) if x!=y]
