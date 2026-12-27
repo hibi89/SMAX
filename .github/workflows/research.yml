@@ -1,0 +1,61 @@
+name: SMAX research index
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: research-index
+  cancel-in-progress: false
+jobs:
+  read:
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs:
+      index: ${{ steps.scan.outputs.index }}
+    steps:
+      - id: scan
+        run: |
+          set -eu
+          git init -q
+          git remote add origin https://github.com/hibi89/SMAX.git
+          git fetch -q --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:research/collect.py" > scan.py
+          if git ls-remote --exit-code origin refs/heads/research-feed >/dev/null; then
+            git fetch -q --depth=1 origin research-feed
+            git show FETCH_HEAD:index.json > previous.json
+          else
+            test "$?" = 2
+          fi
+          python3 -I scan.py
+          echo "index=$(cat index.json)" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - env:
+          INDEX: ${{ needs.read.outputs.index }}
+        run: |
+          set -eu
+          git init -q -b research-feed
+          git remote add origin https://github.com/hibi89/SMAX.git
+          if git ls-remote --exit-code origin refs/heads/research-feed >/dev/null; then
+            git fetch -q --depth=1 origin research-feed
+            git update-ref HEAD FETCH_HEAD
+          else
+            test "$?" = 2
+          fi
+          printf '%s' "$INDEX" > index.json
+          python3 -I -c 'import json; assert len(json.load(open("index.json"))["sources"])==6'
+          git add index.json
+          git -c user.name=SMAX -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update public research index"
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -q origin HEAD:refs/heads/research-feed
+          python3 -I -c 'import json; assert not any(x.get("error") for x in json.load(open("index.json"))["sources"].values()),"partial refresh"'
