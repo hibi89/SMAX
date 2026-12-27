@@ -13,6 +13,7 @@ import local
 import moa
 import policy
 import runtime
+import snapshot_checks
 
 
 def inspect(db):
@@ -24,14 +25,7 @@ def inspect(db):
         raise ValueError('Inconsistent database')
     if db.execute("SELECT 1 FROM run_slot WHERE state='RUNNING'").fetchone():
         raise ValueError('Pause work first')
-    # Verify the stored reports and the immutable case history.
-    jobs={r[0]:policy.digest(local.read_job(db,r[0])) for r in
-          db.execute('SELECT id FROM jobs ORDER BY id')}
-    events=[list(r) for r in db.execute('SELECT * FROM case_log ORDER BY id')]
-    if any(r[8] not in jobs for r in events):
-        raise ValueError('Missing evidence')
-    return dict(workspace=scope[0],space=scope[1],jobs=jobs,case_events=len(events),
-                cases=policy.digest(events),format=1)
+    return dict(workspace=scope[0],space=scope[1],**snapshot_checks.history(db))
 
 
 def checked_path(folder):
@@ -76,8 +70,13 @@ def restore(folder,new_root):
     if (src.parent!=raw.resolve().parent or raw.is_symlink() or raw.stat().st_nlink!=1
             or set(p.name for p in src.parent.iterdir())!={'company.sqlite3','receipt.json'}):
         raise ValueError('Unexpected backup bundle')
+    if raw.stat().st_size>16*1024*1024:
+        raise ValueError('Backup receipt too large')
     receipt=json.loads(raw.read_bytes())
-    if receipt.pop('digest')!=moa.digest(src.read_bytes()) or receipt.get('workspace') not in ('north','south'):
+    if (not isinstance(receipt,dict) or type(receipt.get('format')) is not int
+            or receipt['format'] not in (1,2)):
+        raise ValueError('Unsupported backup format')
+    if receipt.pop('digest',None)!=moa.digest(src.read_bytes()) or receipt.get('workspace') not in ('north','south'):
         raise ValueError('Backup digest mismatch')
     target=Path(new_root).absolute()
     if target!=target.resolve():
@@ -85,8 +84,16 @@ def restore(folder,new_root):
     target.mkdir(exist_ok=False,parents=True)
     dest=target/receipt['workspace']/'office-demo'
     dest.mkdir(parents=True)
-    if copydb(src,dest/'company.sqlite3')!=receipt:
+    checked=copydb(src,dest/'company.sqlite3')
+    expected=checked
+    if receipt['format']==1:
+        # Older receipts omitted closes and industry results. Always run the
+        # current full validation, then compare the historical subset exactly.
+        expected=dict(format=1,**{k:checked[k] for k in
+                      ('workspace','space','jobs','case_events','cases')})
+    if moa.encode(expected)!=moa.encode(receipt):
         raise ValueError('Backup receipt mismatch')
+    receipt=checked
     with closing(local.connect(dest)) as db,db:
         db.execute('PRAGMA trusted_schema=OFF')
         db.execute('BEGIN IMMEDIATE')

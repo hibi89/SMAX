@@ -16,7 +16,7 @@ PINNED={
 SOURCE=('team_graph.py','teams.py','industry.py','practice.py','closings.py','market.py',
         'studio.py','local.py','night.py','follow.py','runtime.py','policy.py','moa.py',
         'office.py','readmodel.py','publication.py','inquiry.py','inquiry_evaluation.py',
-        'bora.py','bora_fixtures.py','snapshot.py','review.html',*studio.SCRIPTS,*studio.STYLES)
+        'bora.py','bora_fixtures.py','snapshot_checks.py','snapshot.py','restore_drill.py','review.html',*studio.SCRIPTS,*studio.STYLES)
 STATIC_LIMIT=512*1024  # Local review budget, not a provider's quota.
 LOCAL_LIMIT=4*1024*1024
 
@@ -72,6 +72,22 @@ Windows 11과 Python 3.11에서 시험한 로컬 개발판입니다. 압축을 �
 
 이 앱은 브라우저와 같은 컴퓨터의 실행기만 사용합니다. 예약은 업무 현황에서 직접 확인하고 터미널에서 Ctrl+C로 종료합니다.
 실제 출금, 게시, 전송 또는 운영 위임을 수행하지 않습니다. 여러 사람의 인증이나 운영 용도로 사용하지 마세요.
+
+## 복원 연습 A23
+
+직접 생성한 합성 사본에만 사용하세요. 다른 사람이 만든 파일은 열지 마세요.
+첫 PC에서 압축을 푼 위치의 PowerShell을 열고 아래 명령으로 정산 검토본 두 건과 정정 마감본을 준비합니다.
+
+    python -B -X utf8 autonomy/restore_drill.py make A23-copy
+
+결과의 receipt와 history 값을 별도로 보관하세요. 같은 프로그램과 A23-copy 폴더 전체를 다른 Windows PC에 복사합니다.
+둘째 PC에서 마지막 인수를 첫 PC의 receipt 값으로 바꾸고 새 폴더 이름을 지정해 실행합니다.
+
+    python -B -X utf8 autonomy/restore_drill.py verify A23-copy A23-new RECEIPT_VALUE
+
+두 history 값이 같고 기존 예약 0건, 이전 위임 차단, 검토본 2건과 재승인 후 3건이 확인되어야 합니다.
+도구는 장치 식별 정보를 수집하지 않습니다. 실제 두 PC에서 시험했는지는 별도 입회 기록에 남겨야 합니다.
+새 결과는 A23-new에만 남습니다. START.cmd로 여는 demo와 별개입니다.
 ''').encode()
     if sum(map(len,files.values()))>LOCAL_LIMIT or len(files)!=len(SOURCE)+len(examples)+2:
         raise ValueError('Local package boundary exceeded')
