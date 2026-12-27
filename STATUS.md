@@ -1,3 +1,6 @@
+> **2026-12-28 04:04 KST · SYS-03~05 / SQ-09~14** · [빌드와 복원](docs/autonomy/systems/evidence/b9ac27eaae92b6d91dc90b842f7298f364abf461/summary.md) · [마켓](docs/autonomy/systems/evidence/8db17a2774520a76ac73a2811b4b0b0287134222/summary.md) · [마감과 통합](docs/autonomy/systems/evidence/8efc19a6d45e594c7939b6b90d9391269fcee98b/summary.md)
+> 기능 8efc19a6d45e594c7939b6b90d9391269fcee98b. autonomy/의 python -B -m unittest 117 PASS, research 4·cloud 28·core 6 PASS. check_studio_ui.py 7메뉴·화면 5폭·DOM 확대·두 JSON 검증 PASS. 가상 7일과 실제 7일을 구분한다. 다른 Windows PC 복원·외부 동기화·독립 인수 NOT_RUN. 다음은 SQ-15 업종, SYS-06~07 합성 비교. 공식률 UNASSESSED.
+
 > **2026-12-28 03:41 KST · SYS-03~05 / SQ-04~08** · [승인과 조회](docs/autonomy/systems/evidence/8e6cb098f29e0e1dc5721970e4c9abed72a7df07/summary.md) · [보라 정책 실험](docs/autonomy/systems/evidence/87002888e8d16227d3c126baccb140cbc3f97ff5/summary.md)
 > 기능 8e6cb098f29e0e1dc5721970e4c9abed72a7df07에서 Python 88 PASS. 87002888e8d16227d3c126baccb140cbc3f97ff5에서 관련 25 PASS, probe_bora.py·check_studio_ui.py PASS. 합성 세션과 5개 메뉴를 확인했다. 미제공 메뉴의 판정은 후속 통합 시험을 따른다. 다음은 SQ-09~14와 SYS-04 마감. 실제 인증과 A23·독립 검수·배포 NOT_RUN.
 
