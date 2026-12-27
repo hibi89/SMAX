@@ -1,3 +1,7 @@
+> **2026-12-28 05:29 KST · SYS-05·07 / SQ-07·08·17** · [의도 분류와 별도 64건](docs/autonomy/systems/evidence/8a98936a3806dcecdb2303eb2352798075e7757f/summary.md) · [오프라인 재검증](research/check_systems.py)
+> 프로그램 `8a98936a3806dcecdb2303eb2352798075e7757f`은 K40에서 우선 검토 여부 40/40, 별도 R64에서 62/64를 맞혔다. 위험 2/32 누락과 p95 3.602초로 채택 FAIL. 37레이어 준비 실패와 첫 7회 뒤 RAM 중단을 따로 기록했다. GPU 시험은 로컬 합성 자료만 사용했고 서비스에는 미적용이다.
+> 재집계 `0255646d2474854f9f8827345bc3678f18b5f34d`에서 `python -I -S -B -X utf8 research/check_systems.py` 20파일 PASS. research의 test_research·test_model_trial·test_device_trial·test_intent_trial·test_check_systems 26 PASS. 다음은 설치·용량·접근성 경계 재점검, 통합 회귀와 인계다. 독립 인수·두 번째 PC·실서비스 NOT_RUN.
+
 > **2026-12-28 05:16 KST · SYS-04 / SQ-05·12~14** · [화면 격리와 지연](docs/autonomy/systems/evidence/ba94b2a8d99016a91465635fd6d0e57dfb9d1b5d/summary.md)
 > 기능 `ba94b2a8d99016a91465635fd6d0e57dfb9d1b5d`에서 Edge 갱신 각 40회. 홈 요청 10→1, p50 128.9→28.0 ms. 실습 DB 손상 시 회사 첫 화면 FAIL 0/2 → PASS 2/2. test_dashboard·test_studio_http·test_closings 13 PASS, check_studio_ui.py 7메뉴 PASS. 단독 PC, 합성 세션이다.
 > SYS-07 선택 실험은 `930fce1`에서 26/37 레이어 로컬 40문장 판정까지 실행했다. 위험 누락 10/20으로 채택 기각. `d2ca22a` 37/37 시도는 준비 요청 500으로 중단했다. 이 판의 성능 미측정. 다음은 분리한 추가 자료와 결함·검증 증거, 통합 회귀. 독립 인수·별도 PC·배포 NOT_RUN.
