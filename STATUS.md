@@ -1,3 +1,6 @@
+> **2026-12-28 06:12 KST · SYS-04/07 · SQ-05/09/14/17** · [오프라인 검증실](docs/autonomy/systems/evidence/28d54c9e906f2033fa73849682cc03375d835c02/summary.md)
+> `28d54c9e906f2033fa73849682cc03375d835c02`에서 루트 `python -I -S -B -X utf8 research/evidence_report.py review.html`로 수치 확인용 단일 파일을 새로 만든다. 같은 명령 뒤에 `--verify`를 붙여 현재 입력과 대조한다. 연구 32 PASS, `python -B -X utf8 research/check_report_ui.py review-ui`에서 오프라인 화면 42개 조합과 설정 변경 PASS. 배포·실물 두 번째 PC·독립 인수 NOT_RUN. 다음은 예약과 수동 교차 실행, A별 증거 대조다.
+
 > **2026-12-28 05:58 KST · SYS-01~04/07 · SQ-03~06/14** · [긴 이력·최종 잠금 비교](docs/autonomy/systems/evidence/54865ef5691c6a2883f279dc10dea98ca39d4635/summary.md)
 > `54865ef5691c6a2883f279dc10dea98ca39d4635`에서 실제 Edge 긴 이력 조회 PASS. 초안 105개 뒤에도 정지·재개 접근 0→1, 실행 15→34건, 예약 15→18건, 감사 50→127건. 원판은 `check_history_ui.py --prior`에서 FAIL. 기존 4개 그룹 245 PASS. 구판 `aec8afb`과 잠금 264행을 다시 비교해 쓰기 실패 40/40→0/40, 정지 요청 뒤 새 발행 0건. 사본 재개봉 PASS.
 > 저장소 루트 `python -I -S -B -X utf8 research/check_systems.py`에서 29파일을 확인한다. A15 수식 형태의 20개 변형도 추가 거부 확인. 다음은 사례별 수용 근거와 배포 없는 검토 도구, 최종 통합 회귀다. 실물 두 번째 PC·블라인드 인수·실서비스 NOT_RUN.
