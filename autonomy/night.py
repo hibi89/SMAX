@@ -1,9 +1,9 @@
-"""Local KST settlement queue. One transaction per tick, no network."""
+"""Local KST settlement queue. The claim and publication protocol is in runtime."""
 from datetime import datetime, timezone, timedelta
-from contextlib import closing
-import hashlib, follow
+import follow
 import os
 import stat
+import runtime
 
 KST=timezone(timedelta(hours=9))
 SCHEMA="""
@@ -35,22 +35,45 @@ def directory(folder):
         raise ValueError('입력 폴더 연결 경로 차단')
     return root
 
-def read_daily(folder,due):
-    path=directory(folder)/dayfile(due)
+def identity(info):
+    return (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_nlink)
+
+def source_info(folder,due):
+    path=folder/'inbox'/dayfile(due)
+    if not path.absolute()==path.resolve() or path.parent.is_symlink():
+        raise ValueError('입력 폴더 연결 경로 차단')
     try:
         info=path.lstat()
     except FileNotFoundError:
+        return path,None
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1
+            or getattr(info,'st_file_attributes',0)&1024 or info.st_size>250000):
+        raise ValueError('일반 파일 250 KB 이하만 허용합니다.')
+    return path,identity(info)
+
+def same_source(folder,due,key):
+    try:
+        return source_info(folder,due)[1]==key
+    except (OSError,ValueError):
+        return False
+
+def load_source(folder,due):
+    path,key=source_info(folder,due)
+    if key is None:
         return None
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or path.resolve()!=path or getattr(info,'st_file_attributes',0)&1024:
-        raise ValueError('일반 파일만 허용합니다.')
     with path.open('rb') as f:
-        opened=os.fstat(f.fileno())
-        if not os.path.samestat(info,opened):
+        if identity(os.fstat(f.fileno()))!=key:
             raise ValueError('입력 파일 교체 감지')
         raw=f.read(250001)
-        if len(raw)>250000 or f.tell()!=info.st_size or os.fstat(f.fileno()).st_mtime_ns!=info.st_mtime_ns:
+        if len(raw)!=key[2] or identity(os.fstat(f.fileno()))!=key:
             raise ValueError('크기 또는 기록 상태를 확인하세요.')
-    return raw.decode('utf-8-sig')
+    if not same_source(folder,due,key):
+        raise ValueError('입력 파일 교체 감지')
+    return raw,key
+
+def read_daily(folder,due):
+    item=load_source(folder,due)
+    return item[0].decode('utf-8-sig') if item else None
 
 def enqueue(db,due,kind,period,source,rev,version):
     db.execute("""INSERT INTO queue(due,kind,period,source,approval,version,status,next_at)
@@ -105,55 +128,8 @@ def issue(db,row,reason,at):
     db.execute("""INSERT INTO inbox(slot,line,reason) VALUES(?,-1,?)
        ON CONFLICT(slot,line) DO UPDATE SET reason=excluded.reason,closed=NULL""",(row['id'],reason))
 
-def tick(engine,folder,at=None):
-    at=at or instant()
-    ts=stamp(at)
-    with closing(engine.connect(folder)) as db,db:
-        db.execute('BEGIN IMMEDIATE')
-        state,rev,version=db.execute('SELECT state,rev,version FROM employee').fetchone()
-        if state!='ACTIVE' or version!=engine.VERSION:
-            return False
-        db.execute('INSERT OR REPLACE INTO clock VALUES(1,?)',(ts,))
-        daily=db.execute('SELECT * FROM recurrence WHERE version=?',(version,)).fetchone()
-        if daily and daily['due']<=ts:
-            due=daily['due']
-            enqueue(db,due,'daily',due[:7],None,daily['approval'],version)
-            following=datetime.fromisoformat(due)+timedelta(days=1)
-            db.execute('UPDATE recurrence SET due=?',(stamp(following),))
-        row=db.execute("""SELECT * FROM queue WHERE status='pending' AND version=? AND next_at<=?
-                       ORDER BY due LIMIT 1""",(version,ts)).fetchone()
-        if row:
-            db.execute('UPDATE queue SET attempts=attempts+1 WHERE id=?',(row['id'],))
-            try:
-                text={'once':row['source'],'demo':engine.SAMPLE}.get(row['kind'])
-                if row['kind']=='daily':
-                    text=read_daily(folder,row['due'])
-                if text is None:
-                    deadline=datetime.fromisoformat(row['due']).replace(hour=11,minute=0)
-                    if stamp(deadline)<=row['due']:
-                        deadline+=timedelta(days=1)
-                    if row['attempts']>=3 or at>=deadline:
-                        issue(db,row,'자료 미수신 · '+dayfile(row['due']),at)
-                    else:
-                        next_at=min(deadline,at+timedelta(minutes=30))
-                        db.execute('UPDATE queue SET next_at=? WHERE id=?',(stamp(next_at),row['id']))
-                    return True
-                batch,lines=engine.compute(text)
-            except (ValueError,OSError,engine.csv.Error):
-                issue(db,row,'입력 오류 · CSV 형식, 전표 연결과 단위를 확인하세요.',at)
-                return True
-            job=hashlib.sha256(('scheduled/'+row['due']+'/'+version).encode()).hexdigest()
-            raw=engine.moa.encode(dict(id=job,mode=row['kind'],period=row['period'],created=ts,
-                lines=lines,employee='moa',policy='local.scheduled.v1',version=version,
-                approval=row['approval'],payments=0,due=row['due']))
-            db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?,?)',(job,ts,row['period'],row['kind'],
-                       version,row['approval'],raw,engine.moa.digest(raw.encode())))
-            checked=engine.report(db.execute('SELECT * FROM jobs WHERE id=?',(job,)).fetchone())
-            if checked['lines']!=lines or db.execute('SELECT state,rev,version FROM employee').fetchone()[:]!=('ACTIVE',rev,version):
-                raise ValueError('검증 실패')
-            follow.observe(db,engine,checked)
-            db.execute("UPDATE queue SET status='done',finished=?,job=?,source=NULL WHERE id=?",(ts,job,row['id']))
-        return bool(daily or db.execute("SELECT 1 FROM queue WHERE status='pending'").fetchone())
+def tick(engine,folder,at=None,*,clock=None):
+    return runtime.tick(engine,folder,at,clock=clock)
 
 def summary(db,engine):
     tasks=[dict(r) for r in db.execute("""SELECT id,due,kind,status,attempts,next_at,reason,job,finished

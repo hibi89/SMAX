@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import csv, io, json, os, re, secrets, sqlite3, sys, webbrowser
-import moa, night, follow, subprocess, time
+import moa, night, follow, runtime, subprocess, time
 
 HOME = Path(os.environ.get('LOCALAPPDATA',Path.home()))/'IL-LABS'/'SMAX-Square'
 HEADERS = '구분,전표,발주번호,행,품목,단위,수량,단가,참조'.split(',')
@@ -16,7 +16,8 @@ SAMPLE = """구분,전표,발주번호,행,품목,단위,수량,단가,참조
 청구,I11,P100,1,부품A,EA,100,24000,
 """
 POLICY='local.manual.v1:EA:KRW:read-selected-csv:save-local-review'
-VERSION=moa.digest(moa.HERE.joinpath('moa.py').read_bytes()+Path(__file__).read_bytes()+POLICY.encode()+Path(night.__file__).read_bytes()+Path(follow.__file__).read_bytes())
+VERSION=moa.digest(POLICY.encode()+b''.join(Path(m.__file__).read_bytes()
+        for m in (moa,sys.modules[__name__],night,follow,runtime)))
 STEPS={('NONE','hire'):'DRAFT',('DRAFT','test'):'TESTED',
        ('TESTED','request'):'PENDING_APPROVAL',('PENDING_APPROVAL','approve'):'ACTIVE',
        ('ACTIVE','pause'):'PAUSED',('PAUSED','resume'):'ACTIVE'}
@@ -53,13 +54,14 @@ def parse(text):
             batch['receipts' if kind in ('입고','반품') else 'invoices'].append(row)
         else:
             raise ValueError(f'{i}행 · 구분 또는 발주 전표 번호를 확인하세요.')
-    if not all(batch[k] for k in moa.SOURCES):
+    if any(batch[k] for k in moa.SOURCES) and not all(batch[k] for k in moa.SOURCES):
         raise ValueError('발주·입고·청구가 모두 필요해요. 빠진 자료를 0원으로 처리하지 않아요.')
     return batch
 
 def compute(text):
     batch=parse(text)
-    result=moa.calculate([batch])[0]['lines']
+    # The exact header with no data rows is an explicitly supplied zero-row ledger.
+    result=moa.calculate([batch])[0]['lines'] if batch['orders'] else []
     for line in result:
         if line['difference'] is None:
             raise ValueError('전표 중복 충돌, 수량 초과 또는 잘못된 연결이 있어요. 원장과 참조를 확인하세요.')
@@ -79,104 +81,165 @@ def fingerprint(mode,period,batch):
     ledger={k:sorted({moa.encode(r) for r in batch[k]}) for k in moa.SOURCES}
     return moa.digest(moa.encode([VERSION,mode,period,ledger]).encode())
 
+CORE_SCHEMA="""
+CREATE TABLE IF NOT EXISTS employee(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT,rev INTEGER,version TEXT);
+INSERT OR IGNORE INTO employee VALUES(1,'NONE',0,'');
+CREATE TABLE IF NOT EXISTS events(rev INTEGER PRIMARY KEY, action TEXT, stamp TEXT, version TEXT);
+CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,stamp TEXT,period TEXT,mode TEXT,version TEXT,
+  approval INTEGER,result TEXT,checksum TEXT);
+"""
+
+def initialize(db):
+    db.execute('PRAGMA journal_mode=WAL')
+    db.executescript('BEGIN IMMEDIATE;'+CORE_SCHEMA+night.SCHEMA+follow.SCHEMA+runtime.SCHEMA+'COMMIT;')
+
 def connect(folder):
     folder.mkdir(parents=True,exist_ok=True)
-    db=sqlite3.connect(folder/'company.sqlite3',timeout=8)
+    path=folder/'company.sqlite3'
+    if path.is_symlink() or path.absolute()!=path.resolve() or (path.exists() and path.stat().st_nlink!=1):
+        raise ValueError('연결된 저장 경로는 열 수 없습니다.')
+    db=sqlite3.connect(path,timeout=8)
     db.row_factory=sqlite3.Row
-    db.executescript("""
-    CREATE TABLE IF NOT EXISTS employee(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT,rev INTEGER,version TEXT);
-    INSERT OR IGNORE INTO employee VALUES(1,'NONE',0,'');
-    CREATE TABLE IF NOT EXISTS events(rev INTEGER PRIMARY KEY, action TEXT, stamp TEXT, version TEXT);
-    CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,stamp TEXT,period TEXT,mode TEXT,version TEXT,
-      approval INTEGER,result TEXT,checksum TEXT);
-    """)
-    db.executescript(night.SCHEMA+follow.SCHEMA)
-    return db
+    try:
+        db.execute('PRAGMA foreign_keys=ON')
+        names={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'runtime_binding' not in names:
+            if names:
+                raise ValueError('이전 저장본입니다. 원본을 유지하고 별도 사본을 검증하세요.')
+            initialize(db)
+        return db
+    except Exception:
+        db.close()
+        raise
 
 def report(row):
-    if moa.digest(row['result'].encode())!=row['checksum']:
+    if not row or not isinstance(row['result'],str) or moa.digest(row['result'].encode())!=row['checksum']:
         raise ValueError('저장된 검토본이 달라졌어요. 내보내기를 차단했어요.')
-    return json.loads(row['result'])
+    doc=json.loads(row['result'])
+    if (not isinstance(doc,dict) or doc.get('id')!=row['id'] or doc.get('payments')!=0
+            or not isinstance(doc.get('lines'),list)):
+        raise ValueError('검토본 식별 정보가 일치하지 않습니다.')
+    return doc
+
+def read_job(db,key):
+    row=db.execute("""SELECT j.*,coalesce(o.digest,m.digest) AS bound_digest FROM jobs j
+        LEFT JOIN run_output o ON o.job_id=j.id LEFT JOIN legacy_job m ON m.job_id=j.id
+        WHERE j.id=?""",(key,)).fetchone()
+    if not row or row['bound_digest']!=row['checksum']:
+        raise ValueError('검토본이 없거나 검증되지 않았어요.')
+    doc=report(row)
+    if any(doc.get(k)!=row[k] for k in ('period','mode','version','approval')) or doc.get('created')!=row['stamp']:
+        raise ValueError('검토본 판본이 일치하지 않습니다.')
+    return doc
+
+def execution_scope(db,at,grant):
+    binding=db.execute('SELECT workspace,space,delegation FROM runtime_binding').fetchone()
+    if not binding:
+        return None
+    return moa.digest(moa.encode([*binding,grant,VERSION]).encode())
+
+def selection(req):
+    mode,period=req.get('mode'),req.get('period')
+    if (mode not in ('sample','file') or not isinstance(period,str)
+            or not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])',period)):
+        raise ValueError('업무 구분과 정산 월을 확인하세요.')
+    samples={'base':SAMPLE,'credit':SAMPLE+'감액,C1,P100,1,부품A,EA,5,24000,I11',
+             'lost':'\n'.join(r for r in SAMPLE.splitlines() if not r.startswith('반품,')),
+             'rewrite':SAMPLE.replace('청구,I11,P100,1,부품A,EA,100','청구,I11,P100,1,부품A,EA,95')}
+    text=samples.get(req.get('scenario','base')) if mode=='sample' else req.get('text')
+    if not isinstance(text,str) or len(text.encode())>250000:
+        raise ValueError('UTF-8 CSV 한 개를 선택하세요.')
+    return text
+
+def preflight():
+    for suffix,expected in [('',120000),('감액,C1,P100,1,부품A,EA,5,24000,I11',0)]:
+        if compute(SAMPLE+suffix)[1][0]['difference']!=expected:
+            raise ValueError('합성 시험 실패')
+
+def needs_update(db):
+    return (db.execute("SELECT 1 FROM employee WHERE state!='NONE' AND version<>?",(VERSION,)).fetchone()
+            or db.execute('SELECT 1 FROM inbox WHERE closed IS NULL AND line>=0').fetchone())
+
+def reconcile_version(db):
+    state,rev,version=db.execute('SELECT state,rev,version FROM employee').fetchone()
+    if state!='NONE' and version!=VERSION:
+        runtime.interrupt(db,'VERSION_RESET',runtime.utc())
+        db.execute('DELETE FROM recurrence')
+        db.execute("UPDATE queue SET status='cancelled',source=NULL WHERE status='pending'")
+        db.execute('DELETE FROM manual_head')
+        db.execute("UPDATE employee SET state='DRAFT',rev=?,version=?",(rev+1,VERSION))
+        db.execute("INSERT INTO events VALUES(?,?,?,?)",(rev+1,'reset',now(),VERSION))
+    follow.migrate(db,sys.modules[__name__])
+
+def update(db,folder,req):
+    action=req.get('action')
+    state,rev,version=db.execute('SELECT state,rev,version FROM employee').fetchone()
+    if type(req.get('rev'))!=int or req.get('rev')!=rev or req.get('version')!=VERSION:
+        raise ValueError('권한 또는 버전이 바뀌었어요. 새로고침하세요.')
+    engine=sys.modules[__name__]
+    if action=='follow' or (action=='ack' and req['id']<0):
+        if action=='follow' and state!='ACTIVE':
+            raise ValueError('위임을 먼저 활성화하세요.')
+        follow.decide(db,engine,req,now())
+        return
+    if action in night.COMMANDS:
+        if state!='ACTIVE' and action not in ('cancel','stopdaily','ack'):
+            raise ValueError('위임을 먼저 활성화하세요.')
+        night.change(db,folder,req,rev,VERSION,night.instant())
+        if action in ('cancel','stopdaily'):
+            runtime.interrupt(db,'CANCELLED',runtime.utc(),cancelled_only=True)
+    elif (state,action) in STEPS:
+        state=STEPS[state,action]
+        if action=='pause':
+            runtime.interrupt(db,'PAUSED',runtime.utc())
+        elif action=='resume':
+            runtime.resume(db,runtime.utc())
+    else:
+        raise ValueError('허용되지 않은 업무예요.')
+    rev+=1
+    db.execute('UPDATE employee SET state=?,rev=?,version=?',(state,rev,VERSION))
+    db.execute('INSERT INTO events VALUES(?,?,?,?)',(rev,action,now(),VERSION))
+
+def snapshot(db,selected=None):
+    state,rev=db.execute('SELECT state,rev FROM employee').fetchone()
+    jobs=[]
+    for row in db.execute('SELECT * FROM jobs ORDER BY rowid DESC'):
+        try:
+            lines=read_job(db,row['id'])['lines']
+            jobs.append(dict(id=row['id'],period=row['period'],mode=row['mode'],stamp=row['stamp'],
+                         count=len(lines),open=sum(l['status'] not in ('RECONCILED','EMPTY') for l in lines)))
+        except ValueError:
+            jobs.append(dict(id=row['id'],damaged=True))
+    return dict(night=night.summary(db,sys.modules[__name__]),state=state,rev=rev,version=VERSION,jobs=jobs,
+                selected=selected,events=[dict(e) for e in db.execute(
+                'SELECT action,stamp FROM events ORDER BY rev DESC LIMIT 8')])
 
 def transact(folder,req):
     action=req.get('action')
-    with closing(connect(folder)) as db, db:
-        db.execute('BEGIN IMMEDIATE')
-        state,rev,version=db.execute('SELECT state,rev,version FROM employee').fetchone()
-        if state!='NONE' and version!=VERSION:
-            db.execute('DELETE FROM recurrence')
-            db.execute("UPDATE queue SET status='cancelled',source=NULL WHERE status='pending'")
-            state='DRAFT'
-            rev+=1
-            db.execute("UPDATE employee SET state=?,rev=?,version=?",(state,rev,VERSION))
-            db.execute("INSERT INTO events VALUES(?,?,?,?)",(rev,'reset',now(),VERSION))
-        follow.migrate(db,sys.modules[__name__])
-        if action=='read':
-            row=db.execute('SELECT * FROM jobs WHERE id=?',(req.get('id'),)).fetchone()
-            if not row:
-                raise ValueError('검토본을 찾지 못했어요.')
-            return report(row)
-        selected=None
-        if action not in ('state','wake'):
-            if req.get('rev')!=rev or req.get('version')!=VERSION:
-                raise ValueError('권한 또는 버전이 바뀌었어요. 새로고침하세요.')
-            if action=='follow' or (action=='ack' and req['id']<0):
-                if action=='follow' and state!='ACTIVE':
-                    raise ValueError('위임을 먼저 활성화하세요.')
-                follow.decide(db,sys.modules[__name__],req,now())
-            elif action in night.COMMANDS:
-                if state!='ACTIVE' and action not in ('cancel','stopdaily','ack'):
-                    raise ValueError('위임을 먼저 활성화하세요.')
-                night.change(db,folder,req,rev,VERSION,night.instant())
-                rev+=1
-                db.execute('UPDATE employee SET rev=?',(rev,))
-                db.execute('INSERT INTO events VALUES(?,?,?,?)',(rev,action,now(),VERSION))
-            elif action=='run':
-                if state!='ACTIVE':
-                    raise ValueError('정산 위임이 활성 상태가 아니에요.')
-                mode=req.get('mode')
-                period=req.get('period','')
-                if mode not in ('sample','file') or not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])',period):
-                    raise ValueError('업무 구분과 정산 월을 확인하세요.')
-                samples={'base':SAMPLE,'credit':SAMPLE+'감액,C1,P100,1,부품A,EA,5,24000,I11',
-                         'lost':'\n'.join(r for r in SAMPLE.splitlines() if not r.startswith('반품,')),
-                         'rewrite':SAMPLE.replace('청구,I11,P100,1,부품A,EA,100','청구,I11,P100,1,부품A,EA,95')}
-                batch,lines=compute(samples[req.get('scenario','base')] if mode=='sample' else req.get('text'))
-                signature=fingerprint(mode,period,batch)
-                head=db.execute('SELECT * FROM manual_head WHERE scope=? AND period=?',(mode,period)).fetchone()
-                selected=head['job'] if head and head['fingerprint']==signature else secrets.token_hex(32)
-                stamp=now()
-                raw=moa.encode(dict(id=selected,mode=mode,period=period,created=stamp,lines=lines,
-                                    employee='moa',policy=POLICY,version=VERSION,approval=rev,payments=0))
-                if db.execute('SELECT state,rev,version FROM employee').fetchone()[:] != ('ACTIVE',rev,VERSION):
-                    raise ValueError('위임 변경')
-                db.execute('INSERT OR IGNORE INTO jobs VALUES(?,?,?,?,?,?,?,?)',
-                           (selected,stamp,period,mode,VERSION,rev,raw,moa.digest(raw.encode())))
-                checked=report(db.execute('SELECT * FROM jobs WHERE id=?',(selected,)).fetchone())
-                if not head or head['job']!=selected:
-                    db.execute('INSERT OR REPLACE INTO manual_head VALUES(?,?,?,?)',(mode,period,signature,selected))
-                    follow.observe(db,sys.modules[__name__],checked)
-            elif (state,action) in STEPS:
-                if action=='test':
-                    for suffix,expected in [('',120000),('감액,C1,P100,1,부품A,EA,5,24000,I11',0)]:
-                        if compute(SAMPLE+suffix)[1][0]['difference']!=expected:
-                            raise ValueError('합성 시험 실패')
-                state=STEPS[state,action]
-                rev+=1
-                db.execute('UPDATE employee SET state=?,rev=?,version=?',(state,rev,VERSION))
-                db.execute('INSERT INTO events VALUES(?,?,?,?)',(rev,action,now(),VERSION))
-            else:
-                raise ValueError('허용되지 않은 업무예요.')
-        jobs=[]
-        for row in db.execute('SELECT * FROM jobs ORDER BY rowid DESC'):
-            try:
-                lines=report(row)['lines']
-                jobs.append(dict(id=row['id'],period=row['period'],mode=row['mode'],stamp=row['stamp'],
-                                 count=len(lines),open=sum(l['status'] not in ('RECONCILED','EMPTY') for l in lines)))
-            except ValueError:
-                jobs.append(dict(id=row['id'],damaged=True))
-        return dict(night=night.summary(db,sys.modules[__name__]),state=state,rev=rev,version=VERSION,jobs=jobs,selected=selected,
-                    events=[dict(e) for e in db.execute('SELECT action,stamp FROM events ORDER BY rev DESC LIMIT 8')])
+    engine=sys.modules[__name__]
+    selected=None
+    with closing(connect(folder)) as db:
+        with db:
+            db.execute('BEGIN')
+            if needs_update(db):
+                db.rollback()
+                db.execute('BEGIN IMMEDIATE')
+                reconcile_version(db)
+            if action=='read':
+                return read_job(db,req.get('id'))
+            if action in ('state','wake') and not db.total_changes:
+                return snapshot(db)
+        if action=='run':
+            selected=runtime.manual(engine,folder,req)
+        elif action not in ('state','wake'):
+            if action=='test':
+                preflight()
+            with db:
+                db.execute('BEGIN IMMEDIATE')
+                update(db,folder,req)
+        with db:
+            db.execute('BEGIN')
+            return snapshot(db,selected)
 
 
 def start_worker(folder):

@@ -63,10 +63,7 @@ def event(db,c,phase,reason,amount,job,stamp,detail,actor='모아',watching=None
 
 def line_of(db,engine,job,c,cache):
     if job not in cache:
-        row=db.execute('SELECT * FROM jobs WHERE id=?',(job,)).fetchone()
-        if not row:
-            raise ValueError('검토본 없음')
-        cache[job]={(l['order'],l['line']):l for l in engine.report(row)['lines']}
+        cache[job]={(l['order'],l['line']):l for l in engine.read_job(db,job)['lines']}
     return cache[job][c['po'],c['ref']]
 
 
@@ -144,12 +141,12 @@ def summary(db):
 
 def migrate(db,engine):
     # Only outstanding legacy alerts are eligible. Never infer approval from an old read receipt.
-    for old in list(db.execute("""SELECT i.id,i.line,j.* FROM inbox i JOIN queue q ON i.slot=q.id
+    for old in list(db.execute("""SELECT i.id AS alert_id,i.line,j.* FROM inbox i JOIN queue q ON i.slot=q.id
                JOIN jobs j ON j.id=q.job WHERE i.closed IS NULL AND i.line>=0 ORDER BY q.due""")):
         try:
-            job=engine.report(old)
+            job=engine.read_job(db,old['id'])
             line=job['lines'][old['line']]
         except (ValueError,KeyError,IndexError):
             continue
         observe(db,engine,dict(job,lines=[line]))
-        db.execute('UPDATE inbox SET closed=? WHERE id=?',(engine.now(),old['id']))
+        db.execute('UPDATE inbox SET closed=? WHERE id=?',(engine.now(),old['alert_id']))

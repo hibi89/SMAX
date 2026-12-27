@@ -2,7 +2,7 @@
 from pathlib import Path
 from contextlib import closing
 import sqlite3, json, hashlib, tempfile, os, webbrowser, sys
-from datetime import datetime, timezone
+import publication
 
 HERE = Path(__file__).resolve().parent
 INPUT = HERE.parent / 'docs/autonomy/examples/input.json'
@@ -191,6 +191,10 @@ def verify(folder):
     if not isinstance(receipt,dict) or not isinstance(receipt.get('run'),str):
         raise ValueError('Missing review identity')
     with closing(sqlite3.connect((folder/'demo.db').absolute().as_uri()+'?mode=ro',uri=True)) as db:
+        db.execute('BEGIN')
+        if (db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bundle_stage'").fetchone()
+                and db.execute('SELECT 1 FROM bundle_stage').fetchone()):
+            raise ValueError('Unpublished review. Recover or quarantine first.')
         row=db.execute('SELECT input,result,created FROM runs WHERE id=?',(receipt['run'],)).fetchone()
     if not row:
         raise ValueError('Unknown review identity')
@@ -213,8 +217,6 @@ def verify(folder):
 
 def save(folder,data):
     report=review(data)
-    raw=encode(data)
-    run=digest(raw.encode())
     # Recalculate from the raw ledger, independent of the indexed totals.
     for b in report:
         for line in b['lines']:
@@ -226,20 +228,11 @@ def save(folder,data):
                        (-1 if 'credits' in r or 'returns' in r else 1) for r in doc.values())
             if amount!=line['difference']:
                 raise ValueError('Cross check failed')
-    with closing(sqlite3.connect(folder/'demo.db')) as db, db:
-        db.execute('CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,input TEXT,result TEXT,created TEXT)')
-        db.execute('INSERT OR IGNORE INTO runs VALUES(?,?,?,?)',(run,raw,encode(report),datetime.now(timezone.utc).isoformat()))
-        result,stamp=db.execute('SELECT result,created FROM runs WHERE id=?',(run,)).fetchone()
-        if result!=encode(report):
-            raise ValueError('Stored result mismatch')
-        files={}
-        for name,obj in artifacts(data,report).items():
-            content=encode(obj).encode()
-            atomic(folder,name,content)
-            files[name]=digest(content)
-        receipt=dict(run=run,workspace=data['workspace'],period=data['period'],created=stamp,files=files,payments=0)
-        atomic(folder,'receipt.json',encode(receipt).encode())
-    return verify(folder)
+    return publication.publish(sys.modules[__name__],folder,data,report)
+
+
+def recover(folder):
+    return publication.recover(sys.modules[__name__],folder)
 
 
 if __name__=='__main__':
