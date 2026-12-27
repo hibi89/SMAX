@@ -28,3 +28,5 @@ python -I -B -X utf8 research/brief.py --member "셜록"
 문제 발생 시 research.yml만 비활성화하고 Cloudflare Pages에서 이전 운영판 d4af48ec로 복귀합니다. 기존 VOICE 수집기·Worker·회사 원장과 독립입니다. 7일간 누락·오탐과 확인 시간을 기록한 후 확대 여부를 결정하세요.
 
 검증은 python -B research/test_research.py 및 python -B cloud/build.py로 시작합니다. 개발 브랜치 전체는 별도 운영 검증이 필요합니다. 이번 공개판은 기존 운영 소스 ae99233에 cloud/build.py, cloud/research.html, cloud/lab.html 변경만 반영했습니다.
+
+[AXI 장기 연구 운영 설계 · 제안 단계](../docs/autonomy/AXI-RESEARCH.md)

@@ -1,5 +1,7 @@
 # 마켓을 열지 않는 날의 SMAX²
 
+[AXI 장기 연구 운영 설계 · 제안 단계](AXI-RESEARCH.md)
+
 [제품 설계](PRODUCT.md) · [업무별 실행](ENGINE.md) · [시험표](ACCEPTANCE.md)
 
 ## 처음 들어온 사람의 세 갈래
