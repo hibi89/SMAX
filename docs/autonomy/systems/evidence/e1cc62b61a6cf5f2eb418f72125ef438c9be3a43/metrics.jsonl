@@ -1,0 +1,35 @@
+{"example": {"example_limit": 10, "example_volume": 1024, "mode": "LOCAL_REHEARSAL", "outbound": 0, "scenarios": [{"bytes_left": 1024, "optional": false, "result": "ALLOW", "used": 0}, {"bytes_left": 1024, "optional": false, "result": "CHECK_BUDGET", "used": 6}, {"bytes_left": 1024, "optional": true, "result": "DEFER_OPTIONAL", "used": 9}, {"bytes_left": 1024, "optional": false, "result": "CALL_LIMIT", "used": 10}, {"bytes_left": 48, "optional": false, "result": "BYTE_LIMIT", "used": 0}], "status_bytes": 49, "waiting": 0}, "same_snapshot": true}
+{"amounts": [120000, 0], "closed": 1, "dns": 0, "first": "CHECK_BUDGET", "outputs": 2, "same_snapshot": true, "second": "CALL_LIMIT", "sockets": 0, "used": 1}
+{"sampled": 60, "unchanged": 54, "used": 6}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 0, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 1, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 2, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 3, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 4, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 5, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 6, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 7, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 8, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 9, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 10, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 11, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 12, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 13, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 14, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 15, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 16, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 17, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 18, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 19, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 20, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 21, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 22, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 23, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 24, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 25, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 26, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 27, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 28, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 29, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 30, "used": 10}
+{"results": ["CALL_LIMIT", "CHECK_BUDGET"], "shared": 31, "used": 10}

@@ -1,0 +1,8 @@
+{"case": "valid", "launchable": true, "original": 2, "passed": true, "reason": null, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}
+{"case": "summary", "launchable": true, "original": 2, "passed": false, "reason": null, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}
+{"case": "closing", "launchable": true, "original": 2, "passed": false, "reason": null, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}
+{"case": "gap", "launchable": true, "original": 2, "passed": false, "reason": null, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}
+{"case": "valid", "launchable": true, "original": 2, "passed": true, "reason": null, "sha": "c1d93d9ae702de2b5e7e352f155b5daeda901f71"}
+{"case": "summary", "launchable": false, "original": 2, "passed": true, "reason": "Case summary mismatch", "sha": "c1d93d9ae702de2b5e7e352f155b5daeda901f71"}
+{"case": "closing", "launchable": false, "original": 2, "passed": true, "reason": "CORRUPT_CLOSE", "sha": "c1d93d9ae702de2b5e7e352f155b5daeda901f71"}
+{"case": "gap", "launchable": false, "original": 2, "passed": true, "reason": "Case history gap", "sha": "c1d93d9ae702de2b5e7e352f155b5daeda901f71"}

@@ -37,7 +37,11 @@ REVISIONS={
     "cpu": "280967d327d54626f48bf30210e0d0ec0334d615",
     "gpu": "930fce1207649321d5826f973fe11b7076ecbb19",
     "bad_device": "d2ca22a8f648b4fdd2a69cdb5273c6ac9f7ba97e",
-    "transfer": "8a98936a3806dcecdb2303eb2352798075e7757f"
+    "transfer": "8a98936a3806dcecdb2303eb2352798075e7757f",
+    "grants": "3f16d4039495eb07aa842642179226ab24693ed9",
+    "restore": "c1d93d9ae702de2b5e7e352f155b5daeda901f71",
+    "zoom": "c456006d03467bb318e89fd1da937bb9a4f46533",
+    "capacity": "e1cc62b61a6cf5f2eb418f72125ef438c9be3a43"
 }
 
 
@@ -173,6 +177,84 @@ def check_model():
           transfer=intent_trial.review(source('transfer')))
 
 
+def screen_results(rows,old):
+    meta,*screens=rows
+    require(meta['sha']==REVISIONS['restore' if old else 'zoom']
+            and meta['external']==meta['script_errors']==0
+            and meta['views']==len(screens)==80,'browser provenance')
+    needed={(width,factor,name) for width in (360,390,768,1366,1920) for factor in (1,2)
+            for name in ('home','decisions','people','work','market/workers','lab/practice','reports','keys')}
+    failures=0
+    for screen in screens:
+        key=(screen['width'],screen['zoom'],screen['view'])
+        require(key in needed and screen['px']*key[1]==key[0] and screen['dpr']==key[1],
+                'zoom coverage')
+        needed.remove(key)
+        errors=screen['issues']
+        require(isinstance(errors,list),'layout observation')
+        broken=old and (screen['px']<200 or (key[2]=='keys' and screen['px']<=1080))
+        require(bool(errors)==broken,'unexpected layout outcome')
+        failures+=bool(errors)
+    require(not needed and failures==meta['issues'],'summary disagreement')
+    return dict(tested=len(screens),failed=failures)
+
+
+def paired(rows,cases,previous,current):
+    require(len(rows)==2*len(cases),'paired count')
+    for i,row in enumerate(rows):
+        prior=i<len(cases)
+        case=cases[i%len(cases)]
+        require(row['case']==case and row['sha']==(previous if prior else current),
+                'wrong revision or scenario')
+        yield prior,case,row
+
+
+def check_studio():
+    admissions=[]
+    for old,case,row in paired(source('grants'),('same','office','market','receipt'),
+                                '0888591871fa858e5ab52cf1821cd34d21d3b7aa',REVISIONS['grants']):
+        blocked=case!='same' and not old
+        why='SIMULATION_CHANGED' if case=='receipt' else 'POLICY_CHANGED'
+        require(row['outputs']==row['open_decisions']==int(not blocked)
+                and row['incidents']==int(blocked) and row['queued']==0
+                and row['grant']==('BLOCKED' if blocked else 'ACTIVE')
+                and row.get('recovered')==(1 if blocked else None)
+                and row['reason']==(why if blocked else None)
+                and row['observed']==('FAIL' if old and case!='same' else 'PASS'),'grant evidence')
+        if case!='same':
+            admissions.append(row['outputs'])
+    wrongly_opened=[]
+    why={'summary':'Case summary mismatch','gap':'Case history gap','closing':'CORRUPT_CLOSE'}
+    for old,case,row in paired(source('restore'),('valid','summary','closing','gap'),
+                               REVISIONS['grants'],REVISIONS['restore']):
+        require(row['passed'] is (not old or case=='valid') and row['original']==2
+                and row['launchable'] is (old or case=='valid')
+                and row['reason']==(None if old else why.get(case)),'restore evidence')
+        if case!='valid':
+            wrongly_opened.append(row['launchable'])
+    drill,=source('restore','kit.jsonl')
+    require(drill['history_equal'] and drill['receipt_checked'] and drill['old_permission']=='BLOCKED'
+            and drill['old_queue']==0 and (drill['before'],drill['after'])==(2,3)
+            and drill['old_compatible']==dict(jobs=1,case_events=1)
+            and drill['physical_second_pc']=='NOT_RUN','restore evidence scope')
+    forecast,resumed,changes,*races=source('capacity')
+    capacity=forecast['example']
+    require(forecast['same_snapshot'] and capacity['outbound']==capacity['waiting']==0
+            and [r['result'] for r in capacity['scenarios']]==
+                ['ALLOW','CHECK_BUDGET','DEFER_OPTIONAL','CALL_LIMIT','BYTE_LIMIT']
+            and resumed['amounts']==[120000,0] and resumed['second']=='CALL_LIMIT'
+            and resumed['same_snapshot'] and resumed['sockets']==resumed['dns']==0
+            and resumed['outputs']==2 and resumed['closed']==1 and changes['sampled']==60
+            and changes['used']+changes['unchanged']==60 and changes['used']==6
+            and len(races)==32 and all(r==dict(shared=i,results=['CALL_LIMIT','CHECK_BUDGET'],used=10)
+                                       for i,r in enumerate(races)),'quota observations')
+    return dict(grants=[sum(admissions[:3]),sum(admissions[3:])],
+                damaged_opened=[sum(wrongly_opened[:3]),sum(wrongly_opened[3:])],
+                zoom=[screen_results(source('zoom','before.jsonl'),True),
+                      screen_results(source('zoom'),False)],
+                drill=drill,status=dict(races=len(races),changes=changes,resumed=resumed))
+
+
 def check():
     files=snapshot()
     reference=parse((EVIDENCE/'raw-digests.json').read_bytes())
@@ -189,7 +271,7 @@ def check():
           locks=dict(initial=original,current=candidates),work=check_load(),cost=check_cost(),
           policy=check_policy(),team=probe_teams.verify(source('team')),
           desk=desk_trial.summary(dashboard,20),axi=compare_axi_local.summary(source('axi')),
-          device=check_model(),scope='LOCAL_SYNTHETIC_EVIDENCE_ONLY')
+          device=check_model(),studio=check_studio(),scope='LOCAL_SYNTHETIC_EVIDENCE_ONLY')
 
 
 def main():

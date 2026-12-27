@@ -1,0 +1,8 @@
+{"case": "same", "grant": "ACTIVE", "incidents": 0, "observed": "PASS", "open_decisions": 1, "outputs": 1, "queued": 0, "reason": null, "sha": "0888591871fa858e5ab52cf1821cd34d21d3b7aa"}
+{"case": "office", "grant": "ACTIVE", "incidents": 0, "observed": "FAIL", "open_decisions": 1, "outputs": 1, "queued": 0, "reason": null, "sha": "0888591871fa858e5ab52cf1821cd34d21d3b7aa"}
+{"case": "market", "grant": "ACTIVE", "incidents": 0, "observed": "FAIL", "open_decisions": 1, "outputs": 1, "queued": 0, "reason": null, "sha": "0888591871fa858e5ab52cf1821cd34d21d3b7aa"}
+{"case": "receipt", "grant": "ACTIVE", "incidents": 0, "observed": "FAIL", "open_decisions": 1, "outputs": 1, "queued": 0, "reason": null, "sha": "0888591871fa858e5ab52cf1821cd34d21d3b7aa"}
+{"case": "same", "grant": "ACTIVE", "incidents": 0, "observed": "PASS", "open_decisions": 1, "outputs": 1, "queued": 0, "reason": null, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}
+{"case": "office", "grant": "BLOCKED", "incidents": 1, "observed": "PASS", "open_decisions": 0, "outputs": 0, "queued": 0, "reason": "POLICY_CHANGED", "recovered": 1, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}
+{"case": "market", "grant": "BLOCKED", "incidents": 1, "observed": "PASS", "open_decisions": 0, "outputs": 0, "queued": 0, "reason": "POLICY_CHANGED", "recovered": 1, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}
+{"case": "receipt", "grant": "BLOCKED", "incidents": 1, "observed": "PASS", "open_decisions": 0, "outputs": 0, "queued": 0, "reason": "SIMULATION_CHANGED", "recovered": 1, "sha": "3f16d4039495eb07aa842642179226ab24693ed9"}

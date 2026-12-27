@@ -1,3 +1,7 @@
+> **2026-12-28 05:49 KST · SYS-01/03/04/07 · SQ-04/05/06/09/11/12/14** · [위임 판본과 증빙](docs/autonomy/systems/evidence/3f16d4039495eb07aa842642179226ab24693ed9/summary.md) · [복원 전 내용 대조](docs/autonomy/systems/evidence/c1d93d9ae702de2b5e7e352f155b5daeda901f71/summary.md) · [실제 200% 탭 확대](docs/autonomy/systems/evidence/c456006d03467bb318e89fd1da937bb9a4f46533/summary.md) · [로컬 한도 연습](docs/autonomy/systems/evidence/e1cc62b61a6cf5f2eb418f72125ef438c9be3a43/summary.md)
+> `3f16d40` 변경 위임·손상 시험 3건 발행 3→0, 재승인 뒤 각 1건. `c1d93d9` 복원 불일치 3종 허용 3→0, 형식 1 및 새 형식 사본 같은 PC 재개봉 PASS. `c456006` 실제 Edge 탭 확대·초점 조합 80개 중 결함 22→0. `e1cc62b` 합성 용량 한도·오프라인 시험 14 PASS. A23 실물 두 번째 PC는 NOT_RUN.
+> 루트에서 `python -I -S -B -X utf8 research/check_systems.py` 저장된 26개 파일 대조. `python -B -X utf8 autonomy/probe_status_limit.py` 35행 일치, research 27 PASS. 다음은 긴 이력 조회와 정정 시점 재확인, 통합 회귀와 검증용 포트폴리오. 독립 인수·유료·운영·외부 동기화는 수행하지 않았다.
+
 > **2026-12-28 05:29 KST · SYS-05·07 / SQ-07·08·17** · [의도 분류와 별도 64건](docs/autonomy/systems/evidence/8a98936a3806dcecdb2303eb2352798075e7757f/summary.md) · [오프라인 재검증](research/check_systems.py)
 > 프로그램 `8a98936a3806dcecdb2303eb2352798075e7757f`은 K40에서 우선 검토 여부 40/40, 별도 R64에서 62/64를 맞혔다. 위험 2/32 누락과 p95 3.602초로 채택 FAIL. 37레이어 준비 실패와 첫 7회 뒤 RAM 중단을 따로 기록했다. GPU 시험은 로컬 합성 자료만 사용했고 서비스에는 미적용이다.
 > 재집계 `0255646d2474854f9f8827345bc3678f18b5f34d`에서 `python -I -S -B -X utf8 research/check_systems.py` 20파일 PASS. research의 test_research·test_model_trial·test_device_trial·test_intent_trial·test_check_systems 26 PASS. 다음은 설치·용량·접근성 경계 재점검, 통합 회귀와 인계다. 독립 인수·두 번째 PC·실서비스 NOT_RUN.

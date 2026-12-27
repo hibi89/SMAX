@@ -37,6 +37,20 @@ class Replay(unittest.TestCase):
             with patch.object(c,'snapshot',return_value=wrong),self.assertRaisesRegex(ValueError,'inventory'):
                 c.check()
 
+    def test_physical_pc_and_screen_count_cannot_be_inferred(self):
+        read=c.source
+        def substitute(key,file='metrics.jsonl'):
+            records=read(key,file)
+            if file=='kit.jsonl':
+                records[0]['physical_second_pc']='PASS'
+            return records
+        with patch.object(c,'source',side_effect=substitute),self.assertRaisesRegex(ValueError,'scope'):
+            c.check_studio()
+        screens=read('zoom')
+        screens[-1]=screens[-2].copy()
+        with self.assertRaisesRegex(ValueError,'coverage'):
+            c.screen_results(screens,False)
+
     def test_counterfactual_summary(self):
         read=c.source
         def swap(key,file='metrics.jsonl'):
