@@ -1,0 +1,49 @@
+name: AXI relay health
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["AXI research relay"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '51 12-23 27 12 *'
+    - cron: '51 0-10 28 12 *'
+permissions: {}
+jobs:
+  health:
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false && (github.event_name != 'workflow_run' || github.event.workflow_run.id == 52107101110)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      retry: ${{ steps.inspect.outputs.retry }}
+    steps:
+      - name: Get fixed monitor and public results
+        run: |
+          set -eu
+          git init -q
+          git remote add origin https://github.com/hibi89/SMAX.git
+          git fetch -q --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:research/axi_watch.py" > watch.py
+          git fetch -q --depth=1 origin axi-feed
+          git show FETCH_HEAD:index.json > index.json
+      - id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I watch.py
+  recover:
+    if: needs.health.outputs.retry == 'true' && github.event_name == 'workflow_run' && github.event.workflow_run.id == 52107101110 && github.event.workflow_run.run_attempt == 1
+    needs: health
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          relay=repos/hibi89/SMAX/actions/runs/52107101110
+          test "$(gh api "$relay" --jq '[.run_attempt == 1, .status == "completed", (.conclusion=="failure" or .conclusion=="timed_out"), .head_sha=="25e214d268869160ae3116a05b056393dc1d769f"]|all')" = true
+          gh api --method POST "$relay/rerun-failed-jobs"
