@@ -89,8 +89,8 @@ class LocalTrial(unittest.TestCase):
                 raise AssertionError('label leak')
             return corpus
         corpus=m.inputs()
-        with patch.object(m,'ready',return_value=4000), patch.object(m,'rpc',side_effect=emulate), \
-            patch.object(m,'sample',return_value=dict(client_rss=100,server_rss=None)), \
+        with patch.object(m,'ready',return_value=4300), patch.object(m,'rpc',side_effect=emulate), \
+            patch.object(m,'sample',return_value=dict(client_rss=100,server_rss=None,worker_rss=None)), \
             patch.object(m,'fixed',side_effect=source_only):
             rows=list(m.run())
         result=m.review(rows)
@@ -102,6 +102,40 @@ class LocalTrial(unittest.TestCase):
         for k,v in [('prompt',10),('attempt',2),('request','X'),('id','XX'),('output',100),('model',0)]:
             with self.subTest(field=k),self.assertRaises(ValueError):
                 m.review([rows[0],dict(rows[1],**{k:v}),*rows[2:]])
+
+    def test_restart_never_replays_a_known_call_or_discards_charges(self):
+        fake=dict(client_rss=100,server_rss=None,worker_rss=None)
+        with patch.object(m,'rpc',side_effect=emulate) as api,patch.object(m,'sample',return_value=fake):
+            with patch.object(m,'ready',side_effect=[4500,2000,m.LowMemory(1520,1536)]):
+                partial=list(m.run())
+            self.assertEqual(partial[-1]['next_id'],'K02')
+            with self.assertRaises(ValueError):
+                m.review(partial)
+            with self.assertRaises(ValueError):
+                m.check_prefix(partial[:-1])
+            with patch.object(m,'ready',return_value=4510):
+                rows=list(m.run(partial))
+            self.assertEqual(m.review(rows)['segments'],['prep','K02'])
+            self.assertEqual(sum(a.args[0]=='chat' for a in api.call_args_list),41)
+            self.assertEqual(rows[1:3],partial[1:3])
+            partial[-1]['balance']['remaining'][0]+=1
+            with self.assertRaisesRegex(ValueError,'incorrect settlement'):
+                list(m.run(partial))
+
+    @patch('psutil.process_iter')
+    def test_runner_is_included_and_unrelated_process_is_not(self, process_iter):
+        from unittest.mock import Mock
+        def process(pid,name,rss):
+            mock=Mock(info={'name':name},pid=pid)
+            mock.name.return_value=name
+            mock.memory_info.return_value.rss=rss
+            mock.cpu_times.return_value=Mock(user=2.2,system=0.3)
+            return mock
+        host=process(1,'ollama.exe',42)
+        host.children.return_value=[process(2,'llama-server.exe',800),process(3,'other.exe',100)]
+        process_iter.return_value=[host,process(4,'llama-server.exe',200)]
+        r=m.sample()
+        self.assertEqual((r['processes'],r['server_rss'],r['worker_rss']),(2,842,800))
 
 
 if __name__=='__main__':

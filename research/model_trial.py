@@ -107,27 +107,43 @@ def ready(initial):
     if resident:
         require(not initial, 'requires an idle local service at start')
         check_model(resident[0])
-    minimum = 1536 if resident else 3392
+    # On this host the first rehearsal consumed about 2.5 GiB during cold load.
+    minimum = 1536 if resident else 4096
     ram = psutil.virtual_memory().available // 1048576
-    require(ram >= minimum, 'low memory')
+    if ram < minimum:
+        raise LowMemory(ram, minimum)
     return ram
 
 
+class LowMemory(Exception):
+    """Only raised before the *next* reservation, never during an ambiguous call."""
+
+
 def sample():
-    """Instant RSS for this client and all local Ollama processes, not a peak."""
+    """Instant client and Ollama tree RSS. No names, paths, command lines or PIDs leave here."""
     import psutil
-    total = 0
-    count = 0
-    for p in psutil.process_iter(['name']):
-        if (p.info['name'] or '').lower() not in ('ollama.exe', 'ollama', 'ollama_llama_server.exe'):
-            continue
-        try:
-            total += p.memory_info().rss
-            count += 1
-        except psutil.Error:
-            return dict(client_rss=psutil.Process().memory_info().rss, server_rss=None, processes=None)
-    return dict(client_rss=psutil.Process().memory_info().rss,
-                server_rss=total if count else None, processes=count or None)
+    client = psutil.Process()
+    procs = {}
+    workers = set()
+    try:
+        for root in psutil.process_iter(['name']):
+            if (root.info['name'] or '').lower() not in ('ollama.exe', 'ollama'):
+                continue
+            procs[root.pid] = root
+            for child in root.children(recursive=True):
+                name = child.name().lower()
+                if name in ('ollama.exe','ollama','ollama_llama_server.exe','ollama_llama_server',
+                            'llama-server.exe','llama-server'):
+                    workers.add(child.pid)
+                    procs[child.pid] = child
+        rss = {pid: p.memory_info().rss for pid, p in procs.items()}
+        cpu = [p.cpu_times() for p in procs.values()]
+        server_cpu = sum(c.user + c.system for c in cpu) if cpu else None
+    except psutil.Error:
+        rss, workers, server_cpu = {}, set(), None
+    return dict(client_rss=client.memory_info().rss, server_rss=sum(rss.values()) or None,
+                worker_rss=sum(rss[pid] for pid in workers) or None, processes=len(rss) or None,
+                service_cpu_seconds=server_cpu, client_cpu_seconds=time.process_time())
 
 
 def decision(answer):
@@ -147,9 +163,9 @@ def request(row):
                 stream=False, options=OPTIONS, keep_alive='20s')
 
 
-def measure(meter, row):
+def measure(meter, row, fresh=False):
     key = row['id']
-    free = ready(key == 'prep')
+    free = ready(fresh or key == 'prep')
     params = request(row)
     material = digest(params)
     t = time.perf_counter_ns()
@@ -176,6 +192,7 @@ def measure(meter, row):
     require(len(resident) == 1, 'unexpected service state')
     check_model(resident[0])
     return dict(kind='prediction', id=key, request=material, rule=rule, model=choice,
+                segment_start=fresh or key == 'prep',
                 rule_ns=rule_ns, model_ns=model_ns, prompt=usage.input_tokens,
                 output=usage.output_tokens, attempt=1, free_mib_before=free,
                 load_ns=response.get('load_duration'), eval_ns=response.get('eval_duration'),
@@ -184,18 +201,37 @@ def measure(meter, row):
                 **sample())
 
 
-def run():
+def run(previous=None):
     batch = [PREP, *inputs()]
     with TemporaryDirectory(prefix='smax-model-') as temp:
         size = len(batch)
         meter = resources.Meter(Path(temp), 'trial',
                 resources.Usage(size, 768 * size, 32 * size, 75000 * size), 0, [TARIFF])
-        yield dict(kind='meta', model=MODEL, digest=PIN, quant=QUANT, corpus=INPUT_SHA,
+        meta = dict(kind='meta', model=MODEL, digest=PIN, quant=QUANT, corpus=INPUT_SHA,
                    prompt_sha=digest(INSTRUCTION), options=OPTIONS, os=platform.system(),
                    python=platform.python_version(), sqlite=sqlite3.sqlite_version,
                    local_version=rpc('version')['version'], rate=TARIFF.revision)
-        for row in batch:
-            yield measure(meter, row)
+        yield meta
+        prior = []
+        if previous is not None:
+            check_prefix(previous)
+            require(meta == previous[0], 'runtime changed across segments')
+            prior = previous[1:-1]
+            for row in prior:
+                # Carry forward known charges only. No model is called for them.
+                reserve = meter.reserve(row['id'], 1, TARIFF.tool, TARIFF.revision, LIMIT, row['request'])
+                require(reserve['acquired'], 'duplicate history')
+                known = resources.Usage(1,row['prompt'],row['output'],math.ceil(row['model_ns']/1e6))
+                meter.complete(row['id'],1,known,state='OK' if row['model'] is not None else 'FAILED')
+                yield row
+            require(meter.audit() == previous[-1]['balance'], 'prefix not reconciled')
+        for i, row in enumerate(batch[len(prior):]):
+            try:
+                yield measure(meter, row, fresh=i==0)
+            except LowMemory as exc:
+                yield dict(kind='hold', reason='memory', next_id=row['id'], free_mib=exc.args[0],
+                           minimum_mib=exc.args[1], balance=meter.audit())
+                return
         yield dict(kind='audit', **meter.audit())
 
 
@@ -203,10 +239,19 @@ def rank(series, q):
     return sorted(series)[math.ceil(len(series) * q) - 1]
 
 
-def review(data):
-    batch = [PREP, *inputs()]
-    require(len(data) == 2 + len(batch), 'incomplete observations')
-    meta, rows, ledger = data[0], data[1:-1], data[-1]
+def check_prefix(data, complete=False):
+    source = [PREP, *inputs()]
+    require(2 <= len(data) <= 2 + len(source), 'observation count')
+    meta, rows, end = data[0], data[1:-1], data[-1]
+    batch = source[:len(rows)]
+    if complete:
+        require(len(batch)==len(source) and end['kind']=='audit', 'incomplete observations')
+        ledger = end
+    else:
+        require(len(batch)<len(source) and end['kind']=='hold' and end['reason']=='memory'
+                and end['next_id']==source[len(batch)]['id'] and end['minimum_mib'] in (1536,4096)
+                and 0<=end['free_mib']<end['minimum_mib'], 'only a clean resource hold can resume')
+        ledger = end['balance']
     require(meta['kind'] == 'meta' and meta['model'] == MODEL and meta['digest'] == PIN
             and meta['quant'] == QUANT and meta['options'] == OPTIONS and meta['corpus'] == INPUT_SHA
             and meta['prompt_sha'] == digest(INSTRUCTION) and meta['rate'] == TARIFF.revision,
@@ -219,14 +264,22 @@ def review(data):
         for key, limit in (('prompt', 768), ('output', 32), ('model_ns', 75_000_000_000),
                            ('rule_ns', 75_000_000_000)):
             require(type(row[key]) is int and 0 < row[key] <= limit, 'clock or token budget')
-        require(row['free_mib_before'] >= 1536, 'resource floor')
-    require(ledger['kind'] == 'audit' and ledger['unsettled'] == 0
+        require(type(row['segment_start']) is bool and row['free_mib_before'] >=
+                (4096 if row['segment_start'] else 1536), 'resource floor')
+    require(not rows or rows[0]['segment_start'], 'missing start')
+    require(ledger['unsettled'] == 0
             and ledger['charged_micro'] == ledger['retry_micro'] == 0
             and ledger['attempts'] == len(batch), 'unsettled charges')
-    n = len(rows)
-    expected = [0, n*768-sum(r['prompt'] for r in rows), n*32-sum(r['output'] for r in rows),
+    n = len(source)
+    expected = [n-len(rows), n*768-sum(r['prompt'] for r in rows), n*32-sum(r['output'] for r in rows),
                 n*75000-sum(math.ceil(r['model_ns']/1e6) for r in rows), 0]
     require(ledger['remaining'] == expected, 'incorrect settlement')
+
+
+def review(data):
+    check_prefix(data,complete=True)
+    rows, ledger = data[1:-1], data[-1]
+    n = len(rows)
     # No labels are opened on the generation path.
     truth = fixed('triage_labels.json', LABEL_SHA)
     samples = rows[1:]
@@ -253,10 +306,11 @@ def review(data):
     return dict(results=result, n=len(samples), risk=sum(truth.values()),
                 abstain=sum(r['model'] is None for r in samples), calls_including_prep=n,
                 warmup_ns=rows[0]['model_ns'], retries=0,
+                segments=[r['id'] for r in rows if r['segment_start']],
                 input_including_prep=sum(r['prompt'] for r in rows),
                 output_including_prep=sum(r['output'] for r in rows),
                 observed_max={key:max((r[key] for r in rows if r[key] is not None), default=None)
-                    for key in ('client_rss','server_rss','resident_context','vram_bytes')},
+                    for key in ('client_rss','server_rss','worker_rss','resident_context','vram_bytes')},
                 micro_krw=ledger['charged_micro'])
 
 
@@ -265,13 +319,24 @@ def main():
     mode = cli.add_mutually_exclusive_group(required=True)
     mode.add_argument('--verify', type=Path)
     mode.add_argument('--run', type=Path, help='explicit local comparison, new JSONL only')
+    cli.add_argument('--continue-from', type=Path, help='verified memory stop only, written to a new file')
     args = cli.parse_args()
     path = args.verify or args.run
+    previous = None
+    if args.continue_from:
+        if not args.run:
+            cli.error('--continue-from requires --run')
+        previous = [json.loads(x, object_pairs_hook=unique) for x in args.continue_from.read_bytes().splitlines()]
+        check_prefix(previous)
     if args.run:
         with path.open('x', encoding='utf-8', newline='\n') as dest:
-            for row in run():
+            for row in run(previous):
                 print(canonical(row), file=dest, flush=True)
     saved = [json.loads(x, object_pairs_hook=unique) for x in path.read_bytes().splitlines()]
+    if saved and saved[-1]['kind']=='hold':
+        check_prefix(saved)
+        print(canonical(saved[-1]))
+        raise SystemExit(3)
     print(json.dumps(review(saved), indent=2))
 
 
