@@ -1,0 +1,2 @@
+{"case":"test_industry_bundle","sha":"9704b1139df8444ab785addbd085aaf90ec4fdc6","n":12,"rc":0,"elapsed_s":3.648,"scenarios":18,"roles":7,"stock_pairs":30,"mismatches":0}
+{"case":"browser","sha":"9704b1139df8444ab785addbd085aaf90ec4fdc6","rc":0,"widths":[360,390,768,1366,1920],"errors":0,"external":0,"exports_verified":2}

@@ -1,0 +1,4 @@
+{"case":"python_teams_http_bundle_industry","source":"05ed3c12c9538f0b49cbc9a2bc3b53ac7c2e64f9","n":27,"rc":0,"wall_s":9.424}
+{"case":"edge","source":"05ed3c12c9538f0b49cbc9a2bc3b53ac7c2e64f9","first_rc":1,"retry_rc":0,"next":"6ee56ee51757aee6de5fd2a27b3d450008f8bbcb"}
+{"case":"exit_before_audit","child_exit":79,"before":3,"resumed":["audit","brief"],"results":1,"integrity":"ok"}
+{"case":"concurrent_batch","amounts":[65000,50000],"cap":100000,"reviewable":[],"confirmed":0}

@@ -1,3 +1,6 @@
+> **2026-12-28 04:24 KST · SYS-06 / SQ-15~17** · [업종 검산](docs/autonomy/systems/evidence/9704b1139df8444ab785addbd085aaf90ec4fdc6/summary.md) · [팀 실행·복구](docs/autonomy/systems/evidence/05ed3c12c9538f0b49cbc9a2bc3b53ac7c2e64f9/summary.md) · [세 방식 대조](docs/autonomy/systems/evidence/6ee56ee51757aee6de5fd2a27b3d450008f8bbcb/summary.md)
+> 기능 6ee56ee51757aee6de5fd2a27b3d450008f8bbcb에서 python -B -m unittest 관련 29 PASS, check_studio_ui.py 이전 초점 FAIL 수정 뒤 2회 PASS. probe_teams.py 목표 120개에서 각 방법 120개 일치. 단독 대비 정확도·검토 수 개선 미확인으로 기본 채택 HOLD. 다음은 SYS-07 부하·복구·실행 예산. 실제 모델·다른 PC 복원·독립 인수·운영 배포 NOT_RUN.
+
 > **2026-12-28 04:04 KST · SYS-03~05 / SQ-09~14** · [빌드와 복원](docs/autonomy/systems/evidence/b9ac27eaae92b6d91dc90b842f7298f364abf461/summary.md) · [마켓](docs/autonomy/systems/evidence/8db17a2774520a76ac73a2811b4b0b0287134222/summary.md) · [마감과 통합](docs/autonomy/systems/evidence/8efc19a6d45e594c7939b6b90d9391269fcee98b/summary.md)
 > 기능 8efc19a6d45e594c7939b6b90d9391269fcee98b. autonomy/의 python -B -m unittest 117 PASS, research 4·cloud 28·core 6 PASS. check_studio_ui.py 7메뉴·화면 5폭·DOM 확대·두 JSON 검증 PASS. 가상 7일과 실제 7일을 구분한다. 다른 Windows PC 복원·외부 동기화·독립 인수 NOT_RUN. 다음은 SQ-15 업종, SYS-06~07 합성 비교. 공식률 UNASSESSED.
 
