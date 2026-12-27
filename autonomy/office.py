@@ -32,7 +32,7 @@ EXTRA={
     'follow': {'id','reason'},'ack': {'id','reason'},
     'run': {'mode','period','scenario'},
     'case': {'id','before'},'run.detail': {'id','before'},
-    'read': {'id'},'export': {'id'},'search': {'query'},
+    'read': {'id'},'export': {'id'},'search': {'query','cursor'},
     'pending': {'cursor','limit'},'grant.list': {'cursor'},'overview': {'view'},
     'run.list': {'cursor'},'booking.list': {'cursor'},'history': {'before'},
 }
@@ -129,7 +129,7 @@ def read(engine,db,cmd,at):
     if action=='run.detail':
         return readmodel.timeline(db,req.get('id'),req.get('before'))
     if action=='search':
-        return readmodel.search(db,req.get('query'))
+        return readmodel.search(db,s,req.get('query'),req.get('cursor'))
     if action in ('read','export'):
         key=policy.identifier(req.get('id'))
         if not db.execute('SELECT 1 FROM run_output WHERE job_id=?',(key,)).fetchone():

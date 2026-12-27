@@ -46,7 +46,7 @@ def pending(db,session,cursor=None,limit=10):
     rows=db.execute("""WITH last AS (
                 SELECT cid,max(id) AS id FROM case_log WHERE id<=? GROUP BY cid)
               SELECT l.id AS log_id,l.cid AS id,l.revision,l.reason,l.amount,
-                     l.job,l.phase,c.po,c.ref,l.stamp FROM last
+                     l.job,l.phase,c.po,c.ref,c.period,l.stamp FROM last
               JOIN case_log l ON last.id=l.id JOIN cases c ON c.id=l.cid
               WHERE l.phase='OPEN' AND l.id>? ORDER BY l.id LIMIT ?""",
                     (high,after,limit+1)).fetchall()
@@ -94,14 +94,43 @@ def timeline(db,key,before=None):
     return dict(row,events=events[:50],before=events[49]['seq'] if len(events)>50 else None)
 
 
-def search(db,query):
-    if not isinstance(query,str) or not 0<len(query.strip())<=64:
+SEARCH_SIZE=30
+# Match terms people can actually read on the case cards, including the reason
+# shown after a credit has changed. Identifiers remain case-sensitive in storage.
+SEARCH_LABELS={
+    'WAIT_CREDIT':'감액 증빙 필요', 'HOLD_EVIDENCE':'반품 근거 소실',
+    'HOLD_REVISION':'원전표 변경', 'REOPENED':'다시 열린 사건',
+    'PROVEN':'감액 확인', 'DAMAGED':'검토본 손상', 'CREDIT_CHANGED':'감액 변경',
+    'OPEN':'확인 필요', 'TRACKING':'증빙 추적 중', 'CLOSED':'해소', 'ACK':'읽음 미해결',
+}
+
+
+def search(db,session,query,cursor=None):
+    if not isinstance(query,str) or not 0<len(query.strip())<=64 or '\x00' in query:
         raise policy.Problem(422,'SEARCH_TEXT')
-    text=query.strip()
-    records=db.execute("""SELECT id,po,ref,phase,reason,revision FROM cases
-                 WHERE instr(po,?) OR instr(ref,?) OR instr(reason,?) OR instr(period,?)
-                 ORDER BY id DESC LIMIT 30""",(text,)*4)
-    return dict(items=[dict(r) for r in records])
+    text=query.strip().upper()
+    purpose=b'search/'+policy.digest(text).encode('ascii')+b'/'
+    if cursor is not None:
+        high,before=parse_cursor(session,cursor,purpose)
+        if high>high_water(db):
+            raise policy.Problem(409,'LIST_CHANGED')
+    else:
+        high,before=high_water(db),2**63-1
+    codes=[k for k,v in SEARCH_LABELS.items() if text in v.replace(' ','') or text in v]
+    placeholders=','.join('?' for _ in codes) or 'NULL'
+    # Use immutable case keys with the most recent event as of page one.
+    # Only the placeholder count comes from code. Query text is bound as data.
+    records=db.execute(f"""SELECT c.id,c.period,c.po,c.ref,l.phase,l.reason,l.revision,l.amount
+        FROM cases c JOIN case_log l ON l.id=(SELECT id FROM case_log
+            WHERE cid=c.id AND id<=? ORDER BY revision DESC LIMIT 1)
+        WHERE c.id<? AND (instr(upper(c.po),?) OR instr(upper(c.ref),?)
+            OR instr(l.reason,?) OR instr(c.period,?) OR instr(l.phase,?)
+            OR l.reason IN ({placeholders}) OR l.phase IN ({placeholders}))
+        ORDER BY c.id DESC LIMIT ?""",
+        (high,before,*((text,)*5),*codes,*codes,SEARCH_SIZE+1)).fetchall()
+    continuation=(encode_cursor(session,high,records[SEARCH_SIZE-1]['id'],purpose)
+                  if len(records)>SEARCH_SIZE else None)
+    return dict(high=high,items=[dict(r) for r in records[:SEARCH_SIZE]],cursor=continuation)
 
 
 ACTIVITY_SIZE=15

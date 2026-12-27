@@ -20,7 +20,7 @@ const panel = (title,body,action='',kind='')=>`<section class="box ${kind}"><div
 const stack = (items,empty)=>items.length?items.join(''):`<div class="blank">${icon('check')}${empty}</div>`
 const stat = (caption,value,info,kind='')=>`<article class="stat ${kind}"><span>${caption}</span><strong>${value}</strong><small>${info}</small></article>`
 const tag = (text,kind='')=>`<span class="pill ${kind}">${esc(text)}</span>`
-const names={ACTIVE:'업무 가능',NONE:'위임 전',DRAFT:'초안',TESTED:'시험 통과',PENDING_APPROVAL:'승인 대기',PAUSED:'일시 정지',BLOCKED:'권한 차단',RETIRED:'철회',WAIT_CREDIT:'감액 증빙 필요',HOLD_EVIDENCE:'반품 근거 소실',HOLD_REVISION:'원전표 변경',REOPENED:'다시 열린 사건',PROVEN:'감액 확인',OPEN:'확인 필요',TRACKING:'증빙 추적 중',CLOSED:'해소',ACK:'읽음 · 미해결',PUBLISHED:'검토본 확정',REUSED:'동일 자료',EMPTY:'유효한 0건',RUNNING:'계산 중',FAILED:'실행 실패',CANCELLED:'취소',WAITING_SOURCE:'미수신',MISSING:'미도착 마감',INVALID:'입력 오류',CHANGED:'자료 변경',READY:'준비',NEVER:'신호 대기',RECENT:'최근 신호 확인',STALE:'신호 지연',CLOCK_CHANGED:'시각 확인 필요'}
+const names={ACTIVE:'업무 가능',NONE:'위임 전',DRAFT:'초안',TESTED:'시험 통과',PENDING_APPROVAL:'승인 대기',PAUSED:'일시 정지',BLOCKED:'권한 차단',RETIRED:'철회',CREDIT_CHANGED:'감액 변경',DAMAGED:'검토본 손상',WAIT_CREDIT:'감액 증빙 필요',HOLD_EVIDENCE:'반품 근거 소실',HOLD_REVISION:'원전표 변경',REOPENED:'다시 열린 사건',PROVEN:'감액 확인',OPEN:'확인 필요',TRACKING:'증빙 추적 중',CLOSED:'해소',ACK:'읽음 · 미해결',PUBLISHED:'검토본 확정',REUSED:'동일 자료',EMPTY:'유효한 0건',RUNNING:'계산 중',FAILED:'실행 실패',CANCELLED:'취소',WAITING_SOURCE:'미수신',MISSING:'미도착 마감',INVALID:'입력 오류',CHANGED:'자료 변경',READY:'준비',NEVER:'신호 대기',RECENT:'최근 신호 확인',STALE:'신호 지연',CLOCK_CHANGED:'시각 확인 필요'}
 const nameOf = key => names[key]||String(key)
 const linkRow = (key,main,side,end='')=>`<button type="button" class="linebtn" data-do="${esc(key)}"><span><b>${esc(main)}</b><small>${esc(side)}</small></span><strong>${end}</strong>${icon('next')}</button>`
 let office, grants=[], seq=0, focusBefore=null, proof=null, pageKey='', chosen='', extras={}, teamResult=null
@@ -84,7 +84,7 @@ function ledgerArt(){
  </svg>`
 }
 function caseRows(items){
- return stack(items.map(it=>linkRow('case:'+it.id,`${it.po} · ${it.ref}행`,`${nameOf(it.reason)} · ${it.revision}판`,esc(won(it.amount)))),'확인할 정산 사건이 없어요.')
+ return stack(items.map(it=>linkRow('case:'+it.id,`${it.period} · ${it.po} · ${it.ref}행`,`${nameOf(it.reason)} · ${it.revision}판`,esc(won(it.amount)))),'확인할 정산 사건이 없어요.')
 }
 const reasons={VERIFIED:'검증 완료',CLAIMED:'담당 실행기 배정',SAME_LEDGER:'같은 근거 재사용',
  PAUSED:'일시 정지',REVOKED:'위임 철회',RESUMED:'다시 시작',EXPIRED:'담당 시간 만료',
@@ -282,12 +282,17 @@ async function continueEvents(kind,id){
  if(next){next.tabIndex=-1;next.focus()}
 }
 async function openCase(id){
+ const f=$('lookup')
+ const search=f?searches.get(f):null
  const item=await read('case',{id})
+ if(f&&(!f.isConnected||searches.get(f)!==search))return
+ const prior=search?.versions.get(id)
+ const update=prior&&prior!==item.revision?'<p class="alert">검색 뒤 기록이 바뀌었어요. 최신 근거부터 다시 확인하세요.</p>':''
  const buttons=(item.decision_allowed&&office.state==='ACTIVE')?`<div class="actions">${button('follow:'+id+':'+item.revision,'추가 증빙 확인 맡기기','primary')}${item.phase==='OPEN'?button('ack:'+id+':'+item.revision,'읽음 처리'):''}</div>`:''
  const info=item.damaged?'<p class="alert">검토본이 손상되어 판단과 저장을 중지했어요.</p>':
  `<div class="breakdown"><b>${esc(nameOf(item.reason))}</b><h2>${won(item.amount)}</h2><p>최초 순입고 ${item.base.net}개 → 현재 ${item.latest_line.net}개<br>청구 ${item.latest_line.bill.toLocaleString()}원 − 입고 공급가 ${item.latest_line.due.toLocaleString()}원</p>
  ${evidence(item.latest_line)}${button('read:'+item.latest,'검토본 열기','text')}</div>`
- present(`사건 ${id} · ${item.po} ${item.ref}행`,info+buttons+`<h3>판단 기록 · 최신순</h3>${eventRows('case',item)}`)
+ present(`사건 ${id} · ${item.po} ${item.ref}행`,update+`<p class="hint">${esc(item.period)} 정산 · ${item.revision}판</p>`+info+buttons+`<h3>판단 기록 · 최신순</h3>${eventRows('case',item)}`)
 }
 function openTrace(r){
  present(`정산 #${r.id} · ${nameOf(r.state)}`,`<p>업무일 ${esc(r.business_day)} · 입력 ${r.input_revision}판</p>
@@ -297,8 +302,55 @@ function openTrace(r){
 }
 
 function searchBox(){
- present('업무 검색',`<form id="lookup" class="inputs"><label>발주번호 · 정산 월 · 사건 사유<input id="find" type="search" name="query" placeholder="P100" maxlength="64" required></label><button class="primary">검색하기</button></form><div id="hits" aria-live="polite"></div>`)
+ present('업무 검색',`<form id="lookup" class="inputs"><label>발주번호 · 정산 월 · 사건 사유<input id="find" type="search" name="query" placeholder="P100" maxlength="64" required></label><button class="primary">검색하기</button></form>
+ <p id="resultCount" role="status" class="hint"></p><div id="hits"></div><div id="nextHits"></div>`)
+ $('find').addEventListener('input',()=>{
+  const f=$('lookup')
+  searches.delete(f)
+  f.removeAttribute('aria-busy')
+  $('hits').replaceChildren()
+  $('nextHits').replaceChildren()
+  $('resultCount').textContent=''
+ })
  $('find').focus()
+}
+const searches=new WeakMap()
+
+async function lookup(f,more=false){
+ if(!f||!f.isConnected)return
+ const query=f.elements.query.value.trim()
+ if(!query){$('resultCount').textContent='검색할 내용을 입력하세요.';return}
+ const previous=searches.get(f)
+ if(more&&(!previous?.cursor||previous.query!==query))return
+ const cursor=more?previous.cursor:null
+ const call={query,cursor:null,count:more?previous.count:0,versions:more?previous.versions:new Map()}
+ const current=()=>f.isConnected&&searches.get(f)===call
+ searches.set(f,call)
+ f.setAttribute('aria-busy','true')
+ $('resultCount').textContent='기록을 읽고 있어요.'
+ if(!more){$('hits').replaceChildren();$('nextHits').replaceChildren()}
+ try{
+  const result=await read('search',{query,...(cursor?{cursor}:{})})
+  if(!current())return
+  for(const row of result.items)call.versions.set(row.id,row.revision)
+  const batch=result.items.map(r=>linkRow('case:'+r.id,`${r.period} · ${r.po} · ${r.ref}행`,
+   `${nameOf(r.reason)} · ${r.revision}판 · ${won(r.amount)}`,tag(nameOf(r.phase))))
+  const hits=$('hits')
+  const index=hits.children.length
+  if(more)hits.insertAdjacentHTML('beforeend',batch.join(''))
+  else hits.innerHTML=stack(batch,'일치하는 사건이 없어요.')
+  call.count+=batch.length
+  call.cursor=result.cursor
+  $('nextHits').innerHTML=older('olderSearch',call.cursor,'다음 검색 결과 보기')
+  $('resultCount').textContent=call.cursor?`${call.count}건 표시 · 다음 결과가 있어요.`:`검색 결과 ${call.count}건`
+  if(more)hits.children[index]?.focus()
+ }catch(error){
+  if(!current())return
+  if(more)call.cursor=cursor
+  $('resultCount').textContent=error.message
+ }finally{
+  if(current())f.removeAttribute('aria-busy')
+ }
 }
 function nav(){
  pageKey=location.hash.startsWith('#/')?location.hash.slice(2):'home'
@@ -383,6 +435,7 @@ async function dispatch(key){
   await refresh('사업장을 전환했어요.');return
  }
  if(verb==='search'){searchBox();return}
+ if(verb==='olderSearch'){await lookup($('lookup'),true);return}
  if(['olderRuns','olderTasks','olderGrants'].includes(verb)){await continueList(verb);return}
  if(verb==='olderEvents'){await continueEvents(param,Number(extra));return}
  if(verb==='case'){await openCase(id);return}
@@ -495,11 +548,7 @@ function mount(){
   e.preventDefault()
   const f=e.target, form=new FormData(f)
   handle(async()=>{
-   if(f.id==='lookup'){
-    const result=await read('search',{query:form.get('query')})
-    $('hits').innerHTML=stack(result.items.map(r=>linkRow('case:'+r.id,`${r.po} · ${r.ref}행`,nameOf(r.reason),tag(nameOf(r.phase)))),'일치하는 사건이 없어요.')
-    return
-   }
+   if(f.id==='lookup'){await lookup(f);return}
    if(f.id==='create')await mutate('draft',{source:'custom',title:form.get('title'),goal:form.get('goal'),confirmation:form.has('confirmation')},0)
    else if(f.id==='booking')await mutate('schedule',{due:form.get('due'),consent:form.has('consent')})
    else return
