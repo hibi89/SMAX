@@ -29,12 +29,12 @@ from model_trial import require, canonical, digest, unique, resources
 
 WEIGHTS='85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9'
 RUNTIME='92a460dda6ca7c0f19d1ca638c3a28872f55106096f4dd1840afc4875883f1fd'
-BACKEND='f73a32dc20560eef5674b4761b7dd33314c465f347ef30fc202fbf74067f7e1f'
+BACKEND='455b67058941f61ab00101fc87a34bd8fe9b25e9c2f0cc196b3ef50ce58ca076'
 LAYERS=26
 LOCAL='127.0.0.1'
 ALIAS='smax-synthetic'
 CHILD_BASE=['--offline','--host',LOCAL,'--no-webui','--no-ui-mcp-proxy','--no-slots',
-            '--parallel','1','--gpu-layers',str(LAYERS),'--device','CUDA0','--fit','off',
+            '--load-mode','none','--parallel','1','--gpu-layers',str(LAYERS),'--device','Vulkan1','--fit','off','--verbosity','4',
             '--ctx-size','768','--threads','2','--threads-batch','2','--batch-size','96',
             '--ubatch-size','96','--predict','32','--cache-ram','0','--reasoning','off',
             '--alias',ALIAS]
@@ -65,7 +65,7 @@ def identify():
             and blob.stat().st_size==2497280480, 'model location')
     base=Path(os.environ['LOCALAPPDATA'])/'Programs'/'Ollama'/'lib'/'ollama'
     exe=base/'llama-server.exe'
-    dll=base/'cuda_v12'/'ggml-cuda.dll'
+    dll=base/'vulkan'/'ggml-vulkan.dll'
     for file,expected in ((exe,RUNTIME),(dll,BACKEND),(blob,WEIGHTS)):
         require(file.is_file() and file.resolve()==file.absolute() and not file.is_symlink(),'file scope')
         with file.open('rb') as stream:
@@ -141,6 +141,12 @@ def engine(temp):
     started=now()
     prerequisites=guard(True)
     blob,exe,dll=identify()
+    env=environment(exe,dll,temp)
+    listing=subprocess.check_output([str(exe),'--offline','--list-devices'],
+              env=env,cwd=temp,timeout=10,creationflags=subprocess.CREATE_NO_WINDOW,
+              stderr=subprocess.STDOUT).decode(errors='replace')
+    require(re.search(r'(?m)^\s*Vulkan1: NVIDIA GeForce GTX 1050 Ti \(',listing),
+            'registered graphics card unavailable')
     conditions=guard(True)
     with socket.socket() as reservation:
         reservation.bind((LOCAL,0))
@@ -152,7 +158,7 @@ def engine(temp):
     prepared=now()
     log=temp/'device.log'
     with log.open('xb') as err:
-        process=subprocess.Popen(args,env=environment(exe,dll,temp),cwd=temp,
+        process=subprocess.Popen(args,env=env,cwd=temp,
                 creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,
                 stdout=err,stderr=err)
         try:
@@ -170,6 +176,8 @@ def engine(temp):
                 raise ValueError('device startup timeout')
             warmed=now()
             raw=log.read_text('utf-8',errors='replace')
+            require(re.search(r'using device Vulkan1 \(NVIDIA GeForce GTX 1050 Ti\)',raw),
+                    'device selection unconfirmed')
             offload=re.findall(r'offloaded (\d+)/(\d+) layers to GPU',raw)
             require(offload and int(offload[-1][0])==LAYERS,'unconfirmed offload')
             context=re.findall(r'\bn_ctx\s*=\s*(\d+)',raw)
@@ -179,7 +187,8 @@ def engine(temp):
             meta=dict(guard_before=prerequisites,guard_launch=conditions,
                 verify_ns=prepared-started,startup_ns=warmed-prepared,
                 offloaded=int(offload[-1][0]),layers=int(offload[-1][1]),
-                observed_context=int(context[-1]))
+                observed_context=int(context[-1]),device='Vulkan1',load_mode='none',
+                runtime_flags=digest(CHILD_BASE))
             yield worker,port,secret,meta
         finally:
             if process.poll() is None:
@@ -265,7 +274,9 @@ def run():
 
 def review(data):
     meta=data[0]
-    require(meta['backend']=='llama-local-gpu' and meta['blob']==WEIGHTS and meta['runtime']==RUNTIME
+    require(meta['backend']=='llama-local-gpu' and meta['device']=='Vulkan1'
+            and meta['runtime_flags']==digest(CHILD_BASE) and meta['load_mode']=='none'
+            and meta['blob']==WEIGHTS and meta['runtime']==RUNTIME
             and meta['device_library']==BACKEND and meta['offloaded']==LAYERS
             and meta['layers']>=LAYERS and meta['observed_context']==768,'runtime evidence')
     for key in ('guard_before','guard_launch'):
