@@ -1,0 +1,210 @@
+"""Offline evidence replay. No network, model, local DB, psutil, Edge or Git needed.
+
+This checks saved observations and recomputes their metrics. It does not turn
+an unperformed test into a pass, nor establish an independent assessment.
+"""
+from collections import Counter
+from pathlib import Path
+import argparse
+import gzip
+import hashlib
+import json
+import math
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/'research'),str(ROOT/'autonomy')]
+import compare_axi_local
+import compare_runtime
+import desk_trial
+import device_trial
+import intent_trial
+import model_trial
+import performance
+import probe_teams
+from model_trial import require, unique
+
+EVIDENCE=ROOT/'docs'/'autonomy'/'systems'/'evidence'
+REVISIONS={
+    "first_lock": "e645a1fa9ec50dcf624f1fdbd8c78959d093c680",
+    "ids": "18c82e1e59ded114ef42b882a00296aad9f6b14d",
+    "bora": "87002888e8d16227d3c126baccb140cbc3f97ff5",
+    "team": "6ee56ee51757aee6de5fd2a27b3d450008f8bbcb",
+    "load1": "5732a252f4af120833e009aa46964f6e66fd1b92",
+    "load2": "f22278a24090f541e8b83c8a6f89a353f7546934",
+    "axi": "f916b37237a50519aba0cb978fd9a01ba0b25fb4",
+    "desk": "ba94b2a8d99016a91465635fd6d0e57dfb9d1b5d",
+    "cpu": "280967d327d54626f48bf30210e0d0ec0334d615",
+    "gpu": "930fce1207649321d5826f973fe11b7076ecbb19",
+    "bad_device": "d2ca22a8f648b4fdd2a69cdb5273c6ac9f7ba97e",
+    "transfer": "8a98936a3806dcecdb2303eb2352798075e7757f"
+}
+
+
+def reject_number(_):
+    raise ValueError('not a finite JSON value')
+
+
+def parse(raw):
+    return json.loads(raw,object_pairs_hook=unique,parse_constant=reject_number)
+
+
+def snapshot(store=EVIDENCE):
+    # Hash raw text with normalized line endings; check compressed input unchanged.
+    files={}
+    for folder in sorted(set(REVISIONS.values())):
+        for path in sorted((store/folder).glob('*.jsonl*')):
+            require(path.is_file() and not path.is_symlink() and path.stat().st_size<=4_000_000,
+                    'source file')
+            data=path.read_bytes()
+            if path.suffix!='.gz':
+                data=data.replace(b'\r\n',b'\n')
+            files[path.relative_to(store).as_posix()]=hashlib.sha256(data).hexdigest()
+    return files
+
+
+def source(key,file='metrics.jsonl'):
+    path=EVIDENCE/REVISIONS[key]/file
+    if path.suffix=='.gz':
+        with gzip.open(path,'rb') as stream:
+            data=stream.read(4000001)
+    else:
+        data=path.read_bytes()
+    require(len(data)<=4000000,'oversize source')
+    return [parse(line) for line in data.splitlines()]
+
+
+def duration(n):
+    return type(n) in (int,float) and math.isfinite(n) and n>=0
+
+
+def check_locks(rows,candidate):
+    sequence=['old','new','new','old']
+    plan=[(block,path,mode,i) for block in range(4) for i in range(11)
+          for path in ('scheduled','manual') for mode in ('single','writer','pause')]
+    for planned,r in zip(plan,rows,strict=True):
+        block,mode,i=r['block'],r['case'],r['trial']
+        key=(block,r['path'],mode,i)
+        require(type(block) is int and type(i) is int and key==planned and
+                r['variant']==sequence[block] and r['warmup'] is (i==0),
+                'lock crossover coverage')
+        new=r['variant']=='new'
+        expected=int(mode!='pause' or not new)
+        require(r['sha']==(candidate if new else performance.BASE)
+                and r['jobs']==r['case_log']==expected and r['integrity']=='ok' and r['ok'] is True,
+                'publication outcome')
+        error='FENCED' if not expected and r['path']=='manual' else None
+        require(type(r['jobs']) is int and type(r['case_log']) is int and r['error']==error,
+                'exception or invalid job count')
+        require(duration(r['worker_ms']), 'worker clock')
+        if mode!='pause':
+            require(r['pause_ms'] is r['pause_first'] is r['gate_ms'] is None,'extra pause')
+        if mode!='writer':
+            require(r['begin'] is r['begin_ms'] is None,'extra contention')
+        if mode=='pause':
+            require(r['pause_first'] is new and duration(r['pause_ms']) and r['gate_ms']==200,
+                    'pause lost or changed gate')
+        if mode=='writer':
+            require(r['begin']==('ACQUIRED' if new else 'SQLITE_BUSY') and duration(r['begin_ms']),
+                    'writer outcome')
+    return list(compare_runtime.summary(rows))
+
+
+def check_load():
+    before=source('load1','jobs.jsonl.gz')
+    after=source('load2','jobs.jsonl.gz')
+    recomputed=performance.report(before,after,source('load2','restart.jsonl'))
+    for name,stage in (('load1','before'),('load2','after')):
+        measured=recomputed[stage]
+        summaries=source(name)
+        expected=[dict(kind='configuration',sha=REVISIONS[name],baseline=performance.BASE,
+                       **measured['observed'])]
+        expected.extend(dict(kind='workload',**v) for v in measured['series'])
+        expected.extend(dict(kind='admission',**v) for v in measured['admission'])
+        require(measured['sha']==REVISIONS[name] and summaries==expected,'wrong load aggregate')
+    return recomputed
+
+
+def check_policy():
+    public,evaluation,approval,healthy,drill=source('bora')
+    require(public['added']==18 and public['preserved']==19 and public['linked']==14 and
+            len(public['manual'])==4 and not public['sent'],'public example')
+    data=evaluation['metrics']
+    require(set(data)=={'current','candidate','simple'},'missing comparator')
+    for item in data.values():
+        require(item['n']==180 and item['linked']+item['manual']==180 and item['risk_n']==50
+                and item['false_links']==item['risk_misses']==0, 'risk sample')
+    require(approval['case']=='A20' and healthy['result']=='ACTIVE' and drill['result']=='ROLLED_BACK'
+            and drill['policy']['version']==evaluation['base_version'] and
+            drill['check']['metrics']['risk_misses']==1 and
+            drill['reopened']==sum(r['check']['metrics']['linked'] for r in (healthy,drill)),
+            'wrong rollback')
+    return dict(public=public,metrics=data,reopened=drill['reopened'])
+
+
+def check_cost():
+    sample,=source('load2','budget.jsonl')
+    audit=sample['ledger']
+    require(audit['attempts']==3 and audit['unsettled']==0
+            and audit['charged_micro']==sample['model_calls']==sample['external_actions']==0
+            and sample['admission']['pending']==sample['admission']['running']==0,'quota outcome')
+    counts=Counter('executed' if r.get('steps') else r['state'] for r in sample['outputs'])
+    require(counts=={'RESOURCE_EXHAUSTED':7,'executed':3},'incorrect oversubscription')
+    return dict(admission=dict(counts),ledger=audit)
+
+
+def check_model():
+    cpu=source('cpu')
+    model_trial.check_prefix(cpu)
+    require(cpu[-1]['kind']=='hold' and cpu[-1]['balance']['attempts']==0 and
+            cpu[-1]['free_mib']<cpu[-1]['minimum_mib'],'preflight result')
+    partial=source('cpu','partial.jsonl')
+    require(len(partial)==8 and partial[0]['digest']==model_trial.PIN and
+            [r['id'] for r in partial[1:]]==[q['id'] for q in [model_trial.PREP,*model_trial.inputs()[:6]]],
+            'mixed rehearsal')
+    settings,=source('bad_device','settings.jsonl')
+    device_trial.validate_device(settings)
+    gate,=source('bad_device')
+    require(settings['offloaded']==37 and gate==dict(offload_request=37,requests=0,ready=False,
+            reason='WARMUP_GRAPH'), 'failed device gate')
+    return dict(incomplete_desktop_calls=len(partial)-1,desktop_status=cpu[-1]['kind'],
+          broken_device=gate,original=device_trial.review(source('gpu')),
+          regression=intent_trial.review(source('transfer','regression.jsonl')),
+          transfer=intent_trial.review(source('transfer')))
+
+
+def check():
+    files=snapshot()
+    reference=parse((EVIDENCE/'raw-digests.json').read_bytes())
+    require(files==reference,'raw file inventory or digest changed')
+    original=check_locks(source('first_lock'),REVISIONS['first_lock'])
+    candidates=check_locks(source('load2','locks.jsonl'),REVISIONS['load2'])
+    broken,fixed=source('ids')
+    require(broken['keys']==1 and broken['observed']=='FAIL' and fixed['keys']==fixed['stores']==4
+            and fixed['observed']=='PASS','id regression')
+    dashboard=source('desk')
+    require(all(x['sha']==(desk_trial.PREVIOUS if x['variant']=='before' else REVISIONS['desk'])
+                for x in dashboard),'changed browser revision')
+    return dict(source_count=len(files),baseline=performance.BASE,source=REVISIONS,
+          locks=dict(initial=original,current=candidates),work=check_load(),cost=check_cost(),
+          policy=check_policy(),team=probe_teams.verify(source('team')),
+          desk=desk_trial.summary(dashboard,20),axi=compare_axi_local.summary(source('axi')),
+          device=check_model(),scope='LOCAL_SYNTHETIC_EVIDENCE_ONLY')
+
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--json',action='store_true')
+    args=cli.parse_args()
+    data=check()
+    if args.json:
+        print(json.dumps(data,sort_keys=True,allow_nan=False))
+    else:
+        print('Verified',data['source_count'],'synthetic metric files.')
+        print('Recomputed two lock crossovers, 14400 jobs, 36 restarts and desktop UI timings.')
+        print('Preserved CPU and device stops. Reviewed inference, quota, AXI and team decisions.')
+        print('Does not run an external audit, second-PC restore, service or deployment.')
+
+
+if __name__=='__main__':
+    main()
