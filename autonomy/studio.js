@@ -185,6 +185,7 @@ function grantButtons(g){
  return act?`<div class="actions">${button(act[0]+':'+id,act[1],g.state==='ACTIVE'?'':'primary')}${button('revokeView:'+id,'철회','text')}</div>`:''
 }
 const blockReason=code=>({
+ BOOKING_CHANGED:'예약 승인과 원본이 달라 실행을 보류했어요',
  POLICY_CHANGED:'업무 처리 기준이 바뀌었어요',SIMULATION_CHANGED:'시험 증빙이 일치하지 않아요',
  APPROVAL_CHANGED:'승인 이력을 확인할 수 없어요',EXPIRED:'위임 기간이 지났어요',
  SOURCE_REVOKED:'공급자의 사용 조건을 확인할 수 없어요',REVOKED:'위임을 철회했어요',
@@ -242,7 +243,7 @@ function work(){
  ${panel('실행 시간선',`<div id="runRows">${runRows()}</div>${older('olderRuns',office.runs_cursor,'이전 회차 더 보기')}`)}
  ${panel('예약 목록',`<div id="taskRows">${taskRows(office.tasks)}</div>${older('olderTasks',office.tasks_cursor,'다음 예약 더 보기')}`,button('schedule','예약 등록','',g?.state!=='ACTIVE'))}
  ${capacityPanel()}</div>
- <div>${g?runPanel():''}${diagnostics()}${panel('합성 실행기',`<p>예약 시각이 지난 합성 건을 한 번 확인해요. 이 실험실은 PC에 상주 작업을 설치하지 않아요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
+ <div>${g?runPanel():''}${diagnostics()}${panel('합성 실행기',`<p>시각이 지난 합성 예약을 한 건 확인해요. 브라우저를 닫은 뒤에는 설치본의 START.md에서 일괄 확인 방법을 볼 수 있어요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
 }
 function showReport(doc){
  proof=doc
@@ -410,7 +411,7 @@ async function dispatch(key){
  }
  if(verb==='schedule'){
   const when=new Date(Date.now()+32400000+120000).toISOString().slice(0,16)
-  present('합성 원장 한 번 예약',`<form id="booking" class="inputs"><label>실행 시각 · 한국 시간<input type="datetime-local" name="due" value="${when}" required></label><label class="agree"><input required type="checkbox" name="consent">승인한 합성 원장 한 건과 내부 검토본만 사용합니다.</label><p>시각이 지나면 업무 현황에서 지금 확인을 눌러 실행하세요.</p><button class="primary">등록</button></form>`);return
+  present('합성 원장 한 번 예약',`<form id="booking" class="inputs"><label>실행 시각 · 한국 시간<input type="datetime-local" name="due" value="${when}" required></label><label class="agree"><input required type="checkbox" name="consent">승인한 합성 원장 한 건과 내부 검토본만 사용합니다.</label><p>시각이 지나면 지금 확인을 누르거나 설치본에서 일괄 확인하세요. 상주 작업은 설치되지 않아요.</p><button class="primary">등록</button></form>`);return
  }
  if(verb==='review'){
   present('위임 범위 확인',`<h3>${esc(g.spec.title)}</h3><p>${esc(g.spec.goal)}</p><p>합성 자료 읽기와 내부 검산만 허용됩니다. 30일 뒤 자동 만료되며 새 예약은 별도 신청해야 해요.</p><div class="scopeLine">권한 ${esc(g.allowed.join(' · '))}<br>자료 ${esc(g.resources.join(' · '))}<br>시험 ${esc(g.simulation_ref.slice(0,12))} · ${g.revision}판</div>${button('approve:'+id,'이 범위만 승인','primary')}`);return

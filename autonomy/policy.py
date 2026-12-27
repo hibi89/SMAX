@@ -99,7 +99,7 @@ def studio_revision():
     and suppliers can reach that worker. Load once per process, never hot-swap.
     """
     root=Path(__file__).resolve().parent
-    names=('studio.py','office.py','market.py','readmodel.py')
+    names=('studio.py','office.py','market.py','readmodel.py','settle_due.py')
     return digest([(name,moa.digest((root/name).read_bytes())) for name in names])
 
 
@@ -301,6 +301,46 @@ def execution_scope(db, version, at, grant):
         return None
     return digest([row['scope_digest'],row['id'],row['approval_revision'],row['revision'],
                    row['expires_at'],row['simulation_ref'],grant])
+
+
+def booking_valid(db, row, version):
+    """Reconstruct the approved Studio command, never trust the queue alone.
+
+    Only the opt-in Studio has command receipts. A single local database does
+    not authenticate its owner or protect against rewriting every table.
+    """
+    rev=row['approval']
+    if (type(rev) is not int or not 1<=rev<moa.LIMIT or row['kind']!='demo'
+            or row['version']!=version or row['status']!='pending'
+            or row['source'] is not None or row['job'] is not None):
+        return False
+    try:
+        when=datetime.fromisoformat(row['due'])
+        if (when.utcoffset()!=timedelta(hours=9) or when.second or when.microsecond
+                or row['due']!=when.isoformat(timespec='seconds')
+                or row['period']!=when.strftime('%Y-%m')
+                or datetime.fromisoformat(row['next_at'])<when
+                or (row['attempts']==0 and row['next_at']!=row['due'])):
+            return False
+    except (ValueError,TypeError,OverflowError):
+        return False
+    receipt=moa.encode(dict(queue_id=row['id'],revision=rev+1))
+    records=db.execute("""SELECT c.request_id,c.body_digest FROM runtime_binding b
+        JOIN delegation d ON d.workspace=b.workspace AND d.space=b.space
+              AND CAST(d.id AS TEXT)=b.delegation AND d.state='ACTIVE'
+        JOIN events e ON e.rev=? AND e.action='schedule' AND e.version=?
+        JOIN audit a ON a.revision=e.rev AND a.verb='schedule' AND a.target=?
+              AND a.at_utc=e.stamp AND a.reason='OWNER_CONTROL'
+        JOIN command_receipt c ON c.workspace=b.workspace AND c.space=b.space
+              AND c.action='schedule' AND c.actor=a.actor AND c.receipt=?
+              AND c.completed_utc=e.stamp
+        WHERE d.approval_revision<=? AND e.stamp<? AND ?<d.expires_at LIMIT 2""",
+        (rev+1,version,str(row['id']),receipt,rev,runtime.iso(when),runtime.iso(when))).fetchall()
+    if len(records)!=1:
+        return False
+    original=dict(action='schedule',request_id=records[0]['request_id'],version=version,
+                  expected_revision=rev,rev=rev,due=when.strftime('%Y-%m-%dT%H:%M'),consent=True)
+    return records[0]['body_digest']==digest([studio_revision(),original])
 
 
 def incident(db,subject,reason,at):

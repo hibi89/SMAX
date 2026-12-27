@@ -14,7 +14,7 @@ PINNED={
     'catalog.json':'e305d089e76623740829858c681df57a48910e332ffe8fd2928cf7b28b3263fb',
 }
 SOURCE=('team_graph.py','teams.py','industry.py','practice.py','closings.py','market.py',
-        'studio.py','local.py','night.py','follow.py','runtime.py','policy.py','moa.py',
+        'studio.py','settle_due.py','local.py','night.py','follow.py','runtime.py','policy.py','moa.py',
         'office.py','readmodel.py','publication.py','inquiry.py','inquiry_evaluation.py',
         'bora.py','bora_fixtures.py','snapshot_checks.py','snapshot.py','restore_drill.py','status_limit.py','review.html',*studio.SCRIPTS,*studio.STYLES)
 STATIC_LIMIT=512*1024  # Local review budget, not a provider's quota.
@@ -71,6 +71,14 @@ Windows 11과 Python 3.11에서 시험한 로컬 개발판입니다. 압축을 �
 같은 달의 첫 원장을 다시 선택해 재개를 확인하세요. 성장 연구소에서 보라의 분리 시험과 복구도 시도할 수 있습니다.
 
 이 앱은 브라우저와 같은 컴퓨터의 실행기만 사용합니다. 예약은 업무 현황에서 직접 확인하고 터미널에서 Ctrl+C로 종료합니다.
+브라우저를 닫은 뒤에도 이미 승인한 예약을 한 번 처리할 수 있습니다. 압축을 푼 위치에서 한빛 공방은 아래 명령을 사용하세요.
+여름 문구는 마지막 인수만 south로 바꿉니다. 합성 폴더 demo는 START.cmd로 먼저 만들어야 합니다.
+
+    python -B -X utf8 autonomy/settle_due.py demo north
+
+명령을 시작할 때 시각이 지난 예약만 한 번에 최대 16개 확인하고 종료합니다. PC에 상주 작업이 생기지 않습니다.
+DONE과 IDLE은 처리가 끝났거나 현재 할 일이 없는 경우입니다. PARTIAL은 다음 묶음이 남은 경우이고, HOLD는 확인이 필요한 경우입니다.
+업무 현황에서 마지막 신호와 검토본을 확인하세요. 정지 또는 철회된 위임은 이 명령으로 다시 열 수 없습니다.
 실제 출금, 게시, 전송 또는 운영 위임을 수행하지 않습니다. 여러 사람의 인증이나 운영 용도로 사용하지 마세요.
 
 ## 복원 연습 A23

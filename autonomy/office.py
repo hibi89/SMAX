@@ -177,6 +177,8 @@ def booking(db,engine,cmd,folder,at):
             when=datetime.strptime(cmd.req.get('due'),'%Y-%m-%dT%H:%M').replace(tzinfo=night.KST)
         except (TypeError,ValueError):
             raise policy.Problem(422,'DUE_FORMAT') from None
+        if cmd.req['due']!=when.strftime('%Y-%m-%dT%H:%M'):
+            raise policy.Problem(422,'DUE_FORMAT')
         active=policy.active(db,engine.VERSION,at)
         if not active or runtime.iso(when)>=active['expires_at']:
             raise policy.Problem(409,'OUTSIDE_APPROVAL')

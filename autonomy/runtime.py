@@ -234,6 +234,22 @@ def _claim(db, engine, at, auth, *, row=None, text=None, kind=None, period=None,
                   qid, sha(engine.moa.encode(key).encode()), text, subject)
 
 
+def verified_booking(db, engine, row, at):
+    if db.execute('SELECT space FROM runtime_binding').fetchone()[0]=='local':
+        return True
+    if engine.policy.booking_valid(db,row,engine.VERSION):
+        return True
+    # Leave one incident. No retry or automatic amendment of the reservation.
+    for slot in db.execute("""SELECT * FROM run_slot WHERE queue_id=?
+            AND state IN ('READY','RETRY_OUTPUT','PAUSED','RUNNING')""", (row['id'],)).fetchall():
+        if slot['state']=='RUNNING':
+            end_attempt(db,slot,at,'BOOKING_CHANGED')
+        transition(db,slot,'CANCELLED','BOOKING_CHANGED',at)
+    engine.night.issue(db,row,'원래 승인한 예약을 다시 확인하세요.',at.astimezone(engine.night.KST))
+    engine.policy.incident(db,'booking-'+str(row['id']),'BOOKING_CHANGED',at)
+    return False
+
+
 def claim_due(db, engine, at):
     """First eligible scheduled slot. Never let a later worker steal a live lease."""
     auth = authority(db, engine, at)
@@ -253,8 +269,7 @@ def claim_due(db, engine, at):
         pending = db.execute("SELECT 1 FROM queue WHERE status='pending' AND version=?",
                              (engine.VERSION,)).fetchone()
         return None, bool(daily or pending)
-    if row['kind']!='demo' and db.execute('SELECT space FROM runtime_binding').fetchone()[0]!='local':
-        engine.night.issue(db,row,'허용되지 않은 원장입니다.',at.astimezone(engine.night.KST))
+    if not verified_booking(db,engine,row,at):
         return None, True
     return _claim(db, engine, at, auth, row=row), True
 
@@ -276,6 +291,8 @@ def current(db, engine, ticket, at):
         return row, 'NOT_AUTHORIZED'
     if ticket.queue_id:
         q = db.execute('SELECT * FROM queue WHERE id=?', (ticket.queue_id,)).fetchone()
+        if q and q['status']=='pending' and not verified_booking(db,engine,q,at):
+            return None,'BOOKING_CHANGED'
         if (not q or q['status'] != 'pending' or q['version'] != ticket.version
                 or q['approval'] != ticket.approval or q['due'] != ticket.due
                 or q['kind'] != ticket.kind or q['period'] != ticket.period
@@ -582,6 +599,16 @@ def tick(engine, folder, at=None, *, clock=None):
                           OR EXISTS(SELECT 1 FROM queue WHERE status='pending')""").fetchone())
 
 
+def expire_manual(db, at):
+    """Mark only expired, incomplete manual work. Caller owns BEGIN IMMEDIATE."""
+    rows=db.execute("""SELECT s.* FROM run_slot s JOIN run_attempt a ON s.id=a.run_id
+          AND s.generation=a.generation WHERE s.queue_id IS NULL AND s.state='RUNNING'
+          AND a.ended_at IS NULL AND a.lease_until<=?""", (iso(at),)).fetchall()
+    for old in rows:
+        reject(db, old, 'EXPIRED', at)
+    return len(rows)
+
+
 def manual(engine, folder, req, *, command=None, clock=utc, connection=None):
     mode, period = req.get('mode'), req.get('period')
     text = engine.selection(req)
@@ -608,11 +635,7 @@ def manual(engine, folder, req, *, command=None, clock=utc, connection=None):
             saved = engine.read_job(db, existing[0])['id']
             reconfirm(db, mode, period, digest, at)
             return command.complete(db,at,dict(job=saved)) if command else saved
-        # A stopped manual process never needs access to the original bytes again.
-        for old in db.execute("""SELECT s.* FROM run_slot s JOIN run_attempt a ON s.id=a.run_id
-               AND s.generation=a.generation WHERE s.queue_id IS NULL AND s.state='RUNNING'
-               AND a.lease_until<=?""", (iso(at),)).fetchall():
-            reject(db, old, 'EXPIRED', at)
+        expire_manual(db, at)
         ticket = _claim(db, engine, at, grant, kind=mode, period=period,
                         text=text, approval=rev, raw_digest=digest)
         if command:
