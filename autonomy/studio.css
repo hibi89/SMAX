@@ -51,4 +51,15 @@ dialog{color:var(--ink);width:min(580px,94vw);max-height:90dvh;overflow:auto;ove
 @media(max-width:850px){.tiles{grid-template-columns:1fr 1fr;gap:12px}.cols{grid-template-columns:1fr 1fr;gap:12px}.ledgerArt{width:28%}.linebtn{grid-template-columns:minmax(0,1fr) 20px}.linebtn strong{grid-column:1;text-align:start}.linebtn svg{grid-column:2;grid-row:1/3}.box>.row h2{font-size:19px}}
 @media(max-width:720px){.bar,main{width:92%}.bar{gap:6px}.brand{font-size:23px}.brand svg{width:31px}.cols{display:block}.cover>div{max-width:100%}.cover{padding:23px 19px}.cover h1{max-width:80%;margin:14px 0;font-size:28px}.cover p{font-size:16px}.ledgerArt{width:23%;right:2%;top:28%}.eyebrow{font-size:14px}.context{margin-top:15px;gap:8px}.meta{font-size:13px}.stat{padding:15px}.info{gap:8px}.stat small{font-size:13px}.bar .tools{gap:0}.tiles,.cols{margin:14px 0}.box{margin:0 0 14px}.box>.row:first-child{gap:8px}.actions{gap:8px}.light,.ghost{padding:10px 13px}.inputs label{max-width:100%}}
 @media(max-width:400px){.ledgerArt{display:none}.cover h1{max-width:100%;font-size:26px}.stat{padding:13px}.stat span{font-size:15px}.row.heading{margin-top:12px}.box,dialog{padding:16px}.bar{width:96%}.bar .brand{gap:4px}.tools .person{width:43px}.tools button{padding:7px}.linebtn{padding:12px 0}.facts{gap:10px 6px}.tiles{gap:8px}.context div{gap:6px}}
+@media(max-width:1080px){nav.open{max-height:calc(100dvh - 68px);overflow-y:auto;overscroll-behavior:contain}}
+@media(max-width:288px){
+ .bar{gap:2px}.bar .brand{font-size:0;gap:0;min-height:44px}.bar .brand svg{width:30px}
+ .bar .tools>button{padding:6px;width:44px;min-height:44px}
+ nav.open{grid-template-columns:1fr;gap:4px;padding:8px 6%}
+ .eyebrow{flex-wrap:wrap;gap:6px}.eyebrow i{display:none}
+ .tiles,.facts{grid-template-columns:minmax(0,1fr)}
+ .facts{gap:2px}.facts dd{text-align:start;margin-bottom:10px}
+ .cover,.box,dialog{padding:12px}.cover h1{font-size:24px}
+ .linebtn{column-gap:4px}.context .meta{flex-wrap:wrap}.box>.row h2{flex-wrap:wrap}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

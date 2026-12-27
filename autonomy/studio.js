@@ -345,6 +345,20 @@ function mount(){
  tools.querySelector('[data-action=search]').innerHTML=icon('search')
  tools.querySelector('[data-action=company]').textContent='전환'
  $('menu').innerHTML=icon('menu')
+ const collapseMenu=()=>{
+  $('nav').classList.remove('open')
+  $('menu').setAttribute('aria-expanded','false')
+ }
+ $('nav').addEventListener('focusout',event=>{
+  if(event.relatedTarget && event.relatedTarget!==$('menu') && !$('nav').contains(event.relatedTarget))collapseMenu()
+ })
+ $('nav').addEventListener('click',event=>{
+  const link=event.target.closest('a')
+  if(link && link.hash===location.hash){
+   collapseMenu()
+   $('app').querySelector('h1')?.focus()
+  }
+ })
  $('modal').setAttribute('aria-labelledby','heading')
  $('modal').addEventListener('close',()=>{
   if($('modal').open)return
@@ -364,7 +378,9 @@ function mount(){
   if(key==='close'){dismiss();return}
   if(key==='menu'){
    const expanded=$('nav').classList.toggle('open')
-   $('menu').setAttribute('aria-expanded',String(expanded));return
+   $('menu').setAttribute('aria-expanded',String(expanded))
+   if(expanded)($('nav').querySelector('[aria-current]')||$('nav').querySelector('a'))?.focus()
+   return
   }
   if(key==='refreshClose'){dismiss();handle(refresh);return}
   handle(async()=>{
@@ -390,7 +406,7 @@ function mount(){
  document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&office){e.preventDefault();searchBox()}
   if(e.key==='Escape'&&$('nav').classList.contains('open')){
-   $('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('menu').focus()
+   collapseMenu();$('menu').focus()
   }
  })
  window.addEventListener('hashchange',()=>handle(async()=>{
