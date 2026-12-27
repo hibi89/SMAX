@@ -17,22 +17,22 @@ def high_water(db):
     return scalar(db, 'SELECT coalesce(max(id),0) FROM case_log')
 
 
-def encode_cursor(session, high, after):
+def encode_cursor(session, high, after, purpose=b''):
     raw=(str(high)+'.'+str(after)).encode('ascii')
-    sig=hmac.digest(session.page_key,raw,'sha256')
+    sig=hmac.digest(session.page_key,purpose+raw,'sha256')
     return base64.urlsafe_b64encode(raw+sig).decode('ascii')
 
 
-def parse_cursor(session, cursor):
+def parse_cursor(session, cursor, purpose=b''):
     try:
         if not isinstance(cursor,str) or not 1<=len(cursor)<=128:
             raise ValueError()
         whole=base64.b64decode(cursor.encode('ascii'),altchars=b'-_',validate=True)
         data,tag=whole[:-32],whole[-32:]
-        if not hmac.compare_digest(hmac.digest(session.page_key,data,'sha256'),tag):
+        if not hmac.compare_digest(hmac.digest(session.page_key,purpose+data,'sha256'),tag):
             raise ValueError()
         high,after=map(int,data.split(b'.'))
-        if not 0<=after<=high:
+        if min(after,high)<0 or (not purpose and after>high):
             raise ValueError()
         return high,after
     except (ValueError,TypeError):
@@ -104,6 +104,73 @@ def search(db,query):
     return dict(items=[dict(r) for r in records])
 
 
+ACTIVITY_SIZE=15
+
+
+def mutable_version(db):
+    # Monotone marks for synthetic schedule and delegation mutations.
+    return scalar(db,"""SELECT (SELECT rev FROM employee)+(SELECT coalesce(max(seq),0) FROM audit)
+                +(SELECT coalesce(max(id),0) FROM run_event)
+                +(SELECT coalesce(max(id),0) FROM incident)""")
+
+
+def activity(db,session,*,high=None,cursor=None):
+    if cursor is None:
+        high=scalar(db,'SELECT coalesce(max(id),0) FROM run_event') if high is None else high
+        rows=db.execute("""SELECT s.id,s.business_day,s.kind,s.period,
+            s.state,s.generation,s.reason_code,s.next_at,o.checked_at,o.job_id
+            FROM run_slot s LEFT JOIN run_output o ON o.run_id=s.id ORDER BY s.id DESC LIMIT ?""",
+            (ACTIVITY_SIZE+1,)).fetchall()
+    else:
+        high,before=parse_cursor(session,cursor,b'activity')
+        # Read the last transition that already existed on page one. A later
+        # publication must not leak its job reference into the earlier slice.
+        rows=db.execute("""SELECT s.id,s.business_day,s.kind,s.period,e.result AS state,
+              e.attempt AS generation,e.reason_code,NULL AS next_at,o.checked_at,o.job_id
+              FROM run_slot s JOIN run_event e ON e.id=(SELECT id FROM run_event
+              WHERE run_id=s.id AND id<=? ORDER BY seq DESC LIMIT 1)
+              LEFT JOIN run_output o ON o.run_id=s.id AND e.result IN ('PUBLISHED','EMPTY')
+              WHERE s.id<? ORDER BY s.id DESC LIMIT ?""",
+              (high,before,ACTIVITY_SIZE+1)).fetchall()
+    return page(session,rows,high,b'activity',ACTIVITY_SIZE)
+
+
+def page(session,rows,high,purpose,size):
+    carry=encode_cursor(session,high,rows[size-1]['id'],purpose) if len(rows)>size else None
+    return dict(items=[dict(r) for r in rows[:size]],cursor=carry)
+
+
+def position(db,session,purpose,cursor):
+    high=mutable_version(db)
+    if cursor is None:
+        return high,None
+    seen,key=parse_cursor(session,cursor,purpose)
+    if seen!=high:
+        raise policy.Problem(409,'LIST_CHANGED')
+    return high,key
+
+
+def bookings(db,session,cursor=None):
+    high,key=position(db,session,b'bookings',cursor)
+    where=''
+    args=()
+    if key is not None:
+        due=scalar(db,'SELECT due FROM queue WHERE id=? AND status=?',(key,'pending'))
+        if not due:
+            raise policy.Problem(409,'LIST_CHANGED')
+        where=' AND (due,id)>(?,?)'
+        args=(due,key)
+    rows=db.execute("""SELECT id,due,status,next_at,attempts,kind FROM queue WHERE status='pending'"""
+                    +where+' ORDER BY due,id LIMIT ?',(*args,ACTIVITY_SIZE+1)).fetchall()
+    return page(session,rows,high,b'bookings',ACTIVITY_SIZE)
+
+
+def delegations(db,session,cursor=None):
+    high,key=position(db,session,b'grants',cursor)
+    rows=policy.grants(db,key)
+    return page(session,rows,high,b'grants',100)
+
+
 def overview(db,session,version,at):
     state,revision=db.execute('SELECT state,rev FROM employee').fetchone()
     last=scalar(db,'SELECT max(checked_at) FROM run_output')
@@ -138,15 +205,14 @@ def overview(db,session,version,at):
                   role=session.role,version=version,state=state,rev=revision,snapshot_id=snapshot,
                   as_of_utc=runtime.iso(at),last_success=last,heartbeat=heartbeat,health=health,
                   counts=counts,source_health=source,service_fee_krw=0,resource_cost_krw=None,
-                  pending_cursor=None,items=[],recent=[],tasks=[])
+                  pending_cursor=None,items=[],recent=[],tasks=[],runs_cursor=None,tasks_cursor=None)
     if session.role in ('observer','bora'):
         return response
     response.update(pending(db,session))
-    response['recent']=[dict(r) for r in db.execute("""SELECT s.id,s.business_day,s.kind,s.period,
-        s.state,s.generation,s.reason_code,s.next_at,o.checked_at,o.job_id
-        FROM run_slot s LEFT JOIN run_output o ON o.run_id=s.id ORDER BY s.id DESC LIMIT 15""")]
-    response['tasks']=[dict(r) for r in db.execute("""SELECT id,due,status,next_at,attempts,kind
-        FROM queue WHERE status='pending' ORDER BY due,id LIMIT 15""")]
+    runs=activity(db,session,high=marks[0])
+    tasks=bookings(db,session)
+    response.update(recent=runs['items'],runs_cursor=runs['cursor'],tasks=tasks['items'],
+                    tasks_cursor=tasks['cursor'])
     response['incidents']=[dict(r) for r in db.execute("""SELECT id,code,opened_at FROM incident
         WHERE closed_at IS NULL ORDER BY id DESC LIMIT 10""")]
     return response

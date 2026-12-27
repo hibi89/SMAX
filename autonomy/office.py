@@ -33,7 +33,8 @@ EXTRA={
     'run': {'mode','period','scenario'},
     'case': {'id','before'},'run.detail': {'id','before'},
     'read': {'id'},'export': {'id'},'search': {'query'},
-    'pending': {'cursor','limit'},'grant.list': set(),'overview': {'view'},'history': {'before'},
+    'pending': {'cursor','limit'},'grant.list': {'cursor'},'overview': {'view'},
+    'run.list': {'cursor'},'booking.list': {'cursor'},'history': {'before'},
 }
 
 # Fixed read projections. Never accept an action list or user-supplied query here.
@@ -94,6 +95,8 @@ def dashboard(engine,db,cmd,at):
         else:
             item=read(engine,db,part,at)
         panels[label]=item['items'] if label in ('grants','closes') else item
+        if label=='grants' and item['cursor']:
+            panels['grant_cursor']=item['cursor']
     if view=='work':
         panels['capacity']=status_limit.rehearsal(snapshot,at.astimezone(night.KST).date())
     return dict(snapshot,panels=panels)
@@ -114,7 +117,11 @@ def read(engine,db,cmd,at):
             return dashboard(engine,db,cmd,at)
         return readmodel.overview(db,s,engine.VERSION,at)
     if action=='grant.list':
-        return dict(items=policy.grants(db))
+        return readmodel.delegations(db,s,req.get('cursor'))
+    if action=='run.list':
+        return readmodel.activity(db,s,cursor=req.get('cursor'))
+    if action=='booking.list':
+        return readmodel.bookings(db,s,req.get('cursor'))
     if action=='pending':
         return readmodel.pending(db,s,req.get('cursor'),req.get('limit',10))
     if action=='case':

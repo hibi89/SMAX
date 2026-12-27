@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS incident(
 """
 
 READS = frozenset(('overview','case','run.detail','read','export','search','pending',
-    'grant.list','history','briefing','weekly','close.list','close.read','market.list',
+    'grant.list','run.list','booking.list','history','briefing','weekly','close.list','close.read','market.list',
     'market.evidence','practice.list','proposal.list','proposal.detail','team.list',
     'industry.list','industry.read','inquiry.summary','team.read'))
 OWNER = frozenset(('draft','simulate','request','approve','revoke','pause','resume',
@@ -440,11 +440,19 @@ def change(db,command,engine,at,simulation_digest=None):
     return dict(id=key,state=next_state,revision=row['revision']+1)
 
 
-def grants(db):
+def grants(db,before=None):
+    # Keep the one live grant visible even with hundreds of newer drafts.
     output=[]
-    for row in db.execute("""SELECT id,employee_id,workflow,source,spec,allowed,resources,
-                      policy_version,scope_digest,simulation_ref,approval_revision,expires_at,
-                      revoked_at,state,revision,reason FROM delegation ORDER BY id DESC LIMIT 100"""):
+    query="""SELECT id,employee_id,workflow,source,spec,allowed,resources,
+             policy_version,scope_digest,simulation_ref,approval_revision,expires_at,
+             revoked_at,state,revision,reason FROM delegation """
+    if before is None:
+        query+=" ORDER BY (state IN ('ACTIVE','PAUSED')) DESC,id DESC LIMIT 101"
+        args=()
+    else:
+        query+=" WHERE state NOT IN ('ACTIVE','PAUSED') AND id<? ORDER BY id DESC LIMIT 101"
+        args=(before,)
+    for row in db.execute(query,args):
         item=dict(row)
         try:
             for k,kind in (('allowed',list),('resources',list),('spec',dict)):

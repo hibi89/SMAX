@@ -32,7 +32,11 @@ async function fetchAPI(body){
  const response=await fetch('/local',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Smax':current||''},body:JSON.stringify(body)})
  const data=await response.json().catch(()=>({}))
  if(current!==sessionStorage.getItem(sessionKey))throw Error('사업장이 변경됐어요.')
- if(!response.ok)throw Error((data.error||'연결 권한을 다시 확인하세요.')+(data.reason_code?' · '+data.reason_code:'')+(data.change?.phase?' · '+nameOf(data.change.phase):''))
+ if(!response.ok){
+  const problem=Error((data.error||'연결 권한을 다시 확인하세요.')+(data.reason_code?' · '+data.reason_code:'')+(data.change?.phase?' · '+nameOf(data.change.phase):''))
+  problem.code=data.reason_code
+  throw problem
+ }
  return data
 }
 const read=(action,fields={})=>fetchAPI({action,scope_ref:office.scope_ref,...fields})
@@ -82,8 +86,63 @@ function ledgerArt(){
 function caseRows(items){
  return stack(items.map(it=>linkRow('case:'+it.id,`${it.po} · ${it.ref}행`,`${nameOf(it.reason)} · ${it.revision}판`,esc(won(it.amount)))),'확인할 정산 사건이 없어요.')
 }
-function runRows(){
- return stack(office.recent.map(r=>linkRow('trace:'+r.id,`정산 #${r.id} · ${r.period}`,`시도 ${r.generation}회 · ${r.reason_code}`,tag(nameOf(r.state),r.state==='PUBLISHED'?'green':'warn'))),'아직 실행 기록이 없어요.')
+const reasons={VERIFIED:'검증 완료',CLAIMED:'담당 실행기 배정',SAME_LEDGER:'같은 근거 재사용',
+ PAUSED:'일시 정지',REVOKED:'위임 철회',RESUMED:'다시 시작',EXPIRED:'담당 시간 만료',
+ CLOCK_REVERSED:'시계 확인 필요',NOT_AUTHORIZED:'위임 확인 필요',INPUT_PINNED:'입력 판본 확정',
+ BOOKING_CHANGED:'예약 변경',CANCELLED:'예약 취소',DEADLINE:'기한 도달'}
+const reasonName=key=>reasons[key]||blockReason(key)||'상세 기록 확인'
+function runRows(rows=office.recent){
+ return stack(rows.map(r=>linkRow('trace:'+r.id,`정산 #${r.id} · ${r.period}`,`시도 ${r.generation}회 · ${reasonName(r.reason_code)}`,tag(nameOf(r.state),r.state==='PUBLISHED'?'green':'warn'))),'아직 실행 기록이 없어요.')
+}
+function taskRows(rows){
+ return stack(rows.map(r=>`<div class="row datum"><span>${kst(r.due)} KST · ${r.attempts}회 확인</span>${button('cancel:'+r.id,'예약 취소')}</div>`),'예약된 회차가 없어요.')
+}
+function grantList(rows,inbox){
+ return rows.filter(g=>!inbox||g.state==='PENDING_APPROVAL').map(grantCard).join('')
+}
+const older=(action,show,label)=>show?button(action,label,'text'):''
+const moreGrants=()=>older('olderGrants',extras.grant_cursor,'이전 위임 더 보기')
+async function continueList(verb){
+ const [endpoint,cursor,box]={
+  olderRuns:['run.list',office.runs_cursor,'runRows'],
+  olderTasks:['booking.list',office.tasks_cursor,'taskRows'],
+  olderGrants:['grant.list',extras.grant_cursor,'grantRows'],
+ }[verb]
+ const node=$(box)
+ if(!node||!cursor)return
+ let data
+ try{data=await read(endpoint,{cursor})}
+ catch(error){
+  if(error.code==='LIST_CHANGED'&&node.isConnected){
+   await refresh('목록이 바뀌어 최신 순서로 갱신했어요. 변경된 내역을 다시 확인하세요.')
+   return
+  }
+  throw error
+ }
+ if(!node.isConnected)return
+ const first=node.children.length
+ if(verb==='olderRuns'){
+  office.recent.push(...data.items)
+  office.runs_cursor=data.cursor
+  node.insertAdjacentHTML('beforeend',runRows(data.items))
+ }else if(verb==='olderTasks'){
+  office.tasks.push(...data.items)
+  office.tasks_cursor=data.cursor
+  node.insertAdjacentHTML('beforeend',taskRows(data.items))
+ }else{
+  grants.push(...data.items)
+  extras.grant_cursor=data.cursor
+  node.insertAdjacentHTML('beforeend',grantList(data.items,pageKey==='decisions'))
+ }
+ const control=$('app').querySelector('[data-do="'+verb+'"]')
+ if(!data.cursor)control?.remove()
+ const added=node.children.length-first
+ const next=node.children[first]
+ if(next){
+  next.tabIndex=-1
+  next.focus()
+ }else if(!data.cursor)$('app').querySelector('h1')?.focus()
+ say(added?`기록 ${added}건을 더 불러왔어요.${data.cursor?'':' 마지막 기록입니다.'}`:'이 구간에 추가 승인 요청이 없어요.')
 }
 function countStrip(){
  const n=office.counts
@@ -143,7 +202,7 @@ function people(){
  const g=active()
  const start=grants.some(entry=>entry.source==='built_in'&&!['BLOCKED','RETIRED'].includes(entry.state))?'':panel('정산 담당자',`<p>발주량과 순입고, 청구 차액을 행별로 비교하고 증빙 변경을 확인해요.</p>${button('draft','경리 모아 추가','primary')}`)
  return heading('내 AI 직원','허용 자료와 결과물을 정한 뒤 시험을 거쳐 승인합니다.',go('market/workers','AXMART³ 열기'))+
- `<div class="cols"><div>${start}${grants.map(grantCard).join('')}</div>
+ `<div class="cols"><div>${start}<div id="grantRows">${grantList(grants,false)}</div>${moreGrants()}</div>
  <div>${g?runPanel():''}
  ${panel('직원 제작소',`<form id="create" class="inputs"><label>표시 이름<input name="title" maxlength="48" required value="우리 정산 담당자"></label>
  <label>맡길 업무<input name="goal" required maxlength="90" value="정산 차이 검토"></label>
@@ -159,9 +218,8 @@ function runPanel(){
  <p class="hint">지급과 외부 전송은 실행하지 않습니다.</p>`,tag('모아'))
 }
 function decisionsView(){
- const toSign=grants.filter(g=>g.state==='PENDING_APPROVAL')
  const improvements=extras.bora?.items.filter(r=>r.state==='EVALUATED')||[]
- return heading('결정함','정산 예외와 새 위임 승인을 구분합니다.')+countStrip()+toSign.map(grantCard).join('')+
+ return heading('결정함','정산 예외와 새 위임 승인을 구분합니다.')+countStrip()+`<div id="grantRows">${grantList(grants,true)}</div>${moreGrants()}`+
  (improvements.length?panel('정책 승인 대기',boraQueue(improvements)):'' )+
  panel('증빙 확인',`<div id="decisionRows">${caseRows(office.items)}</div><div id="more">${office.pending_cursor?button('more','다음 사건 더 보기'):''}</div>`,tag(`대기 ${office.counts.pending}건`))+
  panel('추적·해소 기록',`<p>발주번호 또는 정산 월로 지난 사건의 처리 이력을 찾으세요.</p>${button('search','전체 사건 검색')}`)
@@ -180,8 +238,11 @@ function work(){
  const g=active()
  return heading('업무 현황','검산과 검토본 저장, 중단과 복구를 한 회차씩 확인하세요.',g?grantButtons(g):go('people','위임 설정'))+
  industryTabs()+
- `<div class="cols"><div>${panel('실행 시간선',runRows())}${panel('예약 목록',stack(office.tasks.map(r=>`<div class="row datum"><span>${kst(r.due)} KST · ${r.attempts}회 확인</span>${button('cancel:'+r.id,'예약 취소')}</div>`),'예약된 회차가 없어요.'),button('schedule','예약 등록','',g?.state!=='ACTIVE'))}</div>
- <div>${g?runPanel():''}${diagnostics()}${capacityPanel()}${panel('합성 실행기',`<p>예약 시각이 지난 합성 건을 한 번 확인해요. 이 실험실은 PC에 상주 작업을 설치하지 않아요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
+ `<div class="cols"><div>
+ ${panel('실행 시간선',`<div id="runRows">${runRows()}</div>${older('olderRuns',office.runs_cursor,'이전 회차 더 보기')}`)}
+ ${panel('예약 목록',`<div id="taskRows">${taskRows(office.tasks)}</div>${older('olderTasks',office.tasks_cursor,'다음 예약 더 보기')}`,button('schedule','예약 등록','',g?.state!=='ACTIVE'))}
+ ${capacityPanel()}</div>
+ <div>${g?runPanel():''}${diagnostics()}${panel('합성 실행기',`<p>예약 시각이 지난 합성 건을 한 번 확인해요. 이 실험실은 PC에 상주 작업을 설치하지 않아요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
 }
 function showReport(doc){
  proof=doc
@@ -190,18 +251,46 @@ function showReport(doc){
 function evidence(line){
  return `<div class="evidence">${line.proof.map(r=>`<div><b>${esc(r.id)}</b><span>${r.returns?'반품':r.credits?'감액':r.source==='invoices'?'청구':'입고'} ${r.qty}개</span><small>${r.returns||r.credits?'원전표 '+esc(r.returns||r.credits):''}</small></div>`).join('')}</div>`
 }
+const caseStep=e=>`<li><b>${esc(e.actor)} · ${esc(nameOf(e.phase))}</b><p>${esc(e.detail)}</p><small>${kst(e.stamp,true)} · ${e.revision}판</small></li>`
+const auditStep=r=>`<li><b>${esc(r.actor)} · ${esc(r.verb)} #${esc(r.target)}</b><small>${kst(r.at_utc,true)} · ${esc(r.reason)} · ${r.revision}판</small></li>`
+function runStep(e){
+ const time=[['대기',e.queue_ms],['계산',e.compute_ms],['확정 준비',e.commit_ms]]
+  .filter(([,v])=>v!=null).map(([label,v])=>label+' '+v.toFixed(2)+'ms')
+ return `<li><b>${esc(nameOf(e.result))} · ${esc(reasonName(e.reason_code))}</b>
+ <small>${esc(e.reason_code)} · ${e.attempt}번째 시도</small>
+ <div>${kst(e.at_utc,true)} KST</div>${time.length?`<small>${time.join(' · ')}</small>`:''}</li>`
+}
+function eventRows(kind,item){
+ const render={trace:runStep,case:caseStep,audit:auditStep}[kind]
+ const lines=item.events||item.items
+ const action='olderEvents:'+kind+':'+(item.id||0)
+ return `<ol class="steps" id="steps" data-before="${item.before||''}">${lines.map(render).join('')}</ol>${older(action,item.before,'이전 기록 더 보기')}`
+}
+async function continueEvents(kind,id){
+ const el=$('steps')
+ if(!el?.dataset.before)return
+ const fields={before:Number(el.dataset.before)}
+ if(kind!=='audit')fields.id=id
+ const data=await read({trace:'run.detail',case:'case',audit:'history'}[kind],fields)
+ if(!el.isConnected||!$('modal').open)return
+ const first=el.children.length
+ el.insertAdjacentHTML('beforeend',(data.events||data.items).map({trace:runStep,case:caseStep,audit:auditStep}[kind]).join(''))
+ el.dataset.before=data.before||''
+ if(!data.before)el.nextElementSibling?.remove()
+ const next=el.children[first]
+ if(next){next.tabIndex=-1;next.focus()}
+}
 async function openCase(id){
  const item=await read('case',{id})
  const buttons=(item.decision_allowed&&office.state==='ACTIVE')?`<div class="actions">${button('follow:'+id+':'+item.revision,'추가 증빙 확인 맡기기','primary')}${item.phase==='OPEN'?button('ack:'+id+':'+item.revision,'읽음 처리'):''}</div>`:''
  const info=item.damaged?'<p class="alert">검토본이 손상되어 판단과 저장을 중지했어요.</p>':
  `<div class="breakdown"><b>${esc(nameOf(item.reason))}</b><h2>${won(item.amount)}</h2><p>최초 순입고 ${item.base.net}개 → 현재 ${item.latest_line.net}개<br>청구 ${item.latest_line.bill.toLocaleString()}원 − 입고 공급가 ${item.latest_line.due.toLocaleString()}원</p>
  ${evidence(item.latest_line)}${button('read:'+item.latest,'검토본 열기','text')}</div>`
- present(`사건 ${id} · ${item.po} ${item.ref}행`,info+buttons+`<h3>판단 기록</h3><ol class="steps">${item.events.map(e=>`<li><b>${esc(e.actor)} · ${esc(nameOf(e.phase))}</b><p>${esc(e.detail)}</p><small>${kst(e.stamp,true)} · ${e.revision}판</small></li>`).join('')}</ol>`)
+ present(`사건 ${id} · ${item.po} ${item.ref}행`,info+buttons+`<h3>판단 기록 · 최신순</h3>${eventRows('case',item)}`)
 }
 function openTrace(r){
  present(`정산 #${r.id} · ${nameOf(r.state)}`,`<p>업무일 ${esc(r.business_day)} · 입력 ${r.input_revision}판</p>
- <ol class="steps">${r.events.slice().reverse().map(e=>`<li><b>${esc(nameOf(e.result))}</b><small>${esc(e.reason_code)} · ${e.attempt}번째 시도</small>
- <div>${kst(e.at_utc,true)} KST${e.compute_ms==null?'':` · 계산 ${e.compute_ms.toFixed(2)}ms`}</div></li>`).join('')}</ol>
+ ${eventRows('trace',r)}
  ${r.job_id?button('read:'+r.job_id,'저장본 확인','primary'):''}
  ${r.prior_run?button('trace:'+r.prior_run,'이전 회차'):''}<p class="hint">추적 번호 ${esc(r.trace_id)}</p>`)
 }
@@ -293,6 +382,8 @@ async function dispatch(key){
   await refresh('사업장을 전환했어요.');return
  }
  if(verb==='search'){searchBox();return}
+ if(['olderRuns','olderTasks','olderGrants'].includes(verb)){await continueList(verb);return}
+ if(verb==='olderEvents'){await continueEvents(param,Number(extra));return}
  if(verb==='case'){await openCase(id);return}
  if(verb==='trace'){openTrace(await read('run.detail',{id}));return}
  if(verb==='more'){
@@ -310,7 +401,7 @@ async function dispatch(key){
  }
  if(verb==='history'){
   const data=await read('history')
-  present('업무 이력',stack(data.items.map(r=>`<div class="datum"><b>${esc(r.actor)} · ${esc(r.verb)} #${esc(r.target)}</b><small>${kst(r.at_utc,true)} · ${esc(r.reason)} · ${r.revision}판</small></div>`),'기록이 없어요.'));return
+  present('업무 이력',data.items.length?eventRows('audit',data):'<p>기록이 없어요.</p>');return
  }
  if(verb==='sample'){
   const saved=await mutate('run',{mode:'sample',scenario:param,period:period(office.as_of_utc)})
