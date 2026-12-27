@@ -100,6 +100,7 @@ def industry_checks(p,out):
         if key=='budget':
             capture(p,out,'stock-budget')
         p.keyboard.press('Escape')
+        expect(act(p,'checkTrade:'+key)).to_be_focused()
     act(p,'checkTrade:short').click()
     expect(p.locator('#notice')).to_contain_text('같은 합성 입력')
     p.keyboard.press('Escape')

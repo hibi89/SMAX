@@ -201,12 +201,16 @@ function nav(){
  $('menu').setAttribute('aria-expanded','false')
 }
 function render(){
+ const oldFocus=$('app').contains(document.activeElement)?document.activeElement.dataset.do:null
  nav()
  $('context').innerHTML=`${tag('합성 실험실')}<span>${esc(office.companies[office.workspace])}</span>${tag(nameOf(office.state),office.state==='ACTIVE'?'green':'')}`
  $('period').textContent=`${kst(office.as_of_utc)} KST · ${nameOf(office.health)}`
  const pages={home,decisions:decisionsView,people,work,...ext.pages}
  const show=pages[pageKey]||pages[pageKey.split('/')[0]]||home
  $('app').innerHTML=show()
+ if(oldFocus&&!$('modal').open){
+  $('app').querySelector('[data-do="'+CSS.escape(oldFocus)+'"]')?.focus({preventScroll:true})
+ }
  $('app').setAttribute('aria-busy','false')
  const title=$('app').querySelector('h1')
  document.title='SMAX² · '+(title?.innerText||'내 회사')
@@ -310,10 +314,11 @@ function mount(){
  $('menu').innerHTML=icon('menu')
  $('modal').setAttribute('aria-labelledby','heading')
  $('modal').addEventListener('close',()=>{
+  if($('modal').open)return
   const fallback=focusBefore?.dataset?.do&&document.querySelector('[data-do="'+CSS.escape(focusBefore.dataset.do)+'"]')
   const target=focusBefore?.isConnected?focusBefore:fallback
-  if(target&&target!==document.body)target.focus()
-  else document.querySelector('h1')?.focus()
+  if(target&&target!==document.body)target.focus({preventScroll:true})
+  else document.querySelector('h1')?.focus({preventScroll:true})
   focusBefore=null
   if(!$('modal').open){$('detail').replaceChildren();proof=null}
  })
