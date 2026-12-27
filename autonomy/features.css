@@ -1,6 +1,7 @@
 .rail{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;border-bottom:1px solid var(--edge);padding:0 0 12px}
 .rail a{color:var(--muted);padding:10px 16px;border-radius:12px;min-height:44px;font-weight:bold}
 .rail a.on,.rail a:hover{color:#2148c2;background:#e0e9ff}
+.marketInfo{margin:0 0 16px}.marketInfo small{margin-left:10px}
 .labHero{display:flex;justify-content:space-between;align-items:center;gap:22px;background:linear-gradient(110deg,#2f2364,#7140c9);color:white;padding:32px;border-radius:18px}
 .labHero .eyebrow{color:#eedfff}.labHero h2{color:white;font-size:29px;margin:8px 0}.labHero p{color:#f2edff;max-width:630px;margin:0}
 .labHero button.primary{background:white;color:#5627a5;border:0;flex-shrink:0}.labHero button.primary:hover{background:#f0eaff}

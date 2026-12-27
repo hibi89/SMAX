@@ -344,7 +344,8 @@ def change(db,command,engine,at,simulation_digest=None):
         if not simulation_digest:
             raise Problem(409,'TEST_REQUIRED')
         if row['source']=='candidate':
-            return dict(id=key,state='DRAFT',revision=row['revision'],simulation_only=True)
+            return dict(id=key,state='DRAFT',revision=row['revision'],simulation_only=True,
+                        cases=simulation_digest)
         if not source_ok(db,row,at,adopting=True):
             raise Problem(409,'CANNOT_ADOPT')
         ref=digest([key,row['scope_digest'],version,simulation_digest,runtime.iso(at)])

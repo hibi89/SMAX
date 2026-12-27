@@ -5,6 +5,7 @@ import json
 import sqlite3
 
 import bora
+import market
 import follow
 import night
 import policy
@@ -14,6 +15,7 @@ import runtime
 GRANT_ACTIONS={'draft','simulate','request','approve','pause','resume','revoke'}
 EXTRA={
     **bora.ACTIONS,
+    **market.ACTIONS,
     'draft': {'source','title','goal','confirmation','resources','allowed'},
     'simulate': {'id'}, 'request': {'id'},'approve': {'id','scope_digest','simulation_ref'},
     'pause': {'id'},'resume': {'id'},'revoke': {'id'},
@@ -49,6 +51,8 @@ def refresh(db,version,clock):
 
 def read(engine,db,cmd,at):
     action,s,req=cmd.action,cmd.session,cmd.req
+    if action in market.ACTIONS:
+        return market.query(db,cmd,at)
     if action in bora.ACTIONS:
         return bora.query(db,cmd)
     if action=='overview':
@@ -185,7 +189,8 @@ def handle(engine,folder,session,req,clock):
                 row=policy.record(db,req.get('id'))
                 policy.match(cmd.expected,row['revision'])
             engine.preflight()
-            preparation=policy.digest([engine.SAMPLE,'C1',120000,0,engine.VERSION])
+            preparation=(market.preview_run() if row['source']=='candidate' else
+                         policy.digest([engine.SAMPLE,'C1',120000,0,engine.VERSION]))
         with db:
             db.execute('BEGIN IMMEDIATE')
             at=clock()
@@ -193,7 +198,9 @@ def handle(engine,folder,session,req,clock):
             previous=cmd.replay(db,at)
             if previous:
                 return previous
-            if cmd.action in bora.ACTIONS:
+            if cmd.action in market.ACTIONS:
+                result=market.action(db,cmd,engine,at)
+            elif cmd.action in bora.ACTIONS:
                 result=bora.action(db,cmd,at,preparation)
             elif cmd.action in GRANT_ACTIONS:
                 result=policy.change(db,cmd,engine,at,preparation)

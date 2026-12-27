@@ -83,6 +83,30 @@ def core(p,out):
     expect(act(p,'sample:base')).to_be_enabled()
 
 
+def market_checks(p,out):
+    navigate(p,'market/workers')
+    act(p,'tryPreview:il.matchdesk.reconcile').click()
+    expect(p.locator('#detail')).to_contain_text('LOST_RETURN')
+    expect(p.locator('#detail .datum')).to_have_count(6)
+    p.keyboard.press('Escape')
+    p.locator('.rail a[href="#/market/proof"]').click()
+    act(p,'inspect:il.matchdesk.reconcile').click()
+    expect(p.locator('#detail')).to_contain_text('미부여')
+    p.keyboard.press('Escape')
+    p.locator('.rail a[href="#/market/parts"]').click()
+    expect(p.locator('#app')).to_contain_text('검산 구성 요소')
+    p.locator('.rail a[href="#/market/updates"]').click()
+    act(p,'marketRefresh:valid').click()
+    expect(p.locator('#app')).to_contain_text('명세 검사 완료')
+    act(p,'marketRefresh:paid').click()
+    expect(p.locator('#app')).to_contain_text('COST_OR_LIMIT')
+    p.go_back()
+    expect(p.locator('#app')).to_contain_text('lab.normalize@1')
+    p.locator('.rail a[href="#/market/workers"]').click()
+    expect(act(p,'adopt:lab.settlement@1')).to_be_disabled()
+    capture(p,out,'market')
+
+
 def improvement(p,out):
     p.goto(p.url.split('#')[0]+'#/lab/improve')
     act(p,'discover').click()
@@ -142,6 +166,7 @@ def check(out):
                 core(p,out)
                 switch(p)
                 improvement(p,out)
+                market_checks(p,out)
                 for w in (360,390,768,1366,1920):
                     p.set_viewport_size(dict(width=w,height=900))
                     for route in ('people','work','decisions','home'):
@@ -151,7 +176,7 @@ def check(out):
                         capture(p,out,'home-'+str(w))
                 assert not errors and not external,(errors,external)
                 print(json.dumps(dict(edge=browser.version,widths=[360,390,768,1366,1920],
-                         pages=5,errors=len(errors),external=len(external),exports_verified=1)))
+                         pages=6,errors=len(errors),external=len(external),exports_verified=1)))
             finally:
                 browser.close()
         finally:

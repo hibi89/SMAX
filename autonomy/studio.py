@@ -11,6 +11,7 @@ import tempfile
 import webbrowser
 
 import bora
+import market
 import local
 import moa
 import night
@@ -19,7 +20,7 @@ import runtime
 
 WORKSPACES={'north':'한빛 공방','south':'여름 문구'}
 SYNTHETIC='office-demo'
-SCRIPTS=('studio.js','lab.js')
+SCRIPTS=('studio.js','lab.js','market.js')
 STYLES=('square.css','studio.css','features.css')
 
 
@@ -37,6 +38,7 @@ def open_partition(folder,workspace,space):
         if tuple(binding)!=(workspace,space):
             raise policy.Problem(403,'SCOPE_DENIED')
         bora.install(db,workspace)
+        market.install(db)
     return folder
 
 
