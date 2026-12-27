@@ -7,6 +7,13 @@ import device_trial as gpu
 
 
 class Device(unittest.TestCase):
+    def test_fixed_layer_profiles(self):
+        self.assertEqual(gpu.flags(26),gpu.CHILD_BASE)
+        changed=[(x,y) for x,y in zip(gpu.flags(26),gpu.flags(37)) if x!=y]
+        self.assertEqual(changed,[('26','37')])
+        with self.assertRaises(ValueError):
+            gpu.flags(52)
+
     def test_only_the_pinned_corpus_and_schema_are_sent(self):
         for row in [gpu.trial.PREP,*gpu.trial.inputs()]:
             packet=gpu.packet(row)

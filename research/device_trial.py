@@ -40,6 +40,13 @@ CHILD_BASE=['--offline','--host',LOCAL,'--no-webui','--no-ui-mcp-proxy','--no-sl
             '--alias',ALIAS]
 
 
+def flags(layers):
+    require(type(layers) is int and layers in (LAYERS,37), 'unknown device profile')
+    result=CHILD_BASE.copy()
+    result[result.index('--gpu-layers')+1]=str(layers)
+    return result
+
+
 def identify():
     require(trial.rpc('ps').get('models')==[], 'desktop model busy')
     tags=[x for x in trial.rpc('tags')['models'] if x.get('name')==trial.MODEL]
@@ -136,7 +143,7 @@ def environment(exe,dll,temp):
 
 
 @contextmanager
-def engine(temp):
+def engine(temp,layers=LAYERS):
     import psutil
     started=now()
     prerequisites=guard(True)
@@ -154,7 +161,7 @@ def engine(temp):
     secret=secrets.token_urlsafe(32)
     gate=temp/'auth.txt'
     gate.write_text(secret+'\n',encoding='ascii')
-    args=[str(exe),*CHILD_BASE,'--port',str(port),'--api-key-file',str(gate),'--model',str(blob)]
+    args=[str(exe),*flags(layers),'--port',str(port),'--api-key-file',str(gate),'--model',str(blob)]
     prepared=now()
     log=temp/'device.log'
     with log.open('xb') as err:
@@ -179,7 +186,7 @@ def engine(temp):
             require(re.search(r'using device Vulkan1 \(NVIDIA GeForce GTX 1050 Ti\)',raw),
                     'device selection unconfirmed')
             offload=re.findall(r'offloaded (\d+)/(\d+) layers to GPU',raw)
-            require(offload and int(offload[-1][0])==LAYERS,'unconfirmed offload')
+            require(offload and tuple(map(int,offload[-1]))==(layers,37),'unconfirmed offload')
             context=re.findall(r'\bn_ctx\s*=\s*(\d+)',raw)
             require(context and int(context[-1])==768,'unconfirmed context')
             require(not gate.is_symlink(),'credential scope')
@@ -188,7 +195,7 @@ def engine(temp):
                 verify_ns=prepared-started,startup_ns=warmed-prepared,
                 offloaded=int(offload[-1][0]),layers=int(offload[-1][1]),
                 observed_context=int(context[-1]),device='Vulkan1',load_mode='none',
-                runtime_flags=digest(CHILD_BASE))
+                runtime_flags=digest(flags(layers)))
             yield worker,port,secret,meta
         finally:
             if process.poll() is None:
@@ -253,13 +260,13 @@ def execute(worker,port,key,meter,row,initial):
                 client_cpu_seconds=time.process_time(),whole_ns=now()-t0,**observation)
 
 
-def run():
+def run(layers=LAYERS):
     batch=[trial.PREP,*trial.inputs()]
     with TemporaryDirectory(prefix='smax-device-') as scratch:
         temp=Path(scratch)
         n=len(batch)
         meter=resources.Meter(temp,'triage',resources.Usage(n,768*n,32*n,75000*n),0,[trial.TARIFF])
-        with engine(temp) as (worker,port,key,proof):
+        with engine(temp,layers) as (worker,port,key,proof):
             start_cpu=worker.cpu_times()
             yield dict(kind='meta',backend='llama-local-gpu',model=trial.MODEL,digest=trial.PIN,
                     quant=trial.QUANT,blob=WEIGHTS,runtime=RUNTIME,device_library=BACKEND,
@@ -272,15 +279,20 @@ def run():
         yield dict(kind='audit',closed=True,**meter.audit())
 
 
-def review(data):
-    meta=data[0]
+def validate_device(meta):
+    options=flags(meta['offloaded'])
     require(meta['backend']=='llama-local-gpu' and meta['device']=='Vulkan1'
-            and meta['runtime_flags']==digest(CHILD_BASE) and meta['load_mode']=='none'
+            and meta['runtime_flags']==digest(options) and meta['load_mode']=='none'
             and meta['blob']==WEIGHTS and meta['runtime']==RUNTIME
-            and meta['device_library']==BACKEND and meta['offloaded']==LAYERS
-            and meta['layers']>=LAYERS and meta['observed_context']==768,'runtime evidence')
+            and meta['device_library']==BACKEND and meta['layers']==37
+            and meta['observed_context']==768,'runtime evidence')
     for key in ('guard_before','guard_launch'):
         check_limits(meta[key],True)
+
+
+def review(data):
+    meta=data[0]
+    validate_device(meta)
     require(data[-1].get('closed') is True,'worker still running')
     observed=data[1:-1]
     trial.check_prefix(data,complete=True,request_fn=packet,initial_ram=1536)
@@ -307,11 +319,12 @@ def main():
     mode=cli.add_mutually_exclusive_group(required=True)
     mode.add_argument('--verify',type=Path)
     mode.add_argument('--run',type=Path,help='explicit device trial, new JSONL only')
+    cli.add_argument('--layers',type=int,choices=(26,37),default=LAYERS,help='for --run only')
     args=cli.parse_args()
     path=args.run or args.verify
     if args.run:
         with path.open('x',encoding='utf8',newline='\n') as f:
-            for r in run():
+            for r in run(args.layers):
                 print(canonical(r),file=f,flush=True)
     print(json.dumps(review([json.loads(x,object_pairs_hook=unique)
                              for x in path.read_bytes().splitlines()]),indent=2))
