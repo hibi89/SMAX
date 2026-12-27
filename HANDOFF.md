@@ -1,3 +1,6 @@
+> **2026-12-28 03:41 KST · SYS-03~05 / SQ-04~08** · [승인과 조회](docs/autonomy/systems/evidence/8e6cb098f29e0e1dc5721970e4c9abed72a7df07/summary.md) · [보라 정책 실험](docs/autonomy/systems/evidence/87002888e8d16227d3c126baccb140cbc3f97ff5/summary.md)
+> 기능 8e6cb098f29e0e1dc5721970e4c9abed72a7df07에서 Python 88 PASS. 87002888e8d16227d3c126baccb140cbc3f97ff5에서 관련 25 PASS, probe_bora.py·check_studio_ui.py PASS. 합성 세션과 5개 메뉴를 확인했다. 미제공 메뉴의 판정은 후속 통합 시험을 따른다. 다음은 SQ-09~14와 SYS-04 마감. 실제 인증과 A23·독립 검수·배포 NOT_RUN.
+
 > **2026-12-28 03:18 KST · SYS-01~02 / SQ-01~03, A01~10·14 관련** · [기준선](docs/autonomy/systems/evidence/0881c4a62d4bce6902785253bef059c8dfed5cd3/summary.md) · [실행기 증거와 복구](docs/autonomy/systems/evidence/e645a1fa9ec50dcf624f1fdbd8c78959d093c680/summary.md)
 > 기능 e645a1fa9ec50dcf624f1fdbd8c78959d093c680 · autonomy/에서 python -B -m unittest로 기존·신규 72건 PASS. compare_runtime.py 예약과 수동 쓰기 경합 각 20/20 → 0/20. 단독 응답 증가도 기록. Windows Edge 기존 화면 5종 PASS. 다음은 SYS-03~04 범위·결정·화면. 독립 검수·다른 PC·배포 NOT_RUN, 공식률 UNASSESSED.
 
