@@ -1,3 +1,6 @@
+### 2026-12-27 · 한스 짐머 · 주문 검산 1.0
+기능 36be66b · autonomy/orders.py, orderdesk.py, local.js, SMAX.cmd, 합성 실습과 테스트, [장기 방향](docs/autonomy/orders/DIRECTION.md), [사용법](docs/autonomy/orders/README.md), [검증](docs/autonomy/orders/VERIFY.md). 기존 19건과 신규 13건 통과. 로컬 Codex 호출 및 Edge 3폭 자동 수신·보류·교정·결정함 확인. 고객 환경·장기 운영·실판매 미검증. 외부 실행과 운영판 배포 없음.
+
 > **S0V1A 로컬 시험 · 2026-12-26** · 639fc77a3a28a5b5f1058fd22d64485473aeef3d · cloud/sovia.mjs, worker, stock, brief, trial, test-sovia, Trial.cmd, README. Node 시험 34건 통과. Edge 1280·390·320px 폭 및 합성 4개 내부 승인→근거 확인. 같은 Worker·DB 내부 대조만 지원. 원격 푸시·운영 배포 없음. 다음은 운영 호환성·보관량 검토. 전체 UNASSESSED. 아래는 이전 기록.
 
 > **대표 경영 브리핑 · 2026-12-26 KST** · 로컬 코드 4d82aaae5a16d40d65b65ae4a1e1dc2e2ece3aab, 원격 Git 푸시 없음. Pages f3632fd0, Worker a02b4608-7f3e-487b-a0bd-6b9c62de8949. cloud/brief.mjs·js·css, engine.mjs, worker.mjs, build.py, test-brief.mjs, check_brief.py. 내 회사와 경영 보고서에서 KST 18시~익일 09시 예약 완료와 현재 미결을 별도로 표시한다. 시험 공간 4의 이전·신규 예약 2건 및 발주안 1건 대조, Edge 1366·390·320px와 클라우드 시험 22건 통과. 실제 회사 및 독립 인수 미실시, 전체 설계 UNASSESSED. 아래는 이전 기록.
