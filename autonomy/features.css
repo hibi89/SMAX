@@ -3,7 +3,12 @@
 .rail a.on,.rail a:hover{color:#2148c2;background:#e0e9ff}
 .marketInfo{margin:0 0 16px}.marketInfo small{margin-left:10px}
 .topgap{margin-top:18px}
+.tradeGrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.tradeGrid .box{min-width:0}.tradeGrid .linebtn{gap:7px}
 .minuteInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.tradeProof{border:1px solid var(--edge);border-radius:14px;padding:14px;margin:14px 0}
+.tradeProof summary{cursor:pointer;font-weight:700}
+.tradeProof pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:15px}
 .minuteInputs input{display:block;margin-top:5px;width:100%;border:1px solid #c1cce1;border-radius:12px;padding:11px}
 .labHero{display:flex;justify-content:space-between;align-items:center;gap:22px;background:linear-gradient(110deg,#2f2364,#7140c9);color:white;padding:32px;border-radius:18px}
 .labHero .eyebrow{color:#eedfff}.labHero h2{color:white;font-size:29px;margin:8px 0}.labHero p{color:#f2edff;max-width:630px;margin:0}

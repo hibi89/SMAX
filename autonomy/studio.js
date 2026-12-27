@@ -162,6 +162,7 @@ function decisionsView(){
 function work(){
  const g=active()
  return heading('업무 현황','검산과 검토본 저장, 중단과 복구를 한 회차씩 확인하세요.',g?grantButtons(g):go('people','위임 설정'))+
+ industryTabs()+
  `<div class="cols"><div>${panel('실행 시간선',runRows())}${panel('예약 목록',stack(office.tasks.map(r=>`<div class="row datum"><span>${kst(r.due)} KST · ${r.attempts}회 확인</span>${button('cancel:'+r.id,'예약 취소')}</div>`),'예약된 회차가 없어요.'),button('schedule','예약 등록','',g?.state!=='ACTIVE'))}</div>
  <div>${g?runPanel():''}${diagnostics()}${panel('합성 실행기',`<p>예약 시각이 지난 합성 건을 한 번 확인해요. 이 실험실은 PC에 상주 작업을 설치하지 않아요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
 }

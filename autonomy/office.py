@@ -5,6 +5,7 @@ import json
 import sqlite3
 
 import bora
+import industry
 import practice
 import closings
 import market
@@ -17,6 +18,7 @@ import runtime
 GRANT_ACTIONS={'draft','simulate','request','approve','pause','resume','revoke'}
 EXTRA={
     **bora.ACTIONS,
+    **industry.ACTIONS,
     **practice.ACTIONS,
     **closings.ACTIONS,
     **market.ACTIONS,
@@ -59,6 +61,8 @@ def read(engine,db,cmd,at):
         return market.query(db,cmd,at)
     if action in closings.ACTIONS:
         return closings.query(db,cmd,at)
+    if action in industry.ACTIONS:
+        return industry.query(db,cmd,at)
     if action in bora.ACTIONS:
         return bora.query(db,cmd)
     if action=='overview':
@@ -181,6 +185,13 @@ def handle(engine,folder,session,req,clock):
                 runtime.execute(engine,folder,ticket,clock)
             return receipt
         preparation=None
+        if cmd.action in industry.ACTIONS:
+            with db:
+                db.execute('BEGIN')
+                previous=cmd.replay(db,clock())
+                if previous:
+                    return previous
+                preparation=industry.prepare(db,cmd,clock())
         if cmd.action in bora.ACTIONS:
             with db:
                 db.execute('BEGIN')
@@ -210,6 +221,8 @@ def handle(engine,folder,session,req,clock):
                 result=market.action(db,cmd,engine,at)
             elif cmd.action in closings.ACTIONS:
                 result=closings.action(db,cmd,engine,at)
+            elif cmd.action in industry.ACTIONS:
+                result=industry.action(db,cmd,engine,at,preparation)
             elif cmd.action in bora.ACTIONS:
                 result=bora.action(db,cmd,at,preparation)
             elif cmd.action in GRANT_ACTIONS:

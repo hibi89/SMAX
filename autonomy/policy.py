@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS incident(
 READS = frozenset(('overview','case','run.detail','read','export','search','pending',
     'grant.list','history','briefing','weekly','close.list','close.read','market.list',
     'market.evidence','practice.list','proposal.list','proposal.detail','team.list',
-    'industry.list','inquiry.summary'))
+    'industry.list','industry.read','inquiry.summary'))
 OWNER = frozenset(('draft','simulate','request','approve','revoke','pause','resume',
     'run','schedule','cancel','poll_due','follow','ack','close','source.sample','practice.submit','practice.copy',
     'practice.reset','proposal.create','proposal.evaluate','proposal.approve',

@@ -34,7 +34,7 @@ def navigate(p,route):
 
 def capture(p,out,name):
     check_shape(p)
-    p.screenshot(path=str(out/(name+'.png')),full_page=True,animations='disabled')
+    p.screenshot(path=str(out/(name+'.png')),full_page=not p.locator('#modal').is_visible(),animations='disabled')
 
 
 def core(p,out):
@@ -82,6 +82,29 @@ def core(p,out):
     expect(act(p,'sample:base')).to_be_disabled()
     act(p,'resume:1').click()
     expect(act(p,'sample:base')).to_be_enabled()
+
+
+def industry_checks(p,out):
+    navigate(p,'work')
+    p.locator('.rail a[href="#/work/industry"]').click()
+    for key,label in [('short','96,000원'),('budget','120,000원'),('no_stock','실사표'),
+                      ('unproven','홍보 문구를 보류'),('double','R1 ↔ R2'),
+                      ('missing','수신한 지점'),('conflict','거래처가 다릅니다'),
+                      ('unknown','F2'),('field','I2 · unit')]:
+        act(p,'checkTrade:'+key).click()
+        expect(p.locator('#detail')).to_contain_text(label)
+        expect(p.locator('#detail')).to_contain_text('외부 실행 0건')
+        p.locator('#detail summary').click()
+        expect(p.locator('#detail pre')).to_contain_text('"id"')
+        check_shape(p)
+        if key=='budget':
+            capture(p,out,'stock-budget')
+        p.keyboard.press('Escape')
+    act(p,'checkTrade:short').click()
+    expect(p.locator('#notice')).to_contain_text('같은 합성 입력')
+    p.keyboard.press('Escape')
+    expect(p.locator('[data-do^="readTrade:"]')).to_have_count(9)
+    capture(p,out,'industry')
 
 
 def market_checks(p,out):
@@ -178,6 +201,10 @@ def full_widths(p,out):
         for route in ('people','work','decisions','market/workers','lab/practice','reports','home'):
             navigate(p,route)
             check_shape(p)
+            if route=='work':
+                p.locator('.rail a[href="#/work/industry"]').click()
+                expect(act(p,'checkTrade:budget')).to_be_visible()
+                check_shape(p)
         if w in (390,768):
             capture(p,out,'home-'+str(w))
     p.set_viewport_size(dict(width=1366,height=900))
@@ -234,6 +261,7 @@ def check(out):
                 p.locator('h1').wait_for()
                 navigate(p,'people')
                 core(p,out)
+                industry_checks(p,out)
                 switch(p)
                 improvement(p,out)
                 market_checks(p,out)
