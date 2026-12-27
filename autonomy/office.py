@@ -1,0 +1,195 @@
+"""Scoped /local request handlers for the opt-in synthetic studio."""
+from contextlib import closing
+from datetime import datetime, timedelta
+import json
+import sqlite3
+
+import follow
+import night
+import policy
+import readmodel
+import runtime
+
+GRANT_ACTIONS={'draft','simulate','request','approve','pause','resume','revoke'}
+EXTRA={
+    'draft': {'source','title','goal','confirmation','resources','allowed'},
+    'simulate': {'id'}, 'request': {'id'},'approve': {'id','scope_digest','simulation_ref'},
+    'pause': {'id'},'resume': {'id'},'revoke': {'id'},
+    'schedule': {'due','consent'},'cancel': {'id'},'poll_due': set(),
+    'follow': {'id','reason'},'ack': {'id','reason'},
+    'run': {'mode','period','scenario'},
+    'case': {'id','before'},'run.detail': {'id','before'},
+    'read': {'id'},'export': {'id'},'search': {'query'},
+    'pending': {'cursor','limit'},'grant.list': set(),'overview': set(),'history': {'before'},
+}
+
+
+def validate(command):
+    action=command.action
+    common={'action','scope_ref','version','rev','expected_revision','request_id'}
+    if action not in EXTRA or set(command.req)-EXTRA[action]-common:
+        raise policy.Problem(422,'UNSUPPORTED_FIELD')
+
+
+def refresh(db,version,clock):
+    # The normal read path does not need a write lock. A changed grant is
+    # rechecked under the write lock before any queued work can be claimed.
+    with db:
+        db.execute('BEGIN')
+        stale=any(policy.invalid_grants(db,version,clock()))
+    if stale:
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            at=clock()
+            for row,reason in policy.invalid_grants(db,version,at):
+                policy.block(db,row,version,reason,at)
+
+
+def read(engine,db,cmd,at):
+    action,s,req=cmd.action,cmd.session,cmd.req
+    if action=='overview':
+        return readmodel.overview(db,s,engine.VERSION,at)
+    if action=='grant.list':
+        return dict(items=policy.grants(db))
+    if action=='pending':
+        return readmodel.pending(db,s,req.get('cursor'),req.get('limit',10))
+    if action=='case':
+        return readmodel.case(engine,db,req.get('id'),req.get('before'))
+    if action=='run.detail':
+        return readmodel.timeline(db,req.get('id'),req.get('before'))
+    if action=='search':
+        return readmodel.search(db,req.get('query'))
+    if action in ('read','export'):
+        key=policy.identifier(req.get('id'))
+        if not db.execute('SELECT 1 FROM run_output WHERE job_id=?',(key,)).fetchone():
+            raise policy.Problem(403,'SCOPE_DENIED')
+        try:
+            return engine.read_job(db,key)
+        except (ValueError,KeyError,TypeError):
+            raise policy.Problem(409,'CORRUPT_REVIEW') from None
+    if action=='history':
+        before=policy.strict_int(req.get('before',2**53-1),1)
+        rows=[dict(r) for r in db.execute("""SELECT * FROM audit WHERE seq<? ORDER BY seq DESC
+                                            LIMIT 51""",(before,))]
+        return dict(items=rows[:50],before=rows[49]['seq'] if len(rows)>50 else None)
+    raise policy.Problem(403,'SCOPE_DENIED')
+
+
+def decision(engine,db,cmd,at):
+    req=cmd.req
+    key=policy.strict_int(req.get('id'),1)
+    row=db.execute("""SELECT c.*,l.id AS log_id FROM cases c JOIN case_log l
+        ON c.id=l.cid AND c.revision=l.revision WHERE c.id=?""",(key,)).fetchone()
+    if not row:
+        raise policy.Problem(403,'SCOPE_DENIED')
+    policy.match(cmd.expected,row['revision'],dict(phase=row['phase'],reason=row['reason']))
+    reason='EVIDENCE_CHECK' if cmd.action=='follow' else 'REVIEWED'
+    if req.get('reason')!=reason:
+        raise policy.Problem(422,'REASON_REQUIRED')
+    detail=readmodel.case(engine,db,key)
+    if not detail['decision_allowed']:
+        raise policy.Problem(409,'EVIDENCE_CHANGED',row['revision'])
+    follow.decide(db,engine,dict(id=-row['log_id'],action=cmd.action,actor=cmd.session.actor),
+                  runtime.iso(at))
+    new=db.execute('SELECT revision,phase FROM cases WHERE id=?',(key,)).fetchone()
+    policy.log(db,cmd.session,cmd.action,key,new['revision'],reason,at)
+    return dict(id=key,revision=new['revision'],phase=new['phase'])
+
+
+def booking(db,engine,cmd,folder,at):
+    rev=db.execute('SELECT rev FROM employee').fetchone()[0]
+    cmd.check_employee(rev)
+    if cmd.action=='schedule':
+        if cmd.req.get('consent') is not True:
+            raise policy.Problem(422,'CONSENT_REQUIRED')
+        try:
+            when=datetime.strptime(cmd.req.get('due'),'%Y-%m-%dT%H:%M').replace(tzinfo=night.KST)
+        except (TypeError,ValueError):
+            raise policy.Problem(422,'DUE_FORMAT') from None
+        active=policy.active(db,engine.VERSION,at)
+        if not active or runtime.iso(when)>=active['expires_at']:
+            raise policy.Problem(409,'OUTSIDE_APPROVAL')
+        req=dict(action='schedule',kind='demo',consent=True,due=cmd.req['due'],
+                 period=when.strftime('%Y-%m'))
+    else:
+        req=dict(action='cancel',id=policy.strict_int(cmd.req.get('id'),1))
+    night.change(db,folder,req,rev,engine.VERSION,at.astimezone(night.KST))
+    if cmd.action=='cancel':
+        runtime.interrupt(db,'CANCELLED',at,cancelled_only=True)
+        key=req['id']
+    else:
+        key=db.execute('SELECT id FROM queue WHERE due=?',(night.stamp(when),)).fetchone()[0]
+    db.execute('UPDATE employee SET rev=rev+1')
+    db.execute('INSERT INTO events VALUES(?,?,?,?)',(rev+1,cmd.action,runtime.iso(at),engine.VERSION))
+    policy.log(db,cmd.session,cmd.action,key,rev+1,'OWNER_CONTROL',at)
+    return dict(queue_id=key,revision=rev+1)
+
+
+def authorized(db,engine,cmd,at):
+    cmd.check(db,at)
+    if cmd.action in ('follow','ack','run','schedule','poll_due') and not policy.active(db,engine.VERSION,at):
+        raise policy.Problem(403,'NO_ACTIVE_GRANT')
+
+
+def handle(engine,folder,session,req,clock):
+    cmd=policy.Command(session,req,engine.VERSION,clock())
+    validate(cmd)
+    with closing(engine.connect(folder)) as db:
+        cmd.check(db,clock())
+        refresh(db,engine.VERSION,clock)
+        if cmd.read:
+            with db:
+                db.execute('BEGIN')
+                now=clock()
+                cmd.check(db,now)
+                return read(engine,db,cmd,now)
+        if cmd.action=='run':
+            authorized(db,engine,cmd,clock())
+            if (req.get('mode')!='sample' or
+                    req.get('scenario','base') not in ('base','credit','lost','rewrite')):
+                raise policy.Problem(422,'SYNTHETIC_ONLY')
+            return runtime.manual(engine,folder,req,command=cmd,clock=clock)
+        if cmd.action=='poll_due':
+            # This command acknowledges dispatch only. Completion lives on the run timeline.
+            with db:
+                db.execute('BEGIN IMMEDIATE')
+                at=clock()
+                authorized(db,engine,cmd,at)
+                replay=cmd.replay(db,at)
+                if replay:
+                    return replay
+                cmd.check_employee(db.execute('SELECT rev FROM employee').fetchone()[0])
+                ticket,_=runtime.claim_due(db,engine,at)
+                receipt=cmd.complete(db,at,dict(dispatched=ticket.run_id if ticket else None))
+            if ticket:
+                runtime.execute(engine,folder,ticket,clock)
+            return receipt
+        preparation=None
+        if cmd.action=='simulate':
+            with db:
+                db.execute('BEGIN')
+                previous=cmd.replay(db,clock())
+                if previous:
+                    return previous
+                row=policy.record(db,req.get('id'))
+                policy.match(cmd.expected,row['revision'])
+            engine.preflight()
+            preparation=policy.digest([engine.SAMPLE,'C1',120000,0,engine.VERSION])
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            at=clock()
+            authorized(db,engine,cmd,at)
+            previous=cmd.replay(db,at)
+            if previous:
+                return previous
+            if cmd.action in GRANT_ACTIONS:
+                result=policy.change(db,cmd,engine,at,preparation)
+            elif cmd.action in ('follow','ack'):
+                policy.match(req.get('rev'),
+                              db.execute('SELECT rev FROM employee').fetchone()[0])
+                result=decision(engine,db,cmd,at)
+            elif cmd.action in ('schedule','cancel'):
+                result=booking(db,engine,cmd,folder,at)
+            else:
+                raise policy.Problem(403,'SCOPE_DENIED')
+            return cmd.complete(db,at,result)

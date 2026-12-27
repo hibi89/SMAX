@@ -77,6 +77,7 @@ class Ticket:
     queue_id: int | None
     job_id: str
     text: str | None
+    employee_id: str = 'moa'
 
 
 def utc():
@@ -173,6 +174,11 @@ def _claim(db, engine, at, auth, *, row=None, text=None, kind=None, period=None,
             prior, existing = existing, None
     else:
         when = at.astimezone(engine.night.KST)
+    subject='moa'
+    if space!='local':
+        if kind not in ('demo','sample'):
+            return None
+        subject=db.execute('SELECT employee_id FROM delegation WHERE id=?',(delegation,)).fetchone()[0]
     workflow = 'settle.' + ('scheduled.' if row else 'manual.') + kind
     if not existing:
         if not prior:
@@ -222,7 +228,7 @@ def _claim(db, engine, at, auth, *, row=None, text=None, kind=None, period=None,
     key = [slot[k] for k in ('workspace','space','delegation','business_day','due_utc',
                              'workflow','policy_version','input_revision')]
     return Ticket(run_id, gen+1, owner, version, auth, kind, period, approval, due,
-                  qid, sha(engine.moa.encode(key).encode()), text)
+                  qid, sha(engine.moa.encode(key).encode()), text, subject)
 
 
 def claim_due(db, engine, at):
@@ -244,6 +250,9 @@ def claim_due(db, engine, at):
         pending = db.execute("SELECT 1 FROM queue WHERE status='pending' AND version=?",
                              (engine.VERSION,)).fetchone()
         return None, bool(daily or pending)
+    if row['kind']!='demo' and db.execute('SELECT space FROM runtime_binding').fetchone()[0]!='local':
+        engine.night.issue(db,row,'허용되지 않은 원장입니다.',at.astimezone(engine.night.KST))
+        return None, True
     return _claim(db, engine, at, auth, row=row), True
 
 
@@ -382,7 +391,7 @@ def fail(engine, folder, ticket, status, reason, clock):
 
 def prepare(engine, ticket, lines, at):
     fields = dict(id=ticket.job_id, mode=ticket.kind, period=ticket.period, created=iso(at),
-                  lines=lines, employee='moa', version=ticket.version, approval=ticket.approval,
+                  lines=lines, employee=ticket.employee_id, version=ticket.version, approval=ticket.approval,
                   payments=0, policy=engine.POLICY)
     if ticket.due:
         fields.update(policy='local.scheduled.v2', due=ticket.due)
@@ -445,7 +454,7 @@ def _commit(db, engine, folder, t, at, digest, signature, source_id, product, co
     return t.job_id
 
 
-def execute(engine, folder, ticket, clock=utc, heartbeat=True):
+def execute(engine, folder, ticket, clock=utc, heartbeat=True, command=None):
     """Inputs and calculations deliberately live outside every write transaction."""
     t = ticket
     with renewing(engine, folder, t, clock, heartbeat):
@@ -490,8 +499,14 @@ def execute(engine, folder, ticket, clock=utc, heartbeat=True):
                     return None
             with closing(engine.connect(folder)) as db, db:
                 db.execute('BEGIN IMMEDIATE')
-                return _commit(db, engine, folder, t, clock(), digest, signature, source_id,
-                               product, compute_ms)
+                at = clock()
+                if command:
+                    command.check(db,at)
+                result = _commit(db, engine, folder, t, at, digest, signature, source_id,
+                                 product, compute_ms)
+                if command and result:
+                    return command.complete(db,at,dict(job=result),t.run_id)
+                return result
         except Exception:
             # A real disk outage may also prevent this entry. The lease is still recoverable.
             fail(engine, folder, t, 'FAILED', 'OUTPUT_VERIFY', clock)
@@ -515,15 +530,22 @@ def tick(engine, folder, at=None, *, clock=None):
                           OR EXISTS(SELECT 1 FROM queue WHERE status='pending')""").fetchone())
 
 
-def manual(engine, folder, req):
+def manual(engine, folder, req, *, command=None, clock=utc):
     mode, period = req.get('mode'), req.get('period')
     text = engine.selection(req)
     digest = sha(text.encode('utf8'))
     with closing(engine.connect(folder)) as db, db:
         db.execute('BEGIN IMMEDIATE')
-        at = utc()
+        at = clock()
         grant = authority(db, engine, at)
         rev = db.execute('SELECT rev FROM employee').fetchone()[0]
+        if command:
+            if not grant:
+                raise Fenced('위임 확인이 필요합니다.')
+            previous = command.replay(db,at)
+            if previous:
+                return previous
+            command.check_employee(rev)
         if not grant or req.get('version') != engine.VERSION or req.get('rev') != rev:
             raise Fenced('권한 또는 버전이 바뀌었어요. 새로고침하세요.')
         existing = db.execute("""SELECT h.job FROM manual_head h JOIN run_output o ON o.job_id=h.job
@@ -531,7 +553,8 @@ def manual(engine, folder, req):
                     AND s.policy_version=? AND s.input_digest=?""",
                     (mode, period, engine.VERSION, digest)).fetchone()
         if existing:
-            return engine.read_job(db, existing[0])['id']
+            saved = engine.read_job(db, existing[0])['id']
+            return command.complete(db,at,dict(job=saved)) if command else saved
         # A stopped manual process never needs access to the original bytes again.
         for old in db.execute("""SELECT s.* FROM run_slot s JOIN run_attempt a ON s.id=a.run_id
                AND s.generation=a.generation WHERE s.queue_id IS NULL AND s.state='RUNNING'
@@ -539,7 +562,11 @@ def manual(engine, folder, req):
             reject(db, old, 'EXPIRED', at)
         ticket = _claim(db, engine, at, grant, kind=mode, period=period,
                         text=text, approval=rev, raw_digest=digest)
-    selected = execute(engine, folder, ticket)
+        if command:
+            command.reserve(db,ticket.run_id)
+    if ticket is None:
+        raise Fenced('승인 범위를 확인하세요.')
+    selected = execute(engine, folder, ticket, clock, True, command)
     if not selected:
         raise Fenced('작업 권한 또는 자료가 바뀌어 새 결과를 저장하지 않았어요.')
     return selected

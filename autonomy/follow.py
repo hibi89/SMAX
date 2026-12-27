@@ -117,12 +117,12 @@ def decide(db,engine,req,stamp):
     if req['action']=='ack':
         if c['phase']!='OPEN':
             raise ValueError('이미 확인한 사건이에요.')
-        event(db,c,'ACK',c['reason'],c['amount'],c['latest'],stamp,'확인 완료 · 지급 및 해소 없음','대표')
+        event(db,c,'ACK',c['reason'],c['amount'],c['latest'],stamp,'확인 완료 · 지급 및 해소 없음',req.get('actor','대표'))
         return
     cache={}
     for job in (c['base'],c['latest']):
         line_of(db,engine,job,c,cache)
-    event(db,c,'TRACKING',c['reason'],c['amount'],c['latest'],stamp,'추가 증빙 확인 요청','대표',1)
+    event(db,c,'TRACKING',c['reason'],c['amount'],c['latest'],stamp,'추가 증빙 확인 요청',req.get('actor','대표'),1)
     if c['reason']=='PROVEN':
         updated=db.execute('SELECT * FROM cases WHERE id=?',(c['id'],)).fetchone()
         event(db,updated,'CLOSED','PROVEN',0,c['latest'],stamp,'기존 감액 근거 재확인')

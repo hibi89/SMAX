@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import csv, io, json, os, re, secrets, sqlite3, sys, webbrowser
-import moa, night, follow, runtime, subprocess, time
+import moa, night, follow, runtime, policy, subprocess, time
 
 HOME = Path(os.environ.get('LOCALAPPDATA',Path.home()))/'IL-LABS'/'SMAX-Square'
 HEADERS = '구분,전표,발주번호,행,품목,단위,수량,단가,참조'.split(',')
@@ -17,7 +17,7 @@ SAMPLE = """구분,전표,발주번호,행,품목,단위,수량,단가,참조
 """
 POLICY='local.manual.v1:EA:KRW:read-selected-csv:save-local-review'
 VERSION=moa.digest(POLICY.encode()+b''.join(Path(m.__file__).read_bytes()
-        for m in (moa,sys.modules[__name__],night,follow,runtime)))
+        for m in (moa,sys.modules[__name__],night,follow,runtime,policy)))
 STEPS={('NONE','hire'):'DRAFT',('DRAFT','test'):'TESTED',
        ('TESTED','request'):'PENDING_APPROVAL',('PENDING_APPROVAL','approve'):'ACTIVE',
        ('ACTIVE','pause'):'PAUSED',('PAUSED','resume'):'ACTIVE'}
@@ -136,6 +136,8 @@ def execution_scope(db,at,grant):
     binding=db.execute('SELECT workspace,space,delegation FROM runtime_binding').fetchone()
     if not binding:
         return None
+    if binding['space']!='local':
+        return policy.execution_scope(db,VERSION,at,grant)
     return moa.digest(moa.encode([*binding,grant,VERSION]).encode())
 
 def selection(req):
@@ -180,7 +182,7 @@ def update(db,folder,req):
     if action=='follow' or (action=='ack' and req['id']<0):
         if action=='follow' and state!='ACTIVE':
             raise ValueError('위임을 먼저 활성화하세요.')
-        follow.decide(db,engine,req,now())
+        follow.decide(db,engine,dict(req,actor='대표'),now())
         return
     if action in night.COMMANDS:
         if state!='ACTIVE' and action not in ('cancel','stopdaily','ack'):
@@ -214,13 +216,18 @@ def snapshot(db,selected=None):
                 selected=selected,events=[dict(e) for e in db.execute(
                 'SELECT action,stamp FROM events ORDER BY rev DESC LIMIT 8')])
 
-def transact(folder,req):
+def transact(folder,req,*,session=None,clock=runtime.utc):
+    if session is not None:
+        import office
+        return office.handle(sys.modules[__name__],folder,session,req,clock)
     action=req.get('action')
     engine=sys.modules[__name__]
     selected=None
     with closing(connect(folder)) as db:
         with db:
             db.execute('BEGIN')
+            if db.execute('SELECT space FROM runtime_binding').fetchone()[0]!='local':
+                raise policy.Problem(403,'SESSION_REQUIRED')
             if needs_update(db):
                 db.rollback()
                 db.execute('BEGIN IMMEDIATE')
@@ -274,16 +281,20 @@ def worker():
             time.sleep(5)
 
 
-def server(folder=HOME):
+def server(folder=HOME,*,portal=None):
     template=(moa.HERE/'review.html').read_text(encoding='utf8')
-    catalog=json.loads(moa.INPUT.with_name('catalog.json').read_text(encoding='utf8'))
-    data=moa.load()
-    payload=moa.encode(dict(period=data['period'],cases=moa.review(data),catalog=catalog,
-                            local=True,sample=SAMPLE)).replace('<',r'\u003c')
-    page=template.replace('/*STYLE*/',(moa.HERE/'square.css').read_text(encoding='utf8'))
-    scripts='\n'.join((moa.HERE/f).read_text(encoding='utf8') for f in ['square.js','morning.js','follow.js','local.js'])
-    page=page.replace('/*PAYLOAD*/',payload).replace('/*APP*/',scripts).encode()
-    token=secrets.token_urlsafe(32)
+    if portal is not None:
+        page=portal.page(template)
+        token=portal.initial
+    else:
+        token=secrets.token_urlsafe(32)
+        catalog=json.loads(moa.INPUT.with_name('catalog.json').read_text(encoding='utf8'))
+        data=moa.load()
+        payload=moa.encode(dict(period=data['period'],cases=moa.review(data),catalog=catalog,
+                                local=True,sample=SAMPLE)).replace('<',r'\u003c')
+        page=template.replace('/*STYLE*/',(moa.HERE/'square.css').read_text(encoding='utf8'))
+        scripts='\n'.join((moa.HERE/f).read_text(encoding='utf8') for f in ['square.js','morning.js','follow.js','local.js'])
+        page=page.replace('/*PAYLOAD*/',payload).replace('/*APP*/',scripts).encode()
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
             pass
@@ -308,24 +319,40 @@ def server(folder=HOME):
             if (self.path!='/local' or self.headers.get('Host')!=host or
                 self.headers.get('Origin')!='http://'+host or
                 self.headers.get('Content-Type')!='application/json' or
-                not secrets.compare_digest(self.headers.get('X-Smax','').encode(),token.encode())):
+                self.headers.get('Transfer-Encoding') or
+                any(len(self.headers.get_all(k,[]))!=1 for k in
+                    ('Host','Origin','Content-Type','Content-Length','X-Smax'))):
+                return self.reply(403)
+            presented=self.headers.get('X-Smax','')
+            if ((portal is None and not secrets.compare_digest(presented.encode(),token.encode()))
+                    or (portal is not None and not portal.accepts(presented))):
                 return self.reply(403)
             try:
                 size=int(self.headers.get('Content-Length','0'))
                 if not 0<size<=1000000:
                     return self.reply(413)
-                req=json.loads(self.rfile.read(size))
+                def unique(pairs):
+                    if len(dict(pairs))!=len(pairs):
+                        raise policy.Problem(400,'DUPLICATE_FIELD')
+                    return dict(pairs)
+                def invalid(_):
+                    raise policy.Problem(400,'INVALID_NUMBER')
+                req=json.loads(self.rfile.read(size),object_pairs_hook=unique,parse_constant=invalid)
                 if not isinstance(req,dict):
                     return self.reply(400)
-                result=transact(folder,req)
-                if req.get('action') in ('schedule','resume','retry','wake'):
+                result=portal.invoke(presented,req) if portal else transact(folder,req)
+                if portal is None and req.get('action') in ('schedule','resume','retry','wake'):
                     start_worker(folder)
+            except policy.Problem as exc:
+                return self.reply(exc.status,moa.encode(exc.public()).encode())
             except (TypeError,KeyError,csv.Error,UnicodeError,json.JSONDecodeError,RecursionError):
                 return self.reply(400,moa.encode(dict(error='입력 형식을 확인하세요.')).encode())
             except ValueError as exc:
+                if portal is not None:
+                    return self.reply(409,moa.encode(policy.Problem(409,'RECHECK').public()).encode())
                 return self.reply(409,moa.encode(dict(error=str(exc))).encode())
             except (OSError,sqlite3.Error):
-                return self.reply(503)
+                return self.reply(503,moa.encode(policy.Problem(503,'STORAGE').public()).encode())
             self.reply(200,moa.encode(result).encode())
     http=ThreadingHTTPServer(('127.0.0.1',0),Handler)
     host='127.0.0.1:'+str(http.server_port)

@@ -1,0 +1,149 @@
+"""Browser acceptance on the real loopback app. Outputs only to an explicit test directory."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+from urllib.parse import urlsplit
+import argparse
+import json
+
+from playwright.sync_api import expect, sync_playwright
+
+import studio
+
+
+def act(p, key):
+    return p.locator('[data-do="'+key+'"]').first
+
+
+def check_shape(p):
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),p.viewport_size
+    spills=p.evaluate("""() => [...document.querySelectorAll('button,a,h1,h2,input,small,dd,summary,form')]
+        .filter(e=>e.clientWidth>0 && e.scrollWidth>e.clientWidth+2)
+        .map(e=>[e.tagName,e.className,e.scrollWidth,e.clientWidth])""")
+    assert not spills,spills[:4]
+
+
+def navigate(p,route):
+    el=p.locator('nav a[href="#/'+route+'"]')
+    if not el.is_visible():
+        p.locator('#menu').click()
+    el.click()
+    expect(el).to_have_attribute('aria-current','page')
+
+
+def capture(p,out,name):
+    check_shape(p)
+    p.screenshot(path=str(out/(name+'.png')),full_page=True,animations='disabled')
+
+
+def core(p,out):
+    act(p,'draft').wait_for()
+    for key in ('draft','simulate:1','request:1','review:1','approve:1','sample:base'):
+        act(p,key).click()
+    expect(p.locator('#detail')).to_contain_text('+120,000원')
+    expect(p.locator('#detail')).to_contain_text('RT1')
+    with p.expect_download() as d:
+        act(p,'export').click()
+    assert json.loads(d.value.path().read_bytes())['lines'][0]['difference']==120000
+    p.keyboard.press('Escape')
+    navigate(p,'home')
+    expect(p.locator('h1')).to_contain_text('1건')
+    capture(p,out,'home')
+    p.keyboard.press('Control+k')
+    p.locator('#find').fill('P100')
+    p.keyboard.press('Enter')
+    p.locator('#hits button').first.click()
+    expect(p.locator('#detail')).to_contain_text('I11')
+    act(p,'follow:1:1').click()
+    expect(p.locator('.stat.teal')).to_contain_text('전체 사건 1건')
+    expect(p.locator('.stat').nth(2).locator('strong')).to_have_text('1건')
+    expect(p.locator('.orange strong')).to_have_text('0건')
+    navigate(p,'work')
+    act(p,'sample:credit').click()
+    expect(p.locator('#modal h2')).to_have_text('0원')
+    p.keyboard.press('Escape')
+    act(p,'trace:2').click()
+    expect(p.locator('#detail')).to_contain_text('VERIFIED')
+    capture(p,out,'timeline')
+    p.keyboard.press('Escape')
+    expect(act(p,'trace:2')).to_be_focused()
+    act(p,'sample:base').click()
+    expect(p.locator('#modal h2')).to_contain_text('120,000원')
+    p.keyboard.press('Escape')
+    navigate(p,'decisions')
+    act(p,'case:1').click()
+    expect(p.locator('#detail')).to_contain_text('사건 재개')
+    capture(p,out,'reopened')
+    p.keyboard.press('Escape')
+    navigate(p,'people')
+    act(p,'pause:1').click()
+    expect(act(p,'resume:1')).to_be_enabled()
+    expect(act(p,'sample:base')).to_be_disabled()
+    act(p,'resume:1').click()
+    expect(act(p,'sample:base')).to_be_enabled()
+
+
+def switch(p):
+    p.locator('[data-action=company]').click()
+    act(p,'switch:south').click()
+    expect(p.locator('#context')).to_contain_text('여름 문구')
+    expect(p.locator('.stat').first.locator('strong')).to_have_text('0건')
+    for word in ('P100','RT1','I11','한빛 공방'):
+        assert word not in p.locator('body').inner_text()
+    p.reload()
+    expect(p.locator('#context')).to_contain_text('여름 문구')
+    p.locator('[data-action=company]').click()
+    act(p,'switch:north').click()
+    expect(p.locator('#context')).to_contain_text('한빛 공방')
+    expect(p.locator('.stat').first.locator('strong')).to_have_text('3건')
+
+
+def check(out):
+    out.mkdir(exist_ok=True,parents=True)
+    errors=[]
+    external=[]
+    with TemporaryDirectory() as tmp,sync_playwright() as pw:
+        portal,http,url=studio.start(Path(tmp))
+        origin=urlsplit(url).netloc
+        thread=Thread(target=http.serve_forever,daemon=True)
+        thread.start()
+        try:
+            browser=pw.chromium.launch(channel='msedge',headless=True)
+            try:
+                p=browser.new_page(viewport=dict(width=1440,height=1000),locale='ko-KR')
+                p.set_default_timeout(6000)
+                p.on('pageerror',lambda e:errors.append(type(e).__name__))
+                def guard(route):
+                    if urlsplit(route.request.url).netloc!=origin:
+                        external.append(route.request.resource_type)
+                        route.abort()
+                    else:
+                        route.continue_()
+                p.route('**/*',guard)
+                p.goto(url)
+                p.locator('h1').wait_for()
+                navigate(p,'people')
+                core(p,out)
+                switch(p)
+                for w in (360,390,768,1366,1920):
+                    p.set_viewport_size(dict(width=w,height=900))
+                    for route in ('people','work','decisions','home'):
+                        navigate(p,route)
+                        check_shape(p)
+                    if w in (390,768):
+                        capture(p,out,'home-'+str(w))
+                assert not errors and not external,(errors,external)
+                print(json.dumps(dict(edge=browser.version,widths=[360,390,768,1366,1920],
+                         pages=4,errors=len(errors),external=len(external),exports_verified=1)))
+            finally:
+                browser.close()
+        finally:
+            http.shutdown()
+            http.server_close()
+            thread.join(timeout=5)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('output',type=Path)
+    check(parser.parse_args().output)
