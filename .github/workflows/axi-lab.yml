@@ -75,7 +75,10 @@ jobs:
           ax="2db2e91c1efa49322db804f47489ea89fb44343c"
           data=json.loads(index.read_bytes()) if n>1 else dict(source=ax,rounds=[])
           assert data["source"]==ax and 1<=n<=32 and len(data["rounds"])==n-1
-          rows=json.loads(os.environ["RESULT"])
+          result=json.loads(os.environ["RESULT"])
+          rows=result["cases"]
+          rejected=result["rejected"]
+          assert len(rejected)==2 and all(x in ("HOLD","FAILED") for x in rejected)
           assert len(rows)==24
           for name,x in rows.items():
               assert re.fullmatch(r"(D0[1-8]|T[0-9]{1,2}c[0-7])v[012]",name)
@@ -83,7 +86,7 @@ jobs:
               assert x["status"] in ("OK","HOLD") and all(re.fullmatch("[a-f0-9]{64}",x[k]) for k in ("input","digest"))
               assert all(type(x[k])==int and 0<=x[k]<10**12 for k in ("L1","AXNODE","rows"))
           medians={k:round(statistics.median(x[k] for x in rows.values())/1e6,3) for k in ("L1","AXNODE")}
-          data["rounds"].append(dict(n=n,run=os.environ["GITHUB_RUN_ID"],code=os.environ["GITHUB_SHA"],at=datetime.datetime.now(datetime.timezone.utc).isoformat(),hold=sum(x["status"]=="HOLD" for x in rows.values())*2,**medians))
+          data["rounds"].append(dict(n=n,rejected=rejected,run=os.environ["GITHUB_RUN_ID"],code=os.environ["GITHUB_SHA"],at=datetime.datetime.now(datetime.timezone.utc).isoformat(),hold=sum(x["status"]=="HOLD" for x in rows.values())*2,**medians))
           Path(f"round-{n}.json").write_text(json.dumps(rows,sort_keys=True,indent=2))
           index.write_text(json.dumps(data,indent=2))
           PY

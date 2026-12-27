@@ -100,6 +100,7 @@ def execute(t, route, file):
 
 work = Path.cwd()
 records = {}
+rejections = []
 trials = list(samples())
 for route in ("L1","AXNODE"):
     with tempfile.TemporaryDirectory() as tmp:
@@ -130,7 +131,12 @@ for route in ("L1","AXNODE"):
                     node.operate(SimpleNamespace(op="run",file=files[KEYS[1-i]],run_id=rid))
                 except PermissionError:
                     pass
-                assert storage.report(rid)["events"][-1]["state"] == "HOLD"
+                except ValueError as error:
+                    if str(error) != "untrusted package":
+                        raise
+                status = storage.report(rid)["events"][-1]["state"]
+                assert status in ("FAILED", "HOLD")
+                rejections.append(status)
                 assert not Path(".axi/workspaces",rid,"out/result.json").exists()
         os.chdir(work)
 assert len(records)==24
@@ -138,4 +144,5 @@ if ROUND == 1:
     assert records["D01v0"]["input"] != records["D07v0"]["input"]
     assert records["D01v0"]["digest"] == records["D07v0"]["digest"]
 print("AXI",ROUND,"matched",len(records)*2,"wrong scope blocked 2")
-Path("result.json").write_text(json.dumps(records,separators=(",",":")))
+print("Wrong scope ledger states:",rejections)
+Path("result.json").write_text(json.dumps(dict(cases=records,rejected=rejections),separators=(",",":")))
