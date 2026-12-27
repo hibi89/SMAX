@@ -225,8 +225,11 @@ def _claim(db, engine, at, auth, *, row=None, text=None, kind=None, period=None,
     slot = get(db, run_id)
     wait_ms = max(0, round((at-when).total_seconds()*1000, 4))
     transition(db, slot, 'RUNNING', 'CLAIMED', at, queue_ms=wait_ms)
+    # Two independent local DBs may share the same default scope, timestamp
+    # and sequence number. The trace is unique to the durable slot and is
+    # preserved across lease renewal, worker death and reclamation.
     key = [slot[k] for k in ('workspace','space','delegation','business_day','due_utc',
-                             'workflow','policy_version','input_revision')]
+                             'workflow','policy_version','input_revision','period','trace_id')]
     return Ticket(run_id, gen+1, owner, version, auth, kind, period, approval, due,
                   qid, sha(engine.moa.encode(key).encode()), text, subject)
 

@@ -61,6 +61,21 @@ class Runtime(unittest.TestCase):
             self.call('schedule', kind='daily', consent=True, due=self.due.strftime('%Y-%m-%dT%H:%M'))
         return self.root/'inbox'/night.dayfile(night.stamp(self.due))
 
+    def test_disposable_dbs_same_tick_do_not_share_job_ids(self):
+        keys=[]
+        for i in range(4):
+            folder=self.root/('separate-%d'%i)
+            rev,_=approve(folder,False)
+            text=local.SAMPLE.replace('P100','PO-%d'%(i%2))
+            req=dict(action='run',rev=rev,version=local.VERSION,period='2026-12',mode='file',text=text)
+            key=runtime.manual(local,folder,req,clock=lambda:self.due)
+            self.assertEqual(key,runtime.manual(local,folder,req,clock=lambda:self.due))
+            with closing(local.connect(folder)) as db:
+                self.assertEqual(db.execute('SELECT count(*) FROM jobs').fetchone()[0],1)
+                self.assertEqual(local.read_job(db,key)['lines'][0]['order'],'PO-%d'%(i%2))
+            keys.append(key)
+        self.assertEqual(len(set(keys)),4)
+
     def test_second_writer_and_pause_first(self):
         for name in ('manual','scheduled'):
             with self.subTest(path=name):
@@ -122,6 +137,7 @@ class Runtime(unittest.TestCase):
         self.assertIsNone(self.claim(59))
         current = self.claim(60)
         self.assertNotEqual(old.owner,current.owner)
+        self.assertEqual(old.job_id,current.job_id)
         self.assertEqual(current.generation,2)
         clock = lambda:self.due+timedelta(seconds=61)
         self.assertFalse(runtime.renew(local,self.root,old,clock))
