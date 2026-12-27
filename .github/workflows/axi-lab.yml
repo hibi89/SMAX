@@ -61,6 +61,8 @@ jobs:
           set -eu
           git init -q -b axi-feed
           git remote add origin https://github.com/hibi89/SMAX.git
+          git fetch -q --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:research/axi_report.py" > report.py
           if [ "$N" -gt 1 ]; then
             git fetch -q --depth=1 origin axi-feed
             git update-ref HEAD FETCH_HEAD
@@ -90,7 +92,8 @@ jobs:
           Path(f"round-{n}.json").write_text(json.dumps(rows,sort_keys=True,indent=2))
           index.write_text(json.dumps(data,indent=2))
           PY
-          git add index.json "round-$N.json"
+          python3 -I report.py
+          git add README.md index.json "round-$N.json"
           git -c user.name=SMAX -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "AXI settlement experiment $N"
       - env:
           TOKEN: ${{ github.token }}
