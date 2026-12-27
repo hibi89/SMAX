@@ -22,7 +22,7 @@ import runtime
 
 WORKSPACES={'north':'한빛 공방','south':'여름 문구'}
 SYNTHETIC='office-demo'
-SCRIPTS=('studio.js','lab.js','market.js','closings.js','practice.js','industry.js')
+SCRIPTS=('studio.js','lab.js','market.js','closings.js','practice.js','industry.js','teams.js')
 STYLES=('square.css','studio.css','features.css')
 
 

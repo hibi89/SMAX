@@ -3,6 +3,12 @@
 .rail a.on,.rail a:hover{color:#2148c2;background:#e0e9ff}
 .marketInfo{margin:0 0 16px}.marketInfo small{margin-left:10px}
 .topgap{margin-top:18px}
+#teamDetail{scroll-margin-top:95px}
+.teamValue{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+.teamValue>div{padding:14px 18px;flex:1 1 145px;background:#f1f5ff;border-radius:14px}
+.teamValue b{display:block;font-size:clamp(21px,2vw,27px);color:#153ba6}
+.tradeOption{padding:12px 17px;border-radius:14px;background:#fff2df;color:#804600}
+.tradeOption p{color:inherit;margin:3px 0}
 .tradeGrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
 .tradeGrid .box{min-width:0}.tradeGrid .linebtn{gap:7px}
 .minuteInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}

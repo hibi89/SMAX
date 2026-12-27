@@ -7,6 +7,7 @@ import sqlite3
 import bora
 import industry
 import practice
+import teams
 import closings
 import market
 import follow
@@ -20,6 +21,7 @@ EXTRA={
     **bora.ACTIONS,
     **industry.ACTIONS,
     **practice.ACTIONS,
+    **teams.ACTIONS,
     **closings.ACTIONS,
     **market.ACTIONS,
     'draft': {'source','title','goal','confirmation','resources','allowed'},
@@ -154,6 +156,8 @@ def handle(engine,folder,session,req,clock):
     validate(cmd)
     if cmd.action in practice.ACTIONS:
         return practice.handle(folder,cmd,engine.VERSION,clock)
+    if cmd.action in teams.ACTIONS:
+        return teams.handle(folder,cmd,engine.VERSION,clock)
     with closing(engine.connect(folder)) as db:
         cmd.check(db,clock())
         refresh(db,engine.VERSION,clock)

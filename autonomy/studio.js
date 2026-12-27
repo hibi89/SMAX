@@ -355,7 +355,13 @@ function mount(){
    $('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('menu').focus()
   }
  })
- window.addEventListener('hashchange',()=>{dismiss();if(office)render();$('app').querySelector('h1')?.focus()})
+ window.addEventListener('hashchange',()=>handle(async()=>{
+  dismiss()
+  if(!office)return
+  if(location.hash==='#/lab/teams')await refresh()
+  else render()
+  $('app').querySelector('h1')?.focus()
+ }))
  handle(refresh)
 }
 

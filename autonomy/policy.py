@@ -43,12 +43,12 @@ CREATE TABLE IF NOT EXISTS incident(
 READS = frozenset(('overview','case','run.detail','read','export','search','pending',
     'grant.list','history','briefing','weekly','close.list','close.read','market.list',
     'market.evidence','practice.list','proposal.list','proposal.detail','team.list',
-    'industry.list','industry.read','inquiry.summary'))
+    'industry.list','industry.read','inquiry.summary','team.read'))
 OWNER = frozenset(('draft','simulate','request','approve','revoke','pause','resume',
     'run','schedule','cancel','poll_due','follow','ack','close','source.sample','practice.submit','practice.copy',
     'practice.reset','proposal.create','proposal.evaluate','proposal.approve',
     'proposal.reject','proposal.rollback','proposal.monitor','market.refresh','market.adopt',
-    'market.withdraw','industry.check','team.plan','team.replay','team.review'))
+    'market.withdraw','industry.check','team.plan','team.resume','team.replay','team.review','team.pool'))
 ROLES = {
     'owner': READS | OWNER,
     'reviewer': (READS - {'export'}) | {'follow','ack'},

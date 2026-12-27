@@ -9,10 +9,12 @@ import moa
 import studio
 
 PINNED={
+    'team-input.json':'2ec656101f260e4727a4cc32e269a1906fe8b0a6da841b93700cd1946f071395',
     'input.json':'4149f266341178b0f6a53f43fa22acd6cec2af98c914c4cd88ac9e7f7b78471e',
     'catalog.json':'e305d089e76623740829858c681df57a48910e332ffe8fd2928cf7b28b3263fb',
 }
-SOURCE=('industry.py','practice.py','closings.py','market.py','studio.py','local.py','night.py','follow.py','runtime.py','policy.py','moa.py',
+SOURCE=('team_graph.py','teams.py','industry.py','practice.py','closings.py','market.py',
+        'studio.py','local.py','night.py','follow.py','runtime.py','policy.py','moa.py',
         'office.py','readmodel.py','publication.py','inquiry.py','inquiry_evaluation.py',
         'bora.py','bora_fixtures.py','snapshot.py','review.html',*studio.SCRIPTS,*studio.STYLES)
 STATIC_LIMIT=512*1024  # Local review budget, not a provider's quota.
