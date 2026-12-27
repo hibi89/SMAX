@@ -1,0 +1,14 @@
+{"case": "intact", "incidents": 0, "observed": "PASS", "outputs": 1, "sha": "09303602271358715e5de23d03a506259042458a", "status": "done"}
+{"case": "time", "incidents": 0, "observed": "FAIL", "outputs": 1, "sha": "09303602271358715e5de23d03a506259042458a", "status": "done"}
+{"case": "audit", "incidents": 0, "observed": "FAIL", "outputs": 1, "sha": "09303602271358715e5de23d03a506259042458a", "status": "done"}
+{"case": "revision", "incidents": 0, "observed": "FAIL", "outputs": 1, "sha": "09303602271358715e5de23d03a506259042458a", "status": "done"}
+{"case": "receipt", "incidents": 0, "observed": "FAIL", "outputs": 1, "sha": "09303602271358715e5de23d03a506259042458a", "status": "done"}
+{"case": "source", "incidents": 0, "observed": "FAIL", "outputs": 1, "sha": "09303602271358715e5de23d03a506259042458a", "status": "done"}
+{"case": "period", "incidents": 0, "observed": "FAIL", "outputs": 1, "sha": "09303602271358715e5de23d03a506259042458a", "status": "done"}
+{"case": "intact", "incidents": 0, "observed": "PASS", "outputs": 1, "sha": "ac0d66e707be0ba34d20dad86e0252f2da8412ae", "status": "done"}
+{"case": "time", "incidents": 1, "observed": "PASS", "outputs": 0, "sha": "ac0d66e707be0ba34d20dad86e0252f2da8412ae", "status": "issue"}
+{"case": "audit", "incidents": 1, "observed": "PASS", "outputs": 0, "sha": "ac0d66e707be0ba34d20dad86e0252f2da8412ae", "status": "issue"}
+{"case": "revision", "incidents": 1, "observed": "PASS", "outputs": 0, "sha": "ac0d66e707be0ba34d20dad86e0252f2da8412ae", "status": "issue"}
+{"case": "receipt", "incidents": 1, "observed": "PASS", "outputs": 0, "sha": "ac0d66e707be0ba34d20dad86e0252f2da8412ae", "status": "issue"}
+{"case": "source", "incidents": 1, "observed": "PASS", "outputs": 0, "sha": "ac0d66e707be0ba34d20dad86e0252f2da8412ae", "status": "issue"}
+{"case": "period", "incidents": 1, "observed": "PASS", "outputs": 0, "sha": "ac0d66e707be0ba34d20dad86e0252f2da8412ae", "status": "issue"}

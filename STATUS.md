@@ -1,3 +1,7 @@
+> **2026-12-28 06:26 KST · SYS-01~04 · SQ-01~05/09/14** · [동시 정정과 오래된 재시도](docs/autonomy/systems/evidence/09303602271358715e5de23d03a506259042458a/summary.md) · [브라우저 종료와 실제 임대 만료](docs/autonomy/systems/evidence/ac0d66e707be0ba34d20dad86e0252f2da8412ae/summary.md)
+> `0930360` 구판 4/8 FAIL → 변경판 8/8 PASS. `ac0d66e707be0ba34d20dad86e0252f2da8412ae` 예약 변경 6건의 잘못된 발행 6→0, 정상 예약 PASS. `autonomy`에서 `python -B -X utf8 check_due_recovery.py --real-lease`로 별도 설치본에서 확인했다. 브라우저와 서버 종료, 점유 직후 강제 종료, 실제 60초 임대, 프로세스 두 개 재개 뒤 도래 6건과 고유 검토본 6개 일치. 주요 회귀 73 PASS. 상주 작업 설치 없음.
+> 재현은 같은 폴더의 `probe_booking.py`, `probe_supersession.py`에 `--include-original`을 준다. 실물 정전, 제2 PC와 독립 인수 NOT_RUN. 다음은 인수 조건별 근거 대조와 최종 성능·통합 검증이다.
+
 > **2026-12-28 06:12 KST · SYS-04/07 · SQ-05/09/14/17** · [오프라인 검증실](docs/autonomy/systems/evidence/28d54c9e906f2033fa73849682cc03375d835c02/summary.md)
 > `28d54c9e906f2033fa73849682cc03375d835c02`에서 루트 `python -I -S -B -X utf8 research/evidence_report.py review.html`로 수치 확인용 단일 파일을 새로 만든다. 같은 명령 뒤에 `--verify`를 붙여 현재 입력과 대조한다. 연구 32 PASS, `python -B -X utf8 research/check_report_ui.py review-ui`에서 오프라인 화면 42개 조합과 설정 변경 PASS. 배포·실물 두 번째 PC·독립 인수 NOT_RUN. 다음은 예약과 수동 교차 실행, A별 증거 대조다.
 
