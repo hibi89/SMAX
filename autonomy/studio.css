@@ -62,4 +62,6 @@ dialog{color:var(--ink);width:min(580px,94vw);max-height:90dvh;overflow:auto;ove
  .cover,.box,dialog{padding:12px}.cover h1{font-size:24px}
  .linebtn{column-gap:4px}.context .meta{flex-wrap:wrap}.box>.row h2{flex-wrap:wrap}
 }
+#capacity>summary{font-weight:750;cursor:pointer;min-height:44px;padding:8px 0}
+#capacity[open]>summary{color:#194fbf}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

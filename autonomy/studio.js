@@ -166,12 +166,22 @@ function decisionsView(){
  panel('증빙 확인',`<div id="decisionRows">${caseRows(office.items)}</div><div id="more">${office.pending_cursor?button('more','다음 사건 더 보기'):''}</div>`,tag(`대기 ${office.counts.pending}건`))+
  panel('추적·해소 기록',`<p>발주번호 또는 정산 월로 지난 사건의 처리 이력을 찾으세요.</p>${button('search','전체 사건 검색')}`)
 }
+function capacityPanel(){
+ const d=extras.capacity
+ if(!d || d.mode!=='LOCAL_REHEARSAL')return ''
+ const labels={ALLOW:'여유 있음',CHECK_BUDGET:'사용량 점검',DEFER_OPTIONAL:'부가 조회 미룸',
+  CALL_LIMIT:'횟수 소진 · 로컬 유지',BYTE_LIMIT:'용량 부족 · 로컬 유지'}
+ const rows=d.scenarios.map(r=>`<div class="datum"><small>${r.used}회 사용 · ${r.bytes_left} B 남음${r.optional?' · 부가 조회':''}</small><b>${esc(labels[r.result])}</b></div>`).join('')
+ return `<details id="capacity" class="box"><summary>동기화 한도 실습</summary>
+ <p>현재 사건 건수와 검토본 수만 담으면 ${d.status_bytes} B예요. 한도를 가상의 하루 ${d.example_limit}회, ${d.example_volume} B로 놓고 다음 한 번을 계산했어요.</p>
+ ${rows}<p class="hint">실습 중 외부 전송 ${d.outbound}건 · 전송 대기 ${d.waiting}건<br>한도가 끝나도 이 PC의 검산과 결정은 계속할 수 있어요.</p></details>`
+}
 function work(){
  const g=active()
  return heading('업무 현황','검산과 검토본 저장, 중단과 복구를 한 회차씩 확인하세요.',g?grantButtons(g):go('people','위임 설정'))+
  industryTabs()+
  `<div class="cols"><div>${panel('실행 시간선',runRows())}${panel('예약 목록',stack(office.tasks.map(r=>`<div class="row datum"><span>${kst(r.due)} KST · ${r.attempts}회 확인</span>${button('cancel:'+r.id,'예약 취소')}</div>`),'예약된 회차가 없어요.'),button('schedule','예약 등록','',g?.state!=='ACTIVE'))}</div>
- <div>${g?runPanel():''}${diagnostics()}${panel('합성 실행기',`<p>예약 시각이 지난 합성 건을 한 번 확인해요. 이 실험실은 PC에 상주 작업을 설치하지 않아요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
+ <div>${g?runPanel():''}${diagnostics()}${capacityPanel()}${panel('합성 실행기',`<p>예약 시각이 지난 합성 건을 한 번 확인해요. 이 실험실은 PC에 상주 작업을 설치하지 않아요.</p>${button('tick','지금 확인','',g?.state!=='ACTIVE')}`)}</div></div>`
 }
 function showReport(doc){
  proof=doc
@@ -223,6 +233,7 @@ function render(){
  document.title='SMAX² · '+(title?.innerText||'내 회사')
 }
 function companyView(route){
+ if(route==='work')return 'work'
  if(route==='reports')return 'reports'
  if(route.split('/')[0]==='market')return 'market'
  if(route==='work/industry')return 'industry'

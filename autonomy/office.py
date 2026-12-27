@@ -15,6 +15,7 @@ import night
 import policy
 import readmodel
 import runtime
+import status_limit
 
 GRANT_ACTIONS={'draft','simulate','request','approve','pause','resume','revoke'}
 EXTRA={
@@ -38,6 +39,7 @@ EXTRA={
 # Fixed read projections. Never accept an action list or user-supplied query here.
 PANELS={
     'desk': (),
+    'work': (),
     'reports': (('week','weekly'),('closes','close.list')),
     'market': (('market','market.list'),),
     'industry': (('industry','industry.list'),),
@@ -92,6 +94,8 @@ def dashboard(engine,db,cmd,at):
         else:
             item=read(engine,db,part,at)
         panels[label]=item['items'] if label in ('grants','closes') else item
+    if view=='work':
+        panels['capacity']=status_limit.rehearsal(snapshot,at.astimezone(night.KST).date())
     return dict(snapshot,panels=panels)
 
 

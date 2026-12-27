@@ -16,7 +16,7 @@ PINNED={
 SOURCE=('team_graph.py','teams.py','industry.py','practice.py','closings.py','market.py',
         'studio.py','local.py','night.py','follow.py','runtime.py','policy.py','moa.py',
         'office.py','readmodel.py','publication.py','inquiry.py','inquiry_evaluation.py',
-        'bora.py','bora_fixtures.py','snapshot_checks.py','snapshot.py','restore_drill.py','review.html',*studio.SCRIPTS,*studio.STYLES)
+        'bora.py','bora_fixtures.py','snapshot_checks.py','snapshot.py','restore_drill.py','status_limit.py','review.html',*studio.SCRIPTS,*studio.STYLES)
 STATIC_LIMIT=512*1024  # Local review budget, not a provider's quota.
 LOCAL_LIMIT=4*1024*1024
 
