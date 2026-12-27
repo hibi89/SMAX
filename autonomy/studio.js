@@ -24,7 +24,7 @@ const names={ACTIVE:'업무 가능',NONE:'위임 전',DRAFT:'초안',TESTED:'시
 const nameOf = key => names[key]||String(key)
 const linkRow = (key,main,side,end='')=>`<button type="button" class="linebtn" data-do="${esc(key)}"><span><b>${esc(main)}</b><small>${esc(side)}</small></span><strong>${end}</strong>${icon('next')}</button>`
 let office, grants=[], seq=0, focusBefore=null, proof=null, pageKey='', chosen='', extras={}, teamResult=null
-const ext = {pages:{},actions:[],load:[]}
+const ext = {pages:{},actions:[],separate:{}}
 const active=()=>grants.find(g=>['ACTIVE','PAUSED'].includes(g.state))
 const say=(text,kind='')=>{const t=$('notice');t.hidden=!text;t.textContent=text;t.className=kind}
 async function fetchAPI(body){
@@ -215,26 +215,52 @@ function render(){
  const title=$('app').querySelector('h1')
  document.title='SMAX² · '+(title?.innerText||'내 회사')
 }
+function companyView(route){
+ if(route==='reports')return 'reports'
+ if(route.split('/')[0]==='market')return 'market'
+ if(route==='work/industry')return 'industry'
+ if(route==='lab/improve')return 'improve'
+ return 'desk'
+}
 async function refresh(text=''){
- const current=++seq
+ const current=++seq, address=location.hash
+ const route=address.startsWith('#/')?address.slice(2):'home'
+ const valid=()=>current===seq && address===location.hash
  $('app').setAttribute('aria-busy','true')
- const next=await fetchAPI({action:'overview'})
- if(current!==seq)return
- office=next
- const ready=await read('grant.list')
- if(current!==seq)return
- grants=ready.items
- for(const load of ext.load){
-  await load()
-  if(current!==seq)return
+ try{
+  const next=await fetchAPI({action:'overview',view:companyView(route),...(office?{scope_ref:office.scope_ref}:{})})
+  if(!valid())return
+  const {panels,...summary}=next
+  const {grants:people,...parts}=panels
+  for(const row of [parts.brief,parts.week].filter(Boolean)){
+   if(row.snapshot_id!==summary.snapshot_id || row.as_of_utc!==summary.as_of_utc)throw Error('집계 기준을 다시 확인해 주세요.')
+  }
+  // Training and team experiments own separate databases. Never open them on the home screen.
+  const load=Object.hasOwn(ext.separate,route)?ext.separate[route]:null
+  if(load)await load(parts,(action,fields={})=>fetchAPI({action,scope_ref:summary.scope_ref,...fields}))
+  if(!valid())return
+  office=summary
+  grants=people
+  extras=parts
+  if(route==='lab/teams')teamResult=parts.teamResult
+  render()
+  say(text)
+ }catch(error){
+  if(!valid())return
+  nav()
+  $('app').innerHTML=heading('화면을 열지 못했어요','이미 요청한 업무는 기록에서 먼저 확인하세요.')+
+   '<div class="actions">'+button('refresh','다시 불러오기','primary')+go('home','내 회사로 돌아가기')+'</div>'
+  $('app').setAttribute('aria-busy','false')
+  say(error.message,'error')
+  throw error
  }
- render()
- say(text)
+ return true
 }
 async function dispatch(key){
  const [verb,param,extra]=key.split(':')
  const id=Number(param), g=grants.find(item=>item.id===id)
  if(verb==='refresh'){await refresh('최신 기준으로 갱신했어요.'); return}
+ if(!office){say('화면을 먼저 새로고침해 주세요.','error');return}
  if(verb==='company'){
   present('사업장 전환',`<p>사업장을 전환하면 보고 있던 근거와 검색 내용이 닫힙니다.</p>`+Object.entries(office.companies).map(([v,label])=>button('switch:'+v,esc(label),v===office.workspace?'primary':'',v===office.workspace)).join(' '));return
  }
@@ -302,7 +328,7 @@ async function dispatch(key){
 function failed(error){
  $('app').setAttribute('aria-busy','false')
  if($('modal').open)present('다시 확인해 주세요',`<p>${esc(error.message)}</p>${button('refreshClose','새로고침')}`)
- say(error.message+' 이전 화면은 마지막 확인 시점의 정보입니다.','error')
+ say(error.message,'error')
 }
 function handle(fn){
  Promise.resolve().then(fn).catch(failed)
@@ -362,9 +388,7 @@ function mount(){
  })
  window.addEventListener('hashchange',()=>handle(async()=>{
   dismiss()
-  if(!office)return
-  if(location.hash==='#/lab/teams')await refresh()
-  else render()
+  await refresh()
   $('app').querySelector('h1')?.focus()
  }))
  handle(refresh)

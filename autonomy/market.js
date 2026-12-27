@@ -1,7 +1,6 @@
 
 const candidate='il.matchdesk.reconcile'
 const marketTabs=[['market/workers','AI 직원'],['market/proof','검증소'],['market/parts','부품'],['market/updates','업데이트']]
-ext.load.push(async()=>{extras.market=await read('market.list')})
 function renderMarket(){
  const m=extras.market
  const labels={READY:'명세 검사 완료',BUILT_IN:'내장 목록',OFFLINE:'연결 끊김',QUARANTINED:'신규 명세 격리'}
@@ -35,6 +34,7 @@ function renderMarket(){
 }
 ext.pages.market=renderMarket
 ext.actions.push(async(verb,ref)=>{
+ if(!['inspect','withdrawView','adopt','tryPreview','marketRefresh','withdraw'].includes(verb))return false
  if(verb==='inspect'){
   const item=await read('market.evidence',{ref})
   present('검증 기록',`<h3>${esc(item.item_id)}</h3><dl class="facts">

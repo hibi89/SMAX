@@ -184,7 +184,7 @@ def weekly(db,end):
                          for x in docs])
 
 
-def query(db,cmd,at):
+def query(db,cmd,at,*,snapshot=None):
     import local
     if cmd.action=='close.read':
         return decode(db.execute('SELECT * FROM day_close WHERE id=?',
@@ -193,7 +193,7 @@ def query(db,cmd,at):
         return dict(items=[dict(r) for r in db.execute("""SELECT id,day,revision,prior_close,at_utc
                          FROM day_close ORDER BY day DESC,revision DESC LIMIT 40""")])
     today=day_at(at)
-    snap=readmodel.overview(db,cmd.session,local.VERSION,at)
+    snap=snapshot if snapshot is not None else readmodel.overview(db,cmd.session,local.VERSION,at)
     if cmd.action=='weekly':
         end=valid_day(cmd.req.get('end',today),at)
         return dict(weekly(db,end),snapshot_id=snap['snapshot_id'],as_of_utc=snap['as_of_utc'])

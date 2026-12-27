@@ -1,6 +1,8 @@
 
 let lesson=1
-ext.load.push(async()=>{extras.practice=await read('practice.list',{lesson})})
+ext.separate.lab=ext.separate['lab/practice']=async(parts,get)=>{
+ parts.practice=await get('practice.list',{lesson})
+}
 function renderPractice(){
  const training=extras.practice
  if(!training)return ''

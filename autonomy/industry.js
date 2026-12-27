@@ -38,7 +38,6 @@ function tradeValue(k,v){
 }
 Object.assign(names,{DRAFT_REVIEW:'초안 검토',CHECKED:'대조 완료',NO_DRAFT:'초안 없음'})
 const industryTabs=()=>sectionTabs([['work','정산 업무'],['work/industry','업종별 확인']])
-ext.load.push(async()=>{extras.industry=await read('industry.list')})
 ext.pages['work/industry']=()=>{
  const demo=extras.industry
  const roles=Object.keys(tradeNames).map(group=>panel(tradeNames[group],stack(demo.items.filter(t=>t.group===group).map(t=>

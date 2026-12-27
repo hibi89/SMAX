@@ -3,11 +3,6 @@ const sectionTabs=links=>`<div class="rail">${links.map(([route,label])=>`<a cla
 const labHeading=()=>heading('성장 연구소','운영 기록과 분리된 합성 자료로 가설을 확인합니다.')+
   sectionTabs([['lab/practice','실습실'],['lab/improve','보라의 업무 개선'],['lab/teams','팀 모의실험']])
 Object.assign(names,{PROPOSED:'제안',EVALUATED:'분리 평가 통과',REJECTED:'기각',ROLLED_BACK:'이전 정책 복귀',HOLD:'검토 보류'})
-ext.load.push(async()=>{
- const [bora,fixture]=await Promise.all([read('proposal.list'),read('inquiry.summary')])
- extras.bora=bora
- extras.fixture=fixture
-})
 function boraQueue(rows){
  return stack(rows.map(r=>linkRow('proposal:'+r.id,`보라 · 일반 문의 ${r.window/60}분 이내 묶기`,`제안 #${r.id} · ${r.revision}판`,tag(nameOf(r.state),r.state==='EVALUATED'?'green':''))),'등록된 개선안이 없어요.')
 }

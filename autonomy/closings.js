@@ -1,9 +1,4 @@
 
-ext.load.push(async()=>{
- const [brief,week,history]=await Promise.all([read('briefing'),read('weekly'),read('close.list')])
- if(brief.snapshot_id!==office.snapshot_id||week.snapshot_id!==office.snapshot_id)throw Error('집계 중 업무가 바뀌었어요. 새로고침해 주세요.')
- extras.brief=brief;extras.week=week;extras.closes=history.items
-})
 function changes(){
  const b=extras.brief
  if(!b)return ''

@@ -18,14 +18,13 @@ const pieces=v=>v==null?'미확인':v.toLocaleString('ko-KR')+'개'
 async function teamFetch(id,revision){
  teamResult=await read('team.read',{id,...(revision?{revision}:{})})
 }
-async function loadTeam(){
- const list=await read('team.list')
- extras.teams=list
- if(!list.items.length){teamResult=null;return}
+ext.separate['lab/teams']=async(parts,get)=>{
+ const list=await get('team.list')
+ parts.teams=list
+ if(!list.items.length){parts.teamResult=null;return}
  const now=list.items.find(g=>g.id===teamResult?.id)||list.items[0]
- await teamFetch(now.id)
+ parts.teamResult=await get('team.read',{id:now.id})
 }
-ext.load.push(async()=>{if(location.hash==='#/lab/teams')await loadTeam()})
 function teamAmount(doc){
  const r=doc.result
  const src=doc.plan?.source

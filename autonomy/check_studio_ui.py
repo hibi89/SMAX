@@ -257,7 +257,7 @@ def full_widths(p,out):
         check_shape(p)
 
 
-def switch(p):
+def switch(p,folder):
     p.locator('[data-action=company]').click()
     act(p,'switch:south').click()
     expect(p.locator('#context')).to_contain_text('여름 문구')
@@ -266,6 +266,18 @@ def switch(p):
         assert word not in p.locator('body').inner_text()
     p.reload()
     expect(p.locator('#context')).to_contain_text('여름 문구')
+    path=folder.parent/'practice-demo.sqlite3'
+    assert not path.exists()
+    with path.open('xb') as f:
+        f.write(b'SYNTHETIC BROKEN PRACTICE')
+    navigate(p,'lab/practice')
+    expect(p.locator('#app h1')).to_have_text('화면을 열지 못했어요')
+    expect(p.locator('#notice')).to_be_visible()
+    assert 'P100' not in p.locator('body').inner_text()
+    navigate(p,'home')
+    expect(p.locator('.stat').first.locator('strong')).to_have_text('0건')
+    expect(p.locator('#notice')).to_be_hidden()
+    assert path.read_bytes()==b'SYNTHETIC BROKEN PRACTICE'
     p.locator('[data-action=company]').click()
     act(p,'switch:north').click()
     expect(p.locator('#context')).to_contain_text('한빛 공방')
@@ -299,7 +311,7 @@ def check(out):
                 navigate(p,'people')
                 core(p,out)
                 industry_checks(p,out)
-                switch(p)
+                switch(p,portal.folders['south'])
                 improvement(p,out)
                 market_checks(p,out)
                 team_checks(p,out)

@@ -32,8 +32,18 @@ EXTRA={
     'run': {'mode','period','scenario'},
     'case': {'id','before'},'run.detail': {'id','before'},
     'read': {'id'},'export': {'id'},'search': {'query'},
-    'pending': {'cursor','limit'},'grant.list': set(),'overview': set(),'history': {'before'},
+    'pending': {'cursor','limit'},'grant.list': set(),'overview': {'view'},'history': {'before'},
 }
+
+# Fixed read projections. Never accept an action list or user-supplied query here.
+PANELS={
+    'desk': (),
+    'reports': (('week','weekly'),('closes','close.list')),
+    'market': (('market','market.list'),),
+    'industry': (('industry','industry.list'),),
+    'improve': (('fixture','inquiry.summary'),),
+}
+COMMON=(('grants','grant.list'),('bora','proposal.list'),('brief','briefing'))
 
 
 def validate(command):
@@ -57,6 +67,34 @@ def refresh(db,version,clock):
                 policy.block(db,row,version,reason,at)
 
 
+def dashboard(engine,db,cmd,at):
+    """All company panels are read against one authorized SQLite snapshot."""
+    view=cmd.req['view']
+    session=cmd.session
+    if not isinstance(view,str) or view not in PANELS:
+        raise policy.Problem(422,'UNKNOWN_VIEW')
+    if cmd.req.get('scope_ref',session.scope_ref)!=session.scope_ref:
+        raise policy.Problem(403,'SCOPE_DENIED')
+    commands=[]
+    for label,action in COMMON+PANELS[view]:
+        request=dict(action=action,scope_ref=session.scope_ref)
+        part=policy.Command(session,request,engine.VERSION,at)
+        validate(part)
+        part.check(db,at)
+        if not part.read:
+            raise policy.Problem(403,'SCOPE_DENIED')
+        commands.append((label,part))
+    snapshot=readmodel.overview(db,session,engine.VERSION,at)
+    panels={}
+    for label,part in commands:
+        if part.action in closings.ACTIONS:
+            item=closings.query(db,part,at,snapshot=snapshot)
+        else:
+            item=read(engine,db,part,at)
+        panels[label]=item['items'] if label in ('grants','closes') else item
+    return dict(snapshot,panels=panels)
+
+
 def read(engine,db,cmd,at):
     action,s,req=cmd.action,cmd.session,cmd.req
     if action in market.ACTIONS:
@@ -68,6 +106,8 @@ def read(engine,db,cmd,at):
     if action in bora.ACTIONS:
         return bora.query(db,cmd)
     if action=='overview':
+        if 'view' in req:
+            return dashboard(engine,db,cmd,at)
         return readmodel.overview(db,s,engine.VERSION,at)
     if action=='grant.list':
         return dict(items=policy.grants(db))
