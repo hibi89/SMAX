@@ -1,3 +1,6 @@
+### 2026-12-27 · 주문 검산 1.1 · 14ec238
+autonomy/orders.py, order_feed.py, order_agent.py, orderdesk.py, local.js, 관련 테스트·문서 변경. 기존 12건 요약 대신 [미해결 전체·변경분 조회](docs/autonomy/orders/README.md) 사용. 자동 시험 40건, 독립 구매자 회귀 검수 및 1.0 원장 이전 결과는 [검증 기록](docs/autonomy/orders/VERIFY.md) 참조. 실고객·전원 차단·대량 운영 미검증. 운영 배포 없음.
+
 ### 2026-12-27 · 한스 짐머 · 주문 검산 1.0
 기능 36be66b · autonomy/orders.py, orderdesk.py, local.js, SMAX.cmd, 합성 실습과 테스트, [장기 방향](docs/autonomy/orders/DIRECTION.md), [사용법](docs/autonomy/orders/README.md), [검증](docs/autonomy/orders/VERIFY.md). 기존 19건과 신규 13건 통과. 로컬 Codex 호출 및 Edge 3폭 자동 수신·보류·교정·결정함 확인. 고객 환경·장기 운영·실판매 미검증. 외부 실행과 운영판 배포 없음.
 
