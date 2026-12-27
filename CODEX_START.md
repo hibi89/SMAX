@@ -1,3 +1,6 @@
+> **2026-12-28 KST · SMAX² 시스템 설계 후속** · [기업 요구 대조·재검증](docs/autonomy/systems/README.md) · [상세설계](docs/autonomy/systems/BLUEPRINT.md) · [Codex 인계](docs/autonomy/systems/HANDOFF.md)  
+> 기준 cdefd717bdfe0aecd674828c38818fc497927d39 · 문서만 반영. 이 과제를 맡으면 기존 SQ-01~02 검산 확인 → SYS-01 잠금 재현 → SQ-03 점유·확정 분리 순서로 진행한다. 기존 큐와 타 작업 유지.
+
 > **1.1 무인 수신** · `python -I -B -X utf8 autonomy/order_agent.py --watch` · [전체 예외·변경분·복구](docs/autonomy/orders/README.md)
 > **주문 검산 1.1 · 로컬 실행**　[사용법과 AI 호출](docs/autonomy/orders/README.md) · [연구 방향](docs/autonomy/orders/DIRECTION.md) · [검증 기록](docs/autonomy/orders/VERIFY.md)
 > 합성 실습은 `autonomy/Order-Demo.cmd`, 실제 자동 수신은 `autonomy/SMAX.cmd`에서 시작합니다. 검산 결과는 이 PC에만 남습니다.

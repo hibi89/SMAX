@@ -1,3 +1,6 @@
+> **2026-12-28 KST · SMAX² 시스템 설계 후속** · [기업 요구 대조·재검증](docs/autonomy/systems/README.md) · [상세설계](docs/autonomy/systems/BLUEPRINT.md) · [Codex 인계](docs/autonomy/systems/HANDOFF.md)  
+> 기준 cdefd717bdfe0aecd674828c38818fc497927d39 · 문서만 반영. Linux 합성 77/78 통과, Windows 전용 1건 실패(msvcrt). 계산 중 쓰기 경합 3/3 재현. 다음은 SQ-01~02 대조 후 SYS-01~02. 공식률 UNASSESSED, Windows·독립 감사·배포 NOT_RUN.
+
 ### 2026-12-27 · 주문 검산 1.1 · 14ec238
 autonomy/orders.py, order_feed.py, order_agent.py, orderdesk.py, local.js, 관련 테스트·문서 변경. 기존 12건 요약 대신 [미해결 전체·변경분 조회](docs/autonomy/orders/README.md) 사용. 자동 시험 40건, 독립 구매자 회귀 검수 및 1.0 원장 이전 결과는 [검증 기록](docs/autonomy/orders/VERIFY.md) 참조. 실고객·전원 차단·대량 운영 미검증. 운영 배포 없음.
 
