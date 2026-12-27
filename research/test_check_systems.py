@@ -29,6 +29,31 @@ class Replay(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(altered)
 
+    def test_superseded_credit_must_not_reset_on_retry(self):
+        before=c.source('revision')
+        self.assertEqual(c.check_revisions(before,c.REVISIONS['revision']),[4,0])
+        for invalid in (dict(outputs=2),dict(final='CLOSED'),dict(retry='new'),dict(live=1),
+                        dict(corrupt=0),dict(after_retry=True),dict(case='other'),dict(observed='FAIL')):
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                changed=before.copy()
+                changed[8]=dict(before[8],**invalid)
+                c.check_revisions(changed,c.REVISIONS['revision'])
+
+    def test_restore_is_not_a_virtual_clock_conclusion(self):
+        rows=c.source('due')
+        recovery,=c.source('due','recovery.jsonl')
+        self.assertEqual(c.check_bookings(rows,recovery)['unapproved'],[6,0])
+        for invalid in (dict(real_lease=False),dict(restart_after_exit_s=1),dict(lease_s=0),
+                        dict(browser_and_server_closed=1),dict(reopened_reports=0),dict(attempts=6),
+                        dict(confirmed=6,workers=recovery['workers']*2),dict(third_process='DONE'),
+                        dict(external=1),dict(lease_s=60.1),dict(premature_attempt='IDLE')):
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                c.check_bookings(rows,dict(recovery,**invalid))
+        for invalid in (dict(outputs=1),dict(incidents=0),dict(sha='0'),dict(status='done')):
+            changed=rows[:-1]+[dict(rows[-1],**invalid)]
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                c.check_bookings(changed,recovery)
+
     def test_unexpected_data(self):
         for raw in ('{"n":1,"n":2}','NaN','Infinity','-Infinity'):
             with self.assertRaises(ValueError):

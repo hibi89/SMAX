@@ -42,7 +42,10 @@ REVISIONS={
     "restore": "c1d93d9ae702de2b5e7e352f155b5daeda901f71",
     "zoom": "c456006d03467bb318e89fd1da937bb9a4f46533",
     "capacity": "e1cc62b61a6cf5f2eb418f72125ef438c9be3a43",
-    "history": "54865ef5691c6a2883f279dc10dea98ca39d4635"
+    "history": "54865ef5691c6a2883f279dc10dea98ca39d4635",
+    "revision": "09303602271358715e5de23d03a506259042458a",
+    "due": "ac0d66e707be0ba34d20dad86e0252f2da8412ae",
+    "repeat": "70095e219f752ee42438042029f0421ad63aac8d"
 }
 
 
@@ -274,6 +277,82 @@ def check_history():
     return dict(visible=[original,wanted],upgrade=restored)
 
 
+def check_revisions(rows,current):
+    """The old and corrected job counts are both part of this experiment."""
+    expected={
+        'new_base':('TRACKING',1,'fenced','blocked'),
+        'new_lost':('OPEN',2,'fenced','blocked'),
+        'same_credit':('CLOSED',2,'ok','same'),
+        'receipt_only':('CLOSED',2,'ok','same'),
+        'different_period':('CLOSED',3,'ok','same'),
+        'newer_booking':('TRACKING',2,'fenced','blocked'),
+        'older_booking':('CLOSED',3,'ok','same'),
+        'old_catchup':('CLOSED',3,'ok','same'),
+    }
+    before={
+        'new_base':('CLOSED',2,'ok','same',2),
+        'new_lost':('OPEN',2,'fenced','new',3),
+        'newer_booking':('CLOSED',3,'ok','same',3),
+        'old_catchup':('CLOSED',3,'ok','new',4),
+    }
+    counts=[0,0]
+    require(len(rows)==2*len(expected),'revision coverage')
+    for pos,r in enumerate(rows):
+        side,k=divmod(pos,len(expected))
+        name=tuple(expected)[k]
+        reference=expected[name]
+        good=side==1 or name not in before
+        phase,n,late,retry,end=(*reference,reference[1]) if good else before[name]
+        require(type(r['outputs']) is int and type(r['after_retry']) is int
+                and type(r['live']) is int and r['live']==0 and r['corrupt'] is False,
+                'revision integrity')
+        require(r['sha']==(current if side else '08549645749bc9d7296af676378f4dc01482ceff')
+                and r['case']==name and (r['phase'],r['outputs'],r['late'],r['retry'],r['after_retry'])
+                ==(phase,n,late,retry,end) and r['final']==(phase if good else 'CLOSED')
+                and r['observed']==('PASS' if good else 'FAIL'),'revision outcome')
+        counts[side]+=int(not good)
+    return counts
+
+
+def check_bookings(rows,recovery):
+    names=('intact','time','audit','revision','receipt','source','period')
+    errors=[0,0]
+    require(len(rows)==2*len(names),'booking coverage')
+    for i,r in enumerate(rows):
+        side,j=divmod(i,len(names))
+        accepted=int(j==0 or not side)
+        failed=bool(accepted and j)
+        require(r['case']==names[j] and r['sha']==REVISIONS['due' if side else 'revision']
+                and type(r['outputs']) is int and r['outputs']==accepted and type(r['incidents']) is int
+                and r['incidents']==1-accepted and r['status']==('done' if accepted else 'issue')
+                and r['observed']==('FAIL' if failed else 'PASS'),'booking outcome')
+        errors[side]+=int(failed)
+    require(recovery['browser_and_server_closed'] is True and recovery['real_lease'] is True
+            and recovery['premature_attempt']=='IN_PROGRESS' and recovery['third_process']=='IDLE'
+            and recovery['lease_s']==60 and duration(recovery['restart_after_exit_s'])
+            and recovery['restart_after_exit_s']>=59 and duration(recovery['drain_s'])
+            and recovery['drain_s']>0,'real lease')
+    facts=dict(attempts=7,booked=7,unique_confirmations=6,pending_future=1,cases=1,
+               amount_krw=120000,payments=0,external=0,page_errors=0,outputs_before=0,reopened_reports=6)
+    require(all(type(recovery[k]) is int and recovery[k]==v for k,v in facts.items()),'reopened reviews')
+    workers=recovery['workers']
+    require(len(workers)==2 and all(w['workspace']=='north' and w['exit']==0 and
+        w['status'] in ('DONE','IDLE') and w['reason']=='NO_DUE' and type(w['confirmed']) is int
+        and type(w['claimed']) is int and 0<=w['confirmed']==w['claimed'] and w['due_remaining']==0
+        and (w['status']=='DONE')==(w['confirmed']>0) for w in workers)
+        and sum(w['confirmed'] for w in workers)==recovery['unique_confirmations'],'two workers')
+    return dict(unapproved=errors,lease_s=recovery['lease_s'],wall_s=recovery['drain_s'],
+                restart_s=recovery['restart_after_exit_s'],**facts)
+
+
+def check_catchup():
+    a=check_revisions(source('revision'),REVISIONS['revision'])
+    b=check_revisions(source('due','revisions.jsonl'),REVISIONS['due'])
+    require(a==b,'recheck differs')
+    recovery,=source('due','recovery.jsonl')
+    return dict(revisions=b,**check_bookings(source('due'),recovery))
+
+
 def check():
     files=snapshot()
     reference=parse((EVIDENCE/'raw-digests.json').read_bytes())
@@ -288,7 +367,9 @@ def check():
                 for x in dashboard),'changed browser revision')
     return dict(source_count=len(files),baseline=performance.BASE,source=REVISIONS,
           locks=dict(initial=original,second=candidates,
-                     current=check_locks(source('history','locks.jsonl'),REVISIONS['history'])),
+                     integrated=check_locks(source('history','locks.jsonl'),REVISIONS['history']),
+                     current=check_locks(source('repeat','locks.jsonl'),REVISIONS['repeat'])),
+          catchup=check_catchup(),
           history=check_history(),work=check_load(),cost=check_cost(),
           policy=check_policy(),team=probe_teams.verify(source('team')),
           desk=desk_trial.summary(dashboard,20),axi=compare_axi_local.summary(source('axi')),
@@ -304,7 +385,8 @@ def main():
         print(json.dumps(data,sort_keys=True,allow_nan=False))
     else:
         print('Verified',data['source_count'],'synthetic metric files.')
-        print('Recomputed three lock crossovers, 14400 jobs, 36 restarts and desktop UI timings.')
+        print('Recomputed four lock crossovers, 14400 jobs, 36 restarts and desktop UI timings.')
+        print('Rechecked ordering, booking approval and the real lease after an interrupted worker.')
         print('Preserved CPU and device stops. Reviewed inference, quota, AXI and team decisions.')
         print('Does not run an external audit, second-PC restore, service or deployment.')
 

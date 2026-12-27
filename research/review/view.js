@@ -44,8 +44,8 @@ function control(){
  const only=read('old','single')[rank],now=read('new','single')[rank]
  const scale=Math.ceil(Math.max(a,b,200)/50)*50,delay=now-only
  const label=(path==='scheduled'?'예약':'수동')+' 실행 · '+(rank==='p50'?'중앙값':'95백분위')
- const current={initial:'first_lock',second:'load2',current:'history'}[cycle]
- const settings=fields(choices('cycle','측정 판본',[['initial','1차'],['second','2차'],['current','통합판']])+
+ const current={initial:'first_lock',second:'load2',integrated:'history',current:'repeat'}[cycle]
+ const settings=fields(choices('cycle','측정 판본',[['initial','1차'],['second','2차'],['integrated','3차'],['current','4차']])+
   choices('method','실행 경로',[['scheduled','예약'],['manual','수동']])+choices('percent','응답 시간',[['p50','중앙값'],['p95','p95']]))
  const hero=box(`<div class="row"><h2>정지 요청 응답 시간</h2>${pill(label)}</div>
   <div><div class="value" id="time">${fmt(b,2)}<small>ms</small></div>
@@ -107,10 +107,18 @@ function capacity(){
 
 function recovery(){
  const {grants,damaged_opened}=evidence.studio
+ const measured=evidence.catchup
  const rows=evidence.recoveries.filter(r=>r.variant==='new')
  const cpu=evidence.capacity
  const stages={committed:'확정 직후',compute:'계산 중',write:'쓰기 도중',writing:'쓰기 도중',publish:'쓰기 도중'}
- return lead('03　/　RECOVERY','다시 켰을 때 무엇이 남아야 할까?','확정한 기록은 살리고, 이전 폴더의 권한과 미확인 예약은 새 위치에서 차단합니다.',pill('같은 PC 경로 복원'))+
+ return lead('03　/　RECOVERY','다시 켰을 때 무엇이 남아야 할까?','확정한 기록은 살리고, 이전 폴더의 권한과 미확인 예약은 새 위치에서 차단합니다.',pill('한 PC에서 검증'))+
+  box(inline('브라우저와 서버를 닫고 실행한 예약',pill('실제 60초 만료'))+
+   flow([['01　예약 등록',`총 ${measured.booked}개 중 ${measured.pending_future}개만 미래 예약으로 남겼어요.`],
+      ['02　강제 종료','첫 프로세스가 점유한 후 종료했어요. 즉시 재시작한 프로세스의 중복 실행이 차단됐어요.'],
+      ['03　재시작',`종료 ${fmt(measured.restart_s,3)}초 후 두 프로세스를 시작해 ${fmt(measured.wall_s,4)}초 만에 처리했어요.`],
+      ['04　결과 확인',`시도 ${measured.attempts}회에서 고유 검토본 ${measured.unique_confirmations}개가 나왔어요. 다시 열어 모두 검산했어요.`]])+
+   src('설치본에서 한 번 실행한 관측값 · 예약 등록 시각만 앞당김','due'))+
+  gap(
   pair(box(inline('재시작 뒤 유효한 검토본',pill('통제된 프로세스 종료'))+
    `<div class="pane"><span class="mini">36회 모두 1건</span><p>구판과 변경판에서 각각 세 지점에 종료를 주입했어요. 준비 6회의 무결성도 확인했고, 시간 통계에는 나머지 30회만 포함했어요.</p></div>`+
    table(['변경판 종료 위치','재시작 중앙값','재시작 p95','추가 대기 한도'],rows.map(r=>[stages[r.phase]||'쓰기 도중',ms(r.restart_ms[0]),ms(r.restart_ms[1]),r.lease_to_wait_s+'초']))+
@@ -120,7 +128,11 @@ function recovery(){
    step('1','허용 범위 재검사','업무 코드와 마켓 판본, 합성 시험 기록이 달라지면 승인부터 다시 확인합니다.')+
    step('2','마감과 이력 재계산','사건 금액, 마감 근거, 빠진 이력을 검토본과 대조합니다.')+
    step('3','복구 뒤 재위임','기록 두 건과 정정 마감을 보존하고 새 승인 뒤 세 번째 검토본을 만들었습니다.')+
-   src('판본 대조 · 복원 시험','grants','restore')))+
+   src('판본 대조 · 복원 시험','grants','restore'))))+
+  gap(box(inline('다시 보낸 요청이 최근 결정을 뒤집지 않도록')+
+    `<div class="metrics pane">${side('정정 순서 오류',measured.revisions[0],measured.revisions[1],'8가지 교차 실행에서 실패한 경우')}${side('승인과 달라진 예약 발행',measured.unapproved[0],measured.unapproved[1],'정상 1건과 변형 6건을 대조')}</div>`+
+    note('사용자가 최초 청구서를 새로 선택하면 계산 중이던 감액은 취소됩니다. 과거 요청을 재전송하면 기존 영수증만 확인합니다. 이미 교체된 미완료 요청은 거절됩니다.')+
+    src('늦은 감액과 중복 응답 · 시각, 월, 출처, 승인 판본, 기록과 지문 변경','revision','due')))+
   gap(pair(box(inline('실행 예산 10건 동시 요청')+
    `<div class="metrics pane"><div><p class="label">실행 허용</p><span class="mini">${cpu.executed}건</span></div><div><p class="label">자원 부족 보류</p><span class="mini">${cpu.RESOURCE_EXHAUSTED}건</span></div></div>
    <p class="small">합성 예산을 원자적으로 예약했어요. 실제 유료 호출은 없었고 미정산 잔액도 없었어요.</p>`),
@@ -195,7 +207,7 @@ function decisions(){
 
 function method(){
  const command = s=>`<code class="command">${e('python -I -S -B -X utf8 research/'+s)}</code>`
- const labels={first_lock:'잠금 1차',load2:'잠금 2차 · 부하',history:'통합판 · 장기 이력',desk:'홈 갱신',
+ const labels={first_lock:'잠금 1차',load2:'잠금 2차 · 부하',history:'잠금 3차 · 장기 이력',repeat:'잠금 4차 · 정정 후',revision:'정정 순서',due:'예약 검산',desk:'홈 갱신',
   grants:'위임 검토',restore:'사본 복원',zoom:'확대·키보드',capacity:'한도 소진',bora:'정책 복귀',team:'팀 편성',axi:'AXI',transfer:'문의 판정'}
  return lead('06　/　SCOPE','어디까지 확인했을까?',`${evidence.source_count}개 원시 파일을 오프라인에서 대조한 기록입니다. 화면을 눌러도 새로운 업무나 모델 호출은 시작하지 않습니다.`,pill('개발자 검증'))+
   box(inline('한 사무실에서 결과를 확정하기까지')+

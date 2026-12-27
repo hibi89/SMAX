@@ -22,7 +22,8 @@ class Review(unittest.TestCase):
         self.assertEqual({(row['employees'],row['slots'],row['variant'])
                           for row in result['load']},
                          {(e,s,v) for e in (1,5,10,50) for s in (1,2,4) for v in ('old','new')})
-        self.assertEqual(len(result['locks']),3)
+        self.assertEqual(len(result['locks']),4)
+        self.assertEqual(result['catchup']['revisions'],[4,0])
         self.assertTrue(all(len(rows)==12 for rows in result['locks'].values()))
         self.assertEqual(sum(row['n'] for row in result['recoveries']),30)
         self.assertEqual(result['device']['transfer']['scores']['intent']['missed'],2)

@@ -21,7 +21,7 @@ ASSETS=HERE/'review'
 
 def brief(report):
     """Only display aggregates, never tokens, prompts, user records or machine paths."""
-    answer={key:report[key] for key in ('source_count','baseline','source','locks','desk','team','axi')}
+    answer={key:report[key] for key in ('source_count','baseline','source','locks','desk','team','axi','catchup')}
     stages=[report['work'][name] for name in ('before','after')]
     answer['jobs']=sum(row['n'] for stage in stages for row in stage['series'])
     answer['admissions']=stages[1]['admission']
