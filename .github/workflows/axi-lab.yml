@@ -1,5 +1,10 @@
 name: AXI public lab
 on:
+  workflow_call:
+    inputs:
+      ceiling:
+        type: number
+        required: true
   workflow_dispatch:
   schedule:
     - cron: '9,39 12-23 27 12 *'
@@ -18,6 +23,8 @@ jobs:
       number: ${{ steps.plan.outputs.number }}
     steps:
       - id: plan
+        env:
+          CEILING: ${{ inputs.ceiling || 32 }}
         run: |
           set -eu
           test "$(date -u +%Y)" = 2026 || exit 0
@@ -33,7 +40,7 @@ jobs:
             test "$?" = 2
             n=1
           fi
-          if [ "$n" -le 32 ]; then echo "number=$n" >> "$GITHUB_OUTPUT"; fi
+          if [ "$n" -le 32 ] && [ "$n" -le "$CEILING" ]; then echo "number=$n" >> "$GITHUB_OUTPUT"; fi
       - id: test
         if: steps.plan.outputs.number != ''
         env:

@@ -1,0 +1,483 @@
+name: AXI research relay
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: axi-december-relay
+  cancel-in-progress: false
+jobs:
+  clock5:
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-1m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round5:
+    needs: clock5
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 5
+  clock6:
+    needs: round5
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round6:
+    needs: clock6
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 6
+  clock7:
+    needs: round6
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round7:
+    needs: clock7
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 7
+  clock8:
+    needs: round7
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round8:
+    needs: clock8
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 8
+  clock9:
+    needs: round8
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round9:
+    needs: clock9
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 9
+  clock10:
+    needs: round9
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round10:
+    needs: clock10
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 10
+  clock11:
+    needs: round10
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round11:
+    needs: clock11
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 11
+  clock12:
+    needs: round11
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round12:
+    needs: clock12
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 12
+  clock13:
+    needs: round12
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round13:
+    needs: clock13
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 13
+  clock14:
+    needs: round13
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round14:
+    needs: clock14
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 14
+  clock15:
+    needs: round14
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round15:
+    needs: clock15
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 15
+  clock16:
+    needs: round15
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round16:
+    needs: clock16
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 16
+  clock17:
+    needs: round16
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round17:
+    needs: clock17
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 17
+  clock18:
+    needs: round17
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round18:
+    needs: clock18
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 18
+  clock19:
+    needs: round18
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round19:
+    needs: clock19
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 19
+  clock20:
+    needs: round19
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round20:
+    needs: clock20
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 20
+  clock21:
+    needs: round20
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round21:
+    needs: clock21
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 21
+  clock22:
+    needs: round21
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round22:
+    needs: clock22
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 22
+  clock23:
+    needs: round22
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round23:
+    needs: clock23
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 23
+  clock24:
+    needs: round23
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round24:
+    needs: clock24
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 24
+  clock25:
+    needs: round24
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round25:
+    needs: clock25
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 25
+  clock26:
+    needs: round25
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round26:
+    needs: clock26
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 26
+  clock27:
+    needs: round26
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round27:
+    needs: clock27
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 27
+  clock28:
+    needs: round27
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round28:
+    needs: clock28
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 28
+  clock29:
+    needs: round28
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round29:
+    needs: clock29
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 29
+  clock30:
+    needs: round29
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round30:
+    needs: clock30
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 30
+  clock31:
+    needs: round30
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round31:
+    needs: clock31
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 31
+  clock32:
+    needs: round31
+    if: github.repository == 'hibi89/SMAX' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment:
+      name: axi-checkpoint-30m
+      deployment: false
+    steps:
+      - run: test "$(date -u +%Y%m%d)" -ge 20261227 && test "$(date -u +%Y%m%d)" -le 20261228
+  round32:
+    needs: clock32
+    permissions:
+      contents: write
+    uses: ./.github/workflows/axi-lab.yml
+    with:
+      ceiling: 32
