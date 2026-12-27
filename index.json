@@ -1,0 +1,18 @@
+{
+  "source": "2db2e91c1efa49322db804f47489ea89fb44343c",
+  "rounds": [
+    {
+      "n": 1,
+      "rejected": [
+        "FAILED",
+        "FAILED"
+      ],
+      "run": "52104686159",
+      "code": "f13e0afeb282df92cce83a55780bd2f5dd5aaf1b",
+      "at": "2026-12-27T11:55:31.383299+00:00",
+      "hold": 12,
+      "L1": 3.916,
+      "AXNODE": 8.107
+    }
+  ]
+}

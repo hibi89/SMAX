@@ -1,0 +1,194 @@
+{
+  "D01v0": {
+    "AXNODE": 17868276,
+    "L1": 5752483,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "378a92d7e537dbb1d7b6387d26c1603df022295920f39351895083eb52cb9cde",
+    "rows": 3,
+    "status": "OK"
+  },
+  "D01v1": {
+    "AXNODE": 8147159,
+    "L1": 3528690,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "a4491e3d39f53f7a1d0d084195e3360ec776ecd42446c8538568d32ed83807a9",
+    "rows": 3,
+    "status": "OK"
+  },
+  "D01v2": {
+    "AXNODE": 7595150,
+    "L1": 3953441,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "90c9584f14e2e1d11faad7a7191604ddc1f95a677e0a084d04fd0ff4dd5ce25f",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D02v0": {
+    "AXNODE": 7696960,
+    "L1": 3891369,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "88cfbec43419d8af78c25a0126254c7f042dc5c046544fbf1667528b499c2e84",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D02v1": {
+    "AXNODE": 7953742,
+    "L1": 3666455,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "df820e39f28286fd5ae0c04115221fac9b5d553cc06c2280e4084c1dcc7a91f9",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D02v2": {
+    "AXNODE": 11068457,
+    "L1": 3869136,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "1fe576fcab8fee1796ebdc1900c1d0626e636c8c0e154c7a405d05d6be60ac46",
+    "rows": 5,
+    "status": "OK"
+  },
+  "D03v0": {
+    "AXNODE": 10712308,
+    "L1": 3940272,
+    "digest": "55a1fd960a6f208863e17e794cf9fc048e799275590889bcd80f203fb39073f5",
+    "input": "437ad581d5b78c10ef8aaeefb3ff3394d982367f9ba920fe4d92b566edbdc250",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D03v1": {
+    "AXNODE": 8269390,
+    "L1": 3836898,
+    "digest": "55a1fd960a6f208863e17e794cf9fc048e799275590889bcd80f203fb39073f5",
+    "input": "702ddd63348e850ad736503b732b44fe4c88b3ce652463d59a4d55c093bb5f57",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D03v2": {
+    "AXNODE": 8313095,
+    "L1": 3788576,
+    "digest": "55a1fd960a6f208863e17e794cf9fc048e799275590889bcd80f203fb39073f5",
+    "input": "6f12ac8439e34039b6d880e54e0860b4acb92f9fecbb59d3baf12351ecb94480",
+    "rows": 5,
+    "status": "OK"
+  },
+  "D04v0": {
+    "AXNODE": 8178095,
+    "L1": 4072879,
+    "digest": "5637850e8757396c4c335ac8a31fc924698d9eb2a4f3e40179b7f55c25f03124",
+    "input": "e50b4c9ae48d68f2dc291ab7bffbe91b7eb2de8135634b3fa8085ba391a99fa4",
+    "rows": 4,
+    "status": "HOLD"
+  },
+  "D04v1": {
+    "AXNODE": 7435222,
+    "L1": 4179537,
+    "digest": "5637850e8757396c4c335ac8a31fc924698d9eb2a4f3e40179b7f55c25f03124",
+    "input": "390f599430035ff32ac44f80c13a7e2b64aae4c4dc1cbf83cb7be72e447c55d9",
+    "rows": 4,
+    "status": "HOLD"
+  },
+  "D04v2": {
+    "AXNODE": 27255587,
+    "L1": 3721637,
+    "digest": "5637850e8757396c4c335ac8a31fc924698d9eb2a4f3e40179b7f55c25f03124",
+    "input": "948c96117eb558b80206b375c153cfe9e6244398b83a3f765162253d43e81986",
+    "rows": 5,
+    "status": "HOLD"
+  },
+  "D05v0": {
+    "AXNODE": 8021402,
+    "L1": 4050255,
+    "digest": "f90b7abf58bca72d9a73ec4faeccd09fb6fd11ad76d68cadf9f1d698a7318087",
+    "input": "3464ecdf8628e915fafb05650e79c0a48ad93af9e0b82ec7e81b53aa4220420d",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D05v1": {
+    "AXNODE": 7769529,
+    "L1": 3682699,
+    "digest": "f90b7abf58bca72d9a73ec4faeccd09fb6fd11ad76d68cadf9f1d698a7318087",
+    "input": "0cda62ac681e77149da5fc726ca47e15a678d4f8a0b559dbbcca757220292995",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D05v2": {
+    "AXNODE": 7608860,
+    "L1": 3636540,
+    "digest": "f90b7abf58bca72d9a73ec4faeccd09fb6fd11ad76d68cadf9f1d698a7318087",
+    "input": "f564514bf1f1ddcc8b7325aefc7c4007092ec8ca5d7f7f5491c27c0a37c9b59b",
+    "rows": 5,
+    "status": "OK"
+  },
+  "D06v0": {
+    "AXNODE": 7421692,
+    "L1": 4065197,
+    "digest": "5637850e8757396c4c335ac8a31fc924698d9eb2a4f3e40179b7f55c25f03124",
+    "input": "adb54ada1bb8032431e5eb84ee25e02633d594febb9b31878054c82e5991e48b",
+    "rows": 5,
+    "status": "HOLD"
+  },
+  "D06v1": {
+    "AXNODE": 7701688,
+    "L1": 3779302,
+    "digest": "5637850e8757396c4c335ac8a31fc924698d9eb2a4f3e40179b7f55c25f03124",
+    "input": "812e3226b17cc6bde69e65fcc6c274868e8a521893dff66c4ad9cfbce8d6864c",
+    "rows": 5,
+    "status": "HOLD"
+  },
+  "D06v2": {
+    "AXNODE": 13631083,
+    "L1": 3687857,
+    "digest": "5637850e8757396c4c335ac8a31fc924698d9eb2a4f3e40179b7f55c25f03124",
+    "input": "68d5e396fe3efee02b99978c326cc1dc56b6f9a988477ef21f0c48010ed4bd6b",
+    "rows": 6,
+    "status": "HOLD"
+  },
+  "D07v0": {
+    "AXNODE": 47026849,
+    "L1": 3627518,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "bc11695fd17571968500818f52501ec6e761d2125a2eaa4cfc7aaa7f52674a8c",
+    "rows": 3,
+    "status": "OK"
+  },
+  "D07v1": {
+    "AXNODE": 8066129,
+    "L1": 4726534,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "4a4cc37da6813cb7a17099ad0dfaa1f12de224aa8d0b794e51da134f75d46d0c",
+    "rows": 3,
+    "status": "OK"
+  },
+  "D07v2": {
+    "AXNODE": 7806984,
+    "L1": 39611396,
+    "digest": "02411707f58f589d11aca4ba77ff518230ee3a8640520e5b218b0fc4c7bd1c1f",
+    "input": "ff091f56164f062dc35a1e73da5d65e210c3785aa5a1cff979110c2707f9c8ec",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D08v0": {
+    "AXNODE": 8416088,
+    "L1": 9487540,
+    "digest": "f82e011b085018a43b512c0eafdae0f69ed0af19f7a7a78752e6472773fe29a4",
+    "input": "767f7a09217b6f9764924ff14cba66bdf22733eee140b63ad66093e1c95ab050",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D08v1": {
+    "AXNODE": 8701532,
+    "L1": 4020271,
+    "digest": "f82e011b085018a43b512c0eafdae0f69ed0af19f7a7a78752e6472773fe29a4",
+    "input": "a218898f3eecd055cbd6dd53386a12899709241f6695cdf793a0d336cf8f7fe3",
+    "rows": 4,
+    "status": "OK"
+  },
+  "D08v2": {
+    "AXNODE": 8030917,
+    "L1": 3954253,
+    "digest": "f82e011b085018a43b512c0eafdae0f69ed0af19f7a7a78752e6472773fe29a4",
+    "input": "166ecef0a83caa7374c5ccc194cf3e7ee7f8631b12871642ecf2bc00f6d400fd",
+    "rows": 5,
+    "status": "OK"
+  }
+}
