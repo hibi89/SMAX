@@ -188,14 +188,25 @@ def artifacts(data, report):
 
 def verify(folder):
     receipt=json.loads((folder/'receipt.json').read_bytes())
-    with closing(sqlite3.connect(folder/'demo.db')) as db, db:
-        data, result=db.execute('SELECT input,result FROM runs WHERE id=?',(receipt['run'],)).fetchone()
+    if not isinstance(receipt,dict) or not isinstance(receipt.get('run'),str):
+        raise ValueError('Missing review identity')
+    with closing(sqlite3.connect((folder/'demo.db').absolute().as_uri()+'?mode=ro',uri=True)) as db:
+        row=db.execute('SELECT input,result,created FROM runs WHERE id=?',(receipt['run'],)).fetchone()
+    if not row:
+        raise ValueError('Unknown review identity')
+    data, result, stamp=row
     report=json.loads(result)
     if digest(data.encode())!=receipt['run']:
         raise ValueError('Input mismatch')
-    for name, obj in artifacts(json.loads(data),report).items():
+    source=json.loads(data)
+    objects=artifacts(source,report)
+    if (not isinstance(receipt.get('files'),dict) or set(receipt['files'])!=set(objects)
+            or encode(receipt)!=encode(dict(run=receipt['run'],workspace=source['workspace'],
+                period=source['period'],payments=0,created=stamp,files=receipt['files']))):
+        raise ValueError('Receipt metadata mismatch')
+    for name, obj in objects.items():
         raw=(folder/name).read_bytes()
-        if digest(raw)!=receipt['files'][name] or json.loads(raw)!=obj:
+        if digest(raw)!=receipt['files'][name] or raw!=encode(obj).encode():
             raise ValueError('Artifact mismatch: '+name)
     return report
 

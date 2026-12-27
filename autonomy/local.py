@@ -25,7 +25,7 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 def parse(text):
-    if not isinstance(text,str) or len(text)>250000:
+    if not isinstance(text,str) or len(text.encode('utf8'))>250000:
         raise ValueError('UTF-8 CSV 한 개를 선택하세요.')
     reader=csv.reader(io.StringIO(text.lstrip(chr(65279))),strict=True)
     if next(reader,None)!=HEADERS:
@@ -72,6 +72,12 @@ def compute(text):
             raise ValueError('교차 검산 실패')
         line['proof']=list(unique.values())
     return batch,result
+
+def fingerprint(mode,period,batch):
+    # Only after successful validation. Reordering or repeating an identical
+    # document does not change a review. Conflicting rows are never collapsed.
+    ledger={k:sorted({moa.encode(r) for r in batch[k]}) for k in moa.SOURCES}
+    return moa.digest(moa.encode([VERSION,mode,period,ledger]).encode())
 
 def connect(folder):
     folder.mkdir(parents=True,exist_ok=True)
@@ -136,9 +142,9 @@ def transact(folder,req):
                          'lost':'\n'.join(r for r in SAMPLE.splitlines() if not r.startswith('반품,')),
                          'rewrite':SAMPLE.replace('청구,I11,P100,1,부품A,EA,100','청구,I11,P100,1,부품A,EA,95')}
                 batch,lines=compute(samples[req.get('scenario','base')] if mode=='sample' else req.get('text'))
-                fingerprint=moa.digest(moa.encode([VERSION,mode,period,batch]).encode())
+                signature=fingerprint(mode,period,batch)
                 head=db.execute('SELECT * FROM manual_head WHERE scope=? AND period=?',(mode,period)).fetchone()
-                selected=head['job'] if head and head['fingerprint']==fingerprint else secrets.token_hex(32)
+                selected=head['job'] if head and head['fingerprint']==signature else secrets.token_hex(32)
                 stamp=now()
                 raw=moa.encode(dict(id=selected,mode=mode,period=period,created=stamp,lines=lines,
                                     employee='moa',policy=POLICY,version=VERSION,approval=rev,payments=0))
@@ -148,7 +154,7 @@ def transact(folder,req):
                            (selected,stamp,period,mode,VERSION,rev,raw,moa.digest(raw.encode())))
                 checked=report(db.execute('SELECT * FROM jobs WHERE id=?',(selected,)).fetchone())
                 if not head or head['job']!=selected:
-                    db.execute('INSERT OR REPLACE INTO manual_head VALUES(?,?,?,?)',(mode,period,fingerprint,selected))
+                    db.execute('INSERT OR REPLACE INTO manual_head VALUES(?,?,?,?)',(mode,period,signature,selected))
                     follow.observe(db,sys.modules[__name__],checked)
             elif (state,action) in STEPS:
                 if action=='test':
