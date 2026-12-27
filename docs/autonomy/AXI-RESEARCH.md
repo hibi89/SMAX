@@ -4,6 +4,8 @@
 
 목표는 코덱스를 자주 쓸 수 없을 때도 AXI 연구를 이어가고, 그 결과를 인터넷 없이도 개인 PC에서 재사용하는 것이다. 스맥스가 중단돼도 AXI에 남은 절차와 시험 자료만으로 재현할 수 있어야 한다.
 
+[후속 설계 0.3 · 원격 연구실, 모바일 결정, 해커톤 운영](REMOTE-LAB.md)
+
 ## 역할과 기록 위치
 
 - **AXI**가 소스, 과제 순서, 시험 기준, 실패 사례, 채택한 경험의 원본을 보유한다. [개발 재개 기록](https://github.com/hibi89/AXI/blob/dev/axi-v1/docs/backlog/LOG.md)과 [완성 설계도](https://github.com/hibi89/AXI/blob/dev/axi-v1/docs/ULTIMATE_BLUEPRINT.md)를 기준으로 삼는다. 과제 개수로 완성률이나 남은 시간을 추정하지 않는다.
