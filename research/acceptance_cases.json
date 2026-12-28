@@ -1,0 +1,997 @@
+[
+  {
+    "id": "A01",
+    "sq": "SQ-01",
+    "requirement": "R01",
+    "systems": [
+      "SYS-01"
+    ],
+    "evidence": [
+      "0881c4a62d4bce6902785253bef059c8dfed5cd3"
+    ],
+    "tests": [
+      "test_ledger.test_a01_totals_and_reopen",
+      "test_ledger.test_a01_perturbed_ids_rates_order_and_period",
+      "test_moa.test_examples"
+    ],
+    "checks": [
+      "studio",
+      "legacy_view"
+    ],
+    "observed": "순입고 95개 · 입고 228만원 · 청구 240만원 · +12만원. RT1·I11 대조와 재개봉."
+  },
+  {
+    "id": "A02",
+    "sq": "SQ-01",
+    "requirement": "R01",
+    "systems": [
+      "SYS-01"
+    ],
+    "evidence": [
+      "0881c4a62d4bce6902785253bef059c8dfed5cd3",
+      "09303602271358715e5de23d03a506259042458a",
+      "18c82e1e59ded114ef42b882a00296aad9f6b14d"
+    ],
+    "tests": [
+      "test_ledger.test_a02_duplicate_and_conflict",
+      "test_runtime.test_disposable_dbs_same_tick_do_not_share_job_ids",
+      "test_supersession.test_reordered_publication_and_replay"
+    ],
+    "checks": [],
+    "observed": "같은 자료 1회 확정. 수량 충돌 격리와 다른 작업공간의 결과 키 분리."
+  },
+  {
+    "id": "A03",
+    "sq": "SQ-01",
+    "requirement": "R01",
+    "systems": [
+      "SYS-01"
+    ],
+    "evidence": [
+      "0881c4a62d4bce6902785253bef059c8dfed5cd3"
+    ],
+    "tests": [
+      "test_ledger.test_a03_unusable_is_not_zero",
+      "test_moa.test_validation"
+    ],
+    "checks": [],
+    "observed": "수량·단위·품목 오류를 검산 불가로 반환. 원문 그대로 유지."
+  },
+  {
+    "id": "A04",
+    "sq": "SQ-02",
+    "requirement": "R02",
+    "systems": [
+      "SYS-01"
+    ],
+    "evidence": [
+      "0881c4a62d4bce6902785253bef059c8dfed5cd3",
+      "09303602271358715e5de23d03a506259042458a"
+    ],
+    "tests": [
+      "test_ledger.test_a04_a07_cancel_reapply",
+      "test_follow.test_chain",
+      "test_supersession.test_reordered_publication_and_replay"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "감액 증빙이 일치하면 0원과 사건 해소. 지급 없음."
+  },
+  {
+    "id": "A05",
+    "sq": "SQ-02",
+    "requirement": "R02",
+    "systems": [
+      "SYS-01"
+    ],
+    "evidence": [
+      "0881c4a62d4bce6902785253bef059c8dfed5cd3"
+    ],
+    "tests": [
+      "test_ledger.test_a05_two_false_zeros",
+      "test_follow.test_false_zero"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "반품 근거 소실과 원청구 변경은 0원이어도 서로 다른 사유로 보류."
+  },
+  {
+    "id": "A06",
+    "sq": "SQ-02",
+    "requirement": "R02",
+    "systems": [
+      "SYS-01"
+    ],
+    "evidence": [
+      "0881c4a62d4bce6902785253bef059c8dfed5cd3"
+    ],
+    "tests": [
+      "test_ledger.test_a06_no_netting",
+      "test_moa.test_move"
+    ],
+    "checks": [],
+    "observed": "총합 상계 없이 발주행 두 곳에서 이동 차이를 보고."
+  },
+  {
+    "id": "A07",
+    "sq": "SQ-02",
+    "requirement": "R02",
+    "systems": [
+      "SYS-01"
+    ],
+    "evidence": [
+      "0881c4a62d4bce6902785253bef059c8dfed5cd3",
+      "09303602271358715e5de23d03a506259042458a"
+    ],
+    "tests": [
+      "test_ledger.test_a04_a07_cancel_reapply",
+      "test_follow.test_chain",
+      "test_follow.test_partial_and_stale",
+      "test_supersession.test_reordered_publication_and_replay",
+      "test_supersession.test_expired_manual_cannot_replace_newly_accepted_receipt"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "감액 취소 시 재개. 과거 요청을 다시 보내도 최근 판단 유지."
+  },
+  {
+    "id": "A08",
+    "sq": "SQ-03",
+    "requirement": "R03",
+    "systems": [
+      "SYS-01",
+      "SYS-02",
+      "SYS-07"
+    ],
+    "evidence": [
+      "e645a1fa9ec50dcf624f1fdbd8c78959d093c680"
+    ],
+    "tests": [
+      "test_runtime.test_waiting_empty_invalid_failed_are_distinct",
+      "test_runtime.test_link_change_is_not_a_valid_input",
+      "test_runtime.test_deadline_before_retry_limit",
+      "test_night.test_missing",
+      "test_night.test_bad_file"
+    ],
+    "checks": [],
+    "observed": "미도착·빈 원장·잘못된 입력·계산 실패 분리. 미도착에 한해 대기."
+  },
+  {
+    "id": "A09",
+    "sq": "SQ-03",
+    "requirement": "R03",
+    "systems": [
+      "SYS-01",
+      "SYS-02",
+      "SYS-07"
+    ],
+    "evidence": [
+      "e645a1fa9ec50dcf624f1fdbd8c78959d093c680",
+      "ac0d66e707be0ba34d20dad86e0252f2da8412ae",
+      "70095e219f752ee42438042029f0421ad63aac8d",
+      "9b9eb84b5c4bab6c668bed73623ef776c31643f9"
+    ],
+    "tests": [
+      "test_runtime.test_second_writer_and_pause_first",
+      "test_runtime.test_two_workers_and_resume_before_old_worker",
+      "test_runtime.test_expire_reclaim_and_stale_owner",
+      "test_runtime.test_repeated_process_exit",
+      "test_night.test_race",
+      "test_night.test_catchup",
+      "test_night.test_windows_worker",
+      "test_settle_due.test_cap_pause_reopen_and_future",
+      "test_settle_due.test_clock_and_approval_boundaries",
+      "test_settle_due.test_concurrent_drain_and_pause_before_publication",
+      "test_settle_due.test_recover_only_expired_manual_work",
+      "test_runtime_clock.test_all_boundaries_including_exact_tie",
+      "test_runtime_clock.test_checkpoint_after_reopen_holds_new_work_but_not_control"
+    ],
+    "checks": [
+      "recovery",
+      "legacy_night",
+      "clock"
+    ],
+    "observed": "설치본 자식 프로세스 종료 후 실제 임대 대기. 동시 처리기 2개, 6회차마다 검토본 1개. 미래 예약 유지.",
+    "limit": "물리 전원 차단은 미실시. 자식 프로세스 종료와 재기동을 관측했다."
+  },
+  {
+    "id": "A10",
+    "sq": "SQ-03",
+    "requirement": "R03",
+    "systems": [
+      "SYS-01",
+      "SYS-02",
+      "SYS-07"
+    ],
+    "evidence": [
+      "e645a1fa9ec50dcf624f1fdbd8c78959d093c680",
+      "ac0d66e707be0ba34d20dad86e0252f2da8412ae"
+    ],
+    "tests": [
+      "test_runtime.test_deadline_before_retry_limit",
+      "test_runtime.test_disk_failure_rollback_follow_and_output",
+      "test_night.test_atomic",
+      "test_publication.test_before_replace",
+      "test_publication.test_after_first_replace",
+      "test_publication.test_after_receipt_before_commit",
+      "test_publication.test_unknown_bytes_quarantined",
+      "test_publication.test_change_between_verification_and_use"
+    ],
+    "checks": [],
+    "observed": "기한 알림과 교체 중단 복구. 출처 불명 결과는 격리."
+  },
+  {
+    "id": "A11",
+    "sq": "SQ-04",
+    "requirement": "R04",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8e6cb098f29e0e1dc5721970e4c9abed72a7df07",
+      "09303602271358715e5de23d03a506259042458a",
+      "27fb0d58c39a6a23598bfccd43fcc850e02cbd63"
+    ],
+    "tests": [
+      "test_office.test_request_id_and_changed_receipt",
+      "test_office.test_decision_race_and_conserved_snapshot",
+      "test_office.test_run_exact_replay_after_correction",
+      "test_studio_http.test_reason_codes_and_replay",
+      "test_supersession.test_reordered_publication_and_replay",
+      "test_search_walk.test_late_correction_keeps_previous_page_stable"
+    ],
+    "checks": [
+      "studio",
+      "search"
+    ],
+    "observed": "같은 결정 재시도는 영수증 재사용. 낡은 화면에서 상태 변경 거부."
+  },
+  {
+    "id": "A12",
+    "sq": "SQ-04",
+    "requirement": "R04",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8e6cb098f29e0e1dc5721970e4c9abed72a7df07",
+      "3f16d4039495eb07aa842642179226ab24693ed9",
+      "27fb0d58c39a6a23598bfccd43fcc850e02cbd63"
+    ],
+    "tests": [
+      "test_office.test_cross_scope_receipt_case_search_download",
+      "test_office.test_no_self_approval_or_injected_identity",
+      "test_office.test_capability_recheck_and_immutable_scope",
+      "test_office.test_authority_lost_before_finish",
+      "test_studio_http.test_transport_and_malformed",
+      "test_studio_http.test_no_access_after_switch_or_logout",
+      "test_dashboard.test_per_panel_permissions_no_cross_workspace_and_no_mutation",
+      "test_search_walk.test_cursor_bound_to_scope_identity_query_and_list",
+      "test_grant_fence.test_stale_overview_ref_cannot_fall_through_to_bootstrap",
+      "test_grant_fence.test_damaged_scope_shown_as_blocked"
+    ],
+    "checks": [
+      "studio",
+      "search"
+    ],
+    "observed": "다른 사업장의 검색·다운로드·결정과 권한 회수 뒤 열람 거부."
+  },
+  {
+    "id": "A13",
+    "sq": "SQ-05",
+    "requirement": "R05",
+    "systems": [
+      "SYS-02",
+      "SYS-03",
+      "SYS-04",
+      "SYS-07"
+    ],
+    "evidence": [
+      "8e6cb098f29e0e1dc5721970e4c9abed72a7df07",
+      "ba94b2a8d99016a91465635fd6d0e57dfb9d1b5d"
+    ],
+    "tests": [
+      "test_office.test_decision_race_and_conserved_snapshot",
+      "test_dashboard.test_original_overview_and_each_exact_projection",
+      "test_dashboard.test_other_writer_can_commit_but_cannot_split_briefing_and_home",
+      "test_history_walk.test_newer_activity_not_in_original_walk"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "결정 대기 1건을 추적으로 이동. 같은 읽기 시점의 합계 보존."
+  },
+  {
+    "id": "A14",
+    "sq": "SQ-05",
+    "requirement": "R05",
+    "systems": [
+      "SYS-02",
+      "SYS-03",
+      "SYS-04",
+      "SYS-07"
+    ],
+    "evidence": [
+      "8e6cb098f29e0e1dc5721970e4c9abed72a7df07",
+      "70095e219f752ee42438042029f0421ad63aac8d",
+      "54865ef5691c6a2883f279dc10dea98ca39d4635",
+      "9b9eb84b5c4bab6c668bed73623ef776c31643f9"
+    ],
+    "tests": [
+      "test_office.test_synthetic_schedule_heartbeat_and_recovery",
+      "test_runtime.test_second_writer_and_pause_first",
+      "test_runtime.test_publish_first_keeps_result",
+      "test_runtime.test_expired_without_takeover_and_time_reversal",
+      "test_runtime.test_daily_stop_fences_work",
+      "test_runtime.test_events_are_scoped_and_redacted",
+      "test_history_walk.test_active_and_paused_controls_visible_after_105_drafts",
+      "test_settle_due.test_concurrent_drain_and_pause_before_publication",
+      "test_runtime_clock.test_all_boundaries_including_exact_tie",
+      "test_runtime_clock.test_checkpoint_after_reopen_holds_new_work_but_not_control",
+      "test_runtime_clock.test_previous_store_without_watermark_uses_verified_times"
+    ],
+    "checks": [
+      "history",
+      "recovery",
+      "clock"
+    ],
+    "observed": "마지막 신호·정지 버튼 보존. 정지 선행 시 확정 0건. 시각 역행 시 신규 실행 차단."
+  },
+  {
+    "id": "A15",
+    "sq": "SQ-05",
+    "requirement": "R05",
+    "systems": [
+      "SYS-02",
+      "SYS-03",
+      "SYS-04",
+      "SYS-07"
+    ],
+    "evidence": [
+      "8e6cb098f29e0e1dc5721970e4c9abed72a7df07",
+      "54865ef5691c6a2883f279dc10dea98ca39d4635"
+    ],
+    "tests": [
+      "test_office.test_report_damage_disables_decision",
+      "test_ledger.test_receipt_metadata_is_bound_to_reopened_ledger",
+      "test_ledger.test_formula_like_ledger_cells_never_become_review_artifacts",
+      "test_ledger.test_db_reopen_integrity",
+      "test_closings.test_prior_day_damaged_review_stops_new_close",
+      "test_publication.test_unknown_bytes_quarantined",
+      "test_publication.test_change_between_verification_and_use"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "손상 검토본과 위험한 셀 차단. 미수신 마감은 부분 집계."
+  },
+  {
+    "id": "A16",
+    "sq": "SQ-06",
+    "requirement": "R06",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8e6cb098f29e0e1dc5721970e4c9abed72a7df07",
+      "3f16d4039495eb07aa842642179226ab24693ed9",
+      "ac0d66e707be0ba34d20dad86e0252f2da8412ae"
+    ],
+    "tests": [
+      "test_office.test_no_self_approval_or_injected_identity",
+      "test_office.test_capability_recheck_and_immutable_scope",
+      "test_office.test_expire_after_simulation",
+      "test_office.test_authority_lost_before_finish",
+      "test_grant_fence.test_revoked_receipt_cannot_approve_or_execute",
+      "test_grant_fence.test_paused_approval_actor_mismatch",
+      "test_grant_fence.test_clock_before_approval",
+      "test_grant_fence.test_authority_must_outlive_compute",
+      "test_settle_due.test_receipt_and_queue_mutations_agree",
+      "test_settle_due.test_clock_and_approval_boundaries",
+      "test_settle_due.test_concurrent_drain_and_pause_before_publication",
+      "test_settle_due.test_missing_approval_and_changed_after_claim"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "시험과 승인 지문 대조. 권한 만료 또는 승인 변경 뒤 진행 중 확정 거부."
+  },
+  {
+    "id": "A17",
+    "sq": "SQ-06",
+    "requirement": "R06",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8e6cb098f29e0e1dc5721970e4c9abed72a7df07"
+    ],
+    "tests": [
+      "test_office.test_custom_profile_and_no_executable_text",
+      "test_studio_http.test_transport_and_malformed"
+    ],
+    "checks": [],
+    "observed": "실행 권한 없는 요청을 거절하고 임의 문구와 실제 동작을 분리."
+  },
+  {
+    "id": "A18",
+    "sq": "SQ-07",
+    "requirement": "R07",
+    "systems": [
+      "SYS-05",
+      "SYS-07"
+    ],
+    "evidence": [
+      "87002888e8d16227d3c126baccb140cbc3f97ff5"
+    ],
+    "tests": [
+      "test_bora.test_public_19_preserved"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "원문 19개 유지. 후속 18개 중 14개 연결과 4개 개별 검토. 발송 0건."
+  },
+  {
+    "id": "A19",
+    "sq": "SQ-07",
+    "requirement": "R07",
+    "systems": [
+      "SYS-05",
+      "SYS-07"
+    ],
+    "evidence": [
+      "87002888e8d16227d3c126baccb140cbc3f97ff5",
+      "8a98936a3806dcecdb2303eb2352798075e7757f"
+    ],
+    "tests": [
+      "test_bora.test_boundary_time_order_attachment_and_identity",
+      "test_bora.test_train_only_discovery_and_refusal",
+      "test_bora.test_disjoint_identifiers_and_no_gain",
+      "test_bora.test_veto_one_dangerous_link"
+    ],
+    "checks": [],
+    "observed": "10분 경계·다른 주문·첨부·불만을 분리. 위험 누락 1건이면 기각."
+  },
+  {
+    "id": "A20",
+    "sq": "SQ-08",
+    "requirement": "R08",
+    "systems": [
+      "SYS-05"
+    ],
+    "evidence": [
+      "87002888e8d16227d3c126baccb140cbc3f97ff5"
+    ],
+    "tests": [
+      "test_bora.test_gated_approval_and_reject",
+      "test_bora.test_discovery_score_restore"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "미평가·구버전 승인 거절. 승인·기각·복구 이력 보존."
+  },
+  {
+    "id": "A21",
+    "sq": "SQ-08",
+    "requirement": "R08",
+    "systems": [
+      "SYS-05"
+    ],
+    "evidence": [
+      "87002888e8d16227d3c126baccb140cbc3f97ff5"
+    ],
+    "tests": [
+      "test_bora.test_monitor_detects_regression_and_reopens_each_link_once",
+      "test_bora.test_no_rollback_point"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "위험 오류 주입 후 정책 복귀와 영향 사건 재검토. 유효한 복귀점이 없으면 보류."
+  },
+  {
+    "id": "A22",
+    "sq": "SQ-09",
+    "requirement": "R09",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "b9ac27eaae92b6d91dc90b842f7298f364abf461",
+      "c456006d03467bb318e89fd1da937bb9a4f46533"
+    ],
+    "tests": [],
+    "checks": [
+      "studio",
+      "zoom"
+    ],
+    "observed": "5가지 폭, 100%·200%에서 키보드와 긴 한글의 가시성 및 초점 확인.",
+    "limit": "Edge 키보드와 실제 브라우저 200% 확대 범위. 다른 보조기기 인증은 미실시."
+  },
+  {
+    "id": "A23",
+    "sq": "SQ-09",
+    "requirement": "R09",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "b9ac27eaae92b6d91dc90b842f7298f364abf461",
+      "c1d93d9ae702de2b5e7e352f155b5daeda901f71"
+    ],
+    "tests": [
+      "test_bundle.test_same_machine_restore_needs_new_grant",
+      "test_bundle.test_tampered_backup_is_not_launchable",
+      "test_snapshot_checks.test_mismatched_head",
+      "test_snapshot_checks.test_missing_intermediate_event",
+      "test_snapshot_checks.test_damaged_append",
+      "test_snapshot_checks.test_stale_carry",
+      "test_snapshot_checks.test_backup_legacy_fields_still_require_complete_content",
+      "test_snapshot_checks.test_receipt_update_cannot_hide_inconsistent_copy",
+      "test_snapshot_checks.test_original_receipt_different_report_not_admitted",
+      "test_snapshot_checks.test_self_contained_drill_does_not_attest_hardware"
+    ],
+    "checks": [
+      "restore"
+    ],
+    "observed": "동일 장비의 별도 경로 재위임과 손상 사본 거부만 대조.",
+    "limit": "별도 Windows PC를 사용할 수 없어 미실시. 같은 PC에서 새 경로·다른 프로세스의 복원 연습만 확인했다."
+  },
+  {
+    "id": "A24",
+    "sq": "SQ-09",
+    "requirement": "R09",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "b9ac27eaae92b6d91dc90b842f7298f364abf461",
+      "e1cc62b61a6cf5f2eb418f72125ef438c9be3a43"
+    ],
+    "tests": [
+      "test_bundle.test_fresh_archive_starts_on_local_python",
+      "test_bundle.test_quota_and_fixture_change_keep_local_data",
+      "test_status_limit.test_fields_and_type",
+      "test_status_limit.test_exact_fit_and_clock",
+      "test_status_limit.test_final_slot_and_dedup",
+      "test_status_limit.test_depleted_initial_budget",
+      "test_status_limit.test_changed_counts_only",
+      "test_status_limit.test_no_write_or_outgoing_when_full_and_restart"
+    ],
+    "checks": [
+      "example",
+      "restore"
+    ],
+    "observed": "배포 예시와 로컬 설치본 분리. 합성 한도 소진 뒤에도 검토본 유지.",
+    "limit": "외부 전송이 없는 한도 모의 시험. 실제 동기화 서비스는 연결하지 않았다."
+  },
+  {
+    "id": "A25",
+    "sq": "SQ-10",
+    "requirement": "R10",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8db17a2774520a76ac73a2811b4b0b0287134222"
+    ],
+    "tests": [
+      "test_market.test_preview_only_009"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "같은 세션의 마켓 탭 4개와 돌아가기. 준비 상태와 0원 표시 분리."
+  },
+  {
+    "id": "A26",
+    "sq": "SQ-10",
+    "requirement": "R10",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8db17a2774520a76ac73a2811b4b0b0287134222"
+    ],
+    "tests": [
+      "test_market.test_preview_only_009"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "009 후보는 시험과 초안까지만 허용. 실제 예약·실행 없음."
+  },
+  {
+    "id": "A27",
+    "sq": "SQ-10",
+    "requirement": "R10",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8db17a2774520a76ac73a2811b4b0b0287134222"
+    ],
+    "tests": [
+      "test_market.test_invalid_refresh_preserves_last_valid",
+      "test_market.test_unknown_cost_or_duration_and_dependency"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "잘못된 목록 격리. 마지막 정상 목록과 확인 시점 보존."
+  },
+  {
+    "id": "A28",
+    "sq": "SQ-11",
+    "requirement": "R11",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8db17a2774520a76ac73a2811b4b0b0287134222"
+    ],
+    "tests": [
+      "test_market.test_scope_unique_booking_and_workspace",
+      "test_market.test_unknown_cost_or_duration_and_dependency"
+    ],
+    "checks": [],
+    "observed": "중복 배정 후 위임과 예약 각 1건. 다른 사업장 재사용과 유료 의존 차단."
+  },
+  {
+    "id": "A29",
+    "sq": "SQ-11",
+    "requirement": "R11",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8db17a2774520a76ac73a2811b4b0b0287134222",
+      "3f16d4039495eb07aa842642179226ab24693ed9"
+    ],
+    "tests": [
+      "test_market.test_withdraw_blocks_running_job_and_dependency",
+      "test_market.test_unknown_cost_or_duration_and_dependency"
+    ],
+    "checks": [],
+    "observed": "권한·순환·철회 재검사. 계산 중 부품 철회 시 결과 차단."
+  },
+  {
+    "id": "A30",
+    "sq": "SQ-11",
+    "requirement": "R11",
+    "systems": [
+      "SYS-03"
+    ],
+    "evidence": [
+      "8db17a2774520a76ac73a2811b4b0b0287134222",
+      "3f16d4039495eb07aa842642179226ab24693ed9"
+    ],
+    "tests": [
+      "test_market.test_update_and_local_change_invalidate_approval",
+      "test_market.test_offline_pin_expires_and_no_invalid_fallback",
+      "test_grant_fence.test_market_release_change_before_tick_and_recovery"
+    ],
+    "checks": [],
+    "observed": "목록과 로컬 변경이 경합하면 재승인. 확인 기한 경과와 복구 불가 사유 보존."
+  },
+  {
+    "id": "A31",
+    "sq": "SQ-12",
+    "requirement": "R12",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "8efc19a6d45e594c7939b6b90d9391269fcee98b",
+      "c1d93d9ae702de2b5e7e352f155b5daeda901f71",
+      "9b9eb84b5c4bab6c668bed73623ef776c31643f9"
+    ],
+    "tests": [
+      "test_closings.test_late_credit_reopen_and_amend",
+      "test_closings.test_replay_and_stale_snapshot",
+      "test_closings.test_prior_day_damaged_review_stops_new_close",
+      "test_closings.test_kst_midnight",
+      "test_runtime_clock.test_checkpoint_after_reopen_holds_new_work_but_not_control",
+      "test_runtime_clock.test_failed_decision_cannot_move_time"
+    ],
+    "checks": [
+      "studio",
+      "clock"
+    ],
+    "observed": "감액과 재개를 이전 마감에 연결. 최초 마감과 정정본 병존."
+  },
+  {
+    "id": "A32",
+    "sq": "SQ-12",
+    "requirement": "R12",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "8efc19a6d45e594c7939b6b90d9391269fcee98b",
+      "c1d93d9ae702de2b5e7e352f155b5daeda901f71"
+    ],
+    "tests": [
+      "test_closings.test_missing_zero_idempotent_carry_and_restart",
+      "test_closings.test_kst_midnight"
+    ],
+    "checks": [],
+    "observed": "빈 자료와 미도착 구분. 재시작 후 이월 중복 없음."
+  },
+  {
+    "id": "A33",
+    "sq": "SQ-12",
+    "requirement": "R12",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "8efc19a6d45e594c7939b6b90d9391269fcee98b"
+    ],
+    "tests": [
+      "test_closings.test_negative_savings_and_denominators"
+    ],
+    "checks": [],
+    "observed": "순절감 −5분. 이용료 0원, 자원 비용 미측정. 의심액은 이익에서 제외."
+  },
+  {
+    "id": "A34",
+    "sq": "SQ-13",
+    "requirement": "R13",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "8efc19a6d45e594c7939b6b90d9391269fcee98b"
+    ],
+    "tests": [
+      "test_practice.test_zero_requires_evidence"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "답을 먼저 제출하고 감액과 근거 소실의 다른 0원 판정 확인."
+  },
+  {
+    "id": "A35",
+    "sq": "SQ-13",
+    "requirement": "R13",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "8efc19a6d45e594c7939b6b90d9391269fcee98b",
+      "ba94b2a8d99016a91465635fd6d0e57dfb9d1b5d"
+    ],
+    "tests": [
+      "test_practice.test_no_implicit_activation_or_cross_tenant",
+      "test_dashboard.test_per_panel_permissions_no_cross_workspace_and_no_mutation"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "재시도 이력 분리. 양식 복사로 승인이나 실행 권한을 얻지 못함."
+  },
+  {
+    "id": "A36",
+    "sq": "SQ-14",
+    "requirement": "R14",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "8efc19a6d45e594c7939b6b90d9391269fcee98b",
+      "ac0d66e707be0ba34d20dad86e0252f2da8412ae",
+      "27e6beb3461ebdb82ceb3b89841e883ec125aee3"
+    ],
+    "tests": [
+      "test_week.test_offline_restart_seven_days",
+      "test_status_limit.test_no_write_or_outgoing_when_full_and_restart"
+    ],
+    "checks": [
+      "week"
+    ],
+    "observed": "가상 7일간 검토·실습·마감 각 7회, 누락 1일. 마켓 호출과 외부 전송 0건.",
+    "limit": "7일은 가상 KST 시계로 진행했다. 네트워크 복귀는 로컬 시험에서만 다룬다."
+  },
+  {
+    "id": "A37",
+    "sq": "SQ-14",
+    "requirement": "R14",
+    "systems": [
+      "SYS-04"
+    ],
+    "evidence": [
+      "8efc19a6d45e594c7939b6b90d9391269fcee98b",
+      "54865ef5691c6a2883f279dc10dea98ca39d4635",
+      "27fb0d58c39a6a23598bfccd43fcc850e02cbd63",
+      "c456006d03467bb318e89fd1da937bb9a4f46533"
+    ],
+    "tests": [
+      "test_office.test_cross_scope_receipt_case_search_download",
+      "test_office.test_pending_fixed_walk_mutation_and_cursor",
+      "test_history_walk.test_newer_activity_not_in_original_walk",
+      "test_history_walk.test_bookings_order_and_stale_continuation",
+      "test_history_walk.test_active_and_paused_controls_visible_after_105_drafts",
+      "test_history_walk.test_corrected_run_before_next_page_cannot_reveal_output",
+      "test_search_walk.test_late_correction_keeps_previous_page_stable",
+      "test_search_walk.test_cursor_bound_to_scope_identity_query_and_list",
+      "test_search_walk.test_exact_month_and_visible_terms"
+    ],
+    "checks": [
+      "studio",
+      "history",
+      "search",
+      "zoom",
+      "legacy_view",
+      "legacy_follow",
+      "legacy_night",
+      "legacy_orders",
+      "report"
+    ],
+    "observed": "7개 메뉴·직접 이동·검색·사업장 전환 확인. 첫 24항목의 상태는 위 행에 별도 기재.",
+    "limit": "재검사 결과에서 A23은 다른 물리 PC가 필요하므로 계속 미실시다."
+  },
+  {
+    "id": "A38",
+    "sq": "SQ-15",
+    "requirement": "R15",
+    "systems": [
+      "SYS-06"
+    ],
+    "evidence": [
+      "9704b1139df8444ab785addbd085aaf90ec4fdc6"
+    ],
+    "tests": [
+      "test_industry.test_stock_explicit_null_limits_and_price",
+      "test_industry.test_altered_numbers_match_separate_existing_node_engine",
+      "test_industry.test_claim_revoked_or_changed",
+      "test_industry.test_scope_replay_immutable_and_no_orders"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "재고 초안·근거 미수신·광고 보류 구분. 별도 계산기 대조. 실제 발주·게시 0건."
+  },
+  {
+    "id": "A39",
+    "sq": "SQ-15",
+    "requirement": "R15",
+    "systems": [
+      "SYS-06"
+    ],
+    "evidence": [
+      "9704b1139df8444ab785addbd085aaf90ec4fdc6"
+    ],
+    "tests": [
+      "test_industry.test_branch_null_vs_empty_and_date",
+      "test_industry.test_overlap_half_open_timezone_and_reordering",
+      "test_industry.test_office_original_locations_and_unknowns",
+      "test_industry.test_source_changes_before_write"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "일정 중첩·지점 누락·거래처 충돌·만료일 미상 판별. 실제 변경 0건."
+  },
+  {
+    "id": "A40",
+    "sq": "SQ-16",
+    "requirement": "R16",
+    "systems": [
+      "SYS-06"
+    ],
+    "evidence": [
+      "05ed3c12c9538f0b49cbc9a2bc3b53ac7c2e64f9"
+    ],
+    "tests": [
+      "test_teams.test_public_six_immutable_sources"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "부족 5개·12만원을 검토로 전달. 충족 시 발주안 없음."
+  },
+  {
+    "id": "A41",
+    "sq": "SQ-16",
+    "requirement": "R16",
+    "systems": [
+      "SYS-06"
+    ],
+    "evidence": [
+      "05ed3c12c9538f0b49cbc9a2bc3b53ac7c2e64f9"
+    ],
+    "tests": [
+      "test_teams.test_public_six_immutable_sources",
+      "test_teams.test_partial_invalidation_prior_approval_and_second_change",
+      "test_teams.test_correction_wins_while_old_tool_blocked"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "새 입고 뒤 4개·96,000원으로 변경. 이전 승인 거절과 미상 자료 대기."
+  },
+  {
+    "id": "A42",
+    "sq": "SQ-16",
+    "requirement": "R16",
+    "systems": [
+      "SYS-06"
+    ],
+    "evidence": [
+      "05ed3c12c9538f0b49cbc9a2bc3b53ac7c2e64f9"
+    ],
+    "tests": [
+      "test_teams.test_staff_departure_restricts_authority",
+      "test_teams.test_dag_and_capabilities_before_execution",
+      "test_teams.test_authority_isolation_and_idempotency",
+      "test_teams.test_batch_barrier_and_shared_order_cap",
+      "test_dispatch.test_backpressure_cancellation_and_fencing",
+      "test_dispatch.test_same_employee_single_occupancy_and_atomic_capacity"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "역할 이탈·의존성 순환·권한 확대·공동 예산 초과를 실행 전에 차단."
+  },
+  {
+    "id": "A43",
+    "sq": "SQ-17",
+    "requirement": "R17",
+    "systems": [
+      "SYS-06",
+      "SYS-07"
+    ],
+    "evidence": [
+      "6ee56ee51757aee6de5fd2a27b3d450008f8bbcb"
+    ],
+    "tests": [
+      "test_teams.test_partial_invalidation_prior_approval_and_second_change",
+      "test_teams.test_real_exit_before_audit_and_restart",
+      "test_teams.test_corrupt_and_clock_or_policy_at_fence",
+      "test_teams.test_real_crosscheck_and_post_tool_deadline",
+      "test_teams.test_concurrent_same_request_single_checkpoint_chain"
+    ],
+    "checks": [
+      "studio"
+    ],
+    "observed": "재계획 상한과 기한 제한. 프로세스 종료 후 검증된 지점부터 재개."
+  },
+  {
+    "id": "A44",
+    "sq": "SQ-17",
+    "requirement": "R17",
+    "systems": [
+      "SYS-06",
+      "SYS-07"
+    ],
+    "evidence": [
+      "6ee56ee51757aee6de5fd2a27b3d450008f8bbcb",
+      "5732a252f4af120833e009aa46964f6e66fd1b92",
+      "f22278a24090f541e8b83c8a6f89a353f7546934",
+      "f916b37237a50519aba0cb978fd9a01ba0b25fb4",
+      "8a98936a3806dcecdb2303eb2352798075e7757f"
+    ],
+    "tests": [
+      "test_team_comparison.test_common_denominator_and_coverage",
+      "test_team_comparison.test_tamper_duplicate_omission_and_false_risk_fail",
+      "test_teams.test_staff_departure_restricts_authority",
+      "test_resources.test_concurrent_reservations_and_receipt",
+      "test_resources.test_no_partial_debit_in_any_dimension",
+      "test_resources.test_unknown_result_stays_reserved_and_blocks_retry",
+      "test_resources.test_overrun_persists_instead_of_silent_refund",
+      "test_resources.test_transaction_failure_and_tamper",
+      "test_cost_trial.test_oversubscription_stops_work_without_new_cost",
+      "test_cost_trial.test_exception_keeps_reservation_for_investigation"
+    ],
+    "checks": [],
+    "observed": "합성 비교에서 도구 호출 수가 줄어도 단독 대비 개입 이득 미입증. 팀 기본 채택 보류.",
+    "limit": "공개 합성 목표이고 검토 대기 수는 사람 개입의 대용치다. 비공개 시험과 실제 사람 검토 시간 측정은 미실시. 팀 기본 채택은 보류했다."
+  }
+]

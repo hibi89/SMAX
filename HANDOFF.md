@@ -1,3 +1,9 @@
+## 2026-12-28 10:31 KST · 시스템 개발판 재검사
+
+[설계·재현·판정 근거](docs/autonomy/systems/PORTFOLIO.md) · [검사 결과](docs/autonomy/systems/evidence/40c70d03757ac3896bee7493970844d4078ea2e3/summary.md)
+
+기능 및 연구 기준 40c70d0. 로컬 합성 회귀 274개 통과. SQ-01~17과 A01~44를 SYS-01~07에 연결했다. 별도 Windows 복원 A23과 독립 검수 NOT_RUN. 재개하면 다른 장비에서 인계 영수증과 복원 이력을 대조하고 제한 사항을 계속 구분한다. 운영 배포·실사용자 인증·main 병합은 진행하지 않았다.
+
 ## 2026-12-28 06:53 KST · 완료 시점 검증과 시계 복구
 
 - SQ-03·05·12, A09·14·31. [시계 역행 비교와 5차 잠금 재시험](docs/autonomy/systems/evidence/9b9eb84b5c4bab6c668bed73623ef776c31643f9/summary.md) 기능판 `9b9eb84`. 시각 이상·만료 후 잘못된 확정 5→0, 유효한 동일 시각 대조 통과. 전용 4개와 기존 101개, Edge에서 경고와 차단 5개·정상 재개 확인.

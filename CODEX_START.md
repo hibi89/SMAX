@@ -1,3 +1,5 @@
+> [시스템 구현 결과와 실행 방법](docs/autonomy/systems/PORTFOLIO.md) · [A01~44 시험 연결표](research/acceptance_cases.json)
+
 > **2026-12-28 KST · SMAX² 시스템 설계 후속** · [기업 요구 대조·재검증](docs/autonomy/systems/README.md) · [상세설계](docs/autonomy/systems/BLUEPRINT.md) · [Codex 인계](docs/autonomy/systems/HANDOFF.md)  
 > 기준 cdefd717bdfe0aecd674828c38818fc497927d39 · 문서만 반영. 이 과제를 맡으면 기존 SQ-01~02 검산 확인 → SYS-01 잠금 재현 → SQ-03 점유·확정 분리 순서로 진행한다. 기존 큐와 타 작업 유지.
 
