@@ -1,3 +1,5 @@
+> **SMAX² · 운영진 브랜치**　[운영진 목차와 담당별 작업실](docs/square/README.md) · [전체 로직도](docs/square/OPERATIONS.md) · [판정·인계·복귀](docs/square/CONTRACT.md)
+
 > **1.1 무인 수신** · `python -I -B -X utf8 autonomy/order_agent.py --watch` · [전체 예외·변경분·복구](docs/autonomy/orders/README.md)
 > **주문 검산 1.1 · 로컬 실행**　[사용법과 AI 호출](docs/autonomy/orders/README.md) · [연구 방향](docs/autonomy/orders/DIRECTION.md) · [검증 기록](docs/autonomy/orders/VERIFY.md)
 > 합성 실습은 `autonomy/Order-Demo.cmd`, 실제 자동 수신은 `autonomy/SMAX.cmd`에서 시작합니다. 검산 결과는 이 PC에만 남습니다.

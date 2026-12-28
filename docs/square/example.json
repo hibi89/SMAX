@@ -1,0 +1,38 @@
+{
+  "contract": "smax.square.handoff.v1",
+  "scope": "SYNTHETIC_DESIGN_ONLY",
+  "study_id": "academy.busan.order.A17.v1",
+  "owner_role": "edison",
+  "candidate_id": "SKU-GUARD",
+  "revision": 1,
+  "source": {
+    "repo": "hibi89/SMAX",
+    "commit": "9e6d88322dac40ca9a022aae48b1434e8a8b309f",
+    "path": "docs/autonomy/SQUARE-TRIALS.md",
+    "kind": "fixture_spec"
+  },
+  "run_id": null,
+  "execution": "NOT_RUN",
+  "review_id": null,
+  "independent": "NOT_RUN",
+  "expected": {
+    "amount_krw": 30000,
+    "sku_before": "P01",
+    "sku_after": "P02",
+    "approval_ref": null,
+    "decision": "HOLD",
+    "retain": [
+      "O1",
+      "O2",
+      "D1"
+    ],
+    "outbound_writes": 0
+  },
+  "observed": null,
+  "cost_krw": null,
+  "missing_reason": "no execution",
+  "permissions": [],
+  "proposed_next": "compare rule baselines on synthetic copies",
+  "adoptions": [],
+  "feedback": []
+}
