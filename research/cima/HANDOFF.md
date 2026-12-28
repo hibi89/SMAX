@@ -1,5 +1,19 @@
 # 한스 짐머와 다음 실행자에게
 
+## 먼저 시작할 일 · 완전자율연구실
+
+[최종설계도](FINAL_BLUEPRINT.md) · [장기 추적표](TRACKER.md) · [노트북 동기화](GITHUB_SYNC.md) · [개발 큐](tracking/work.json) · [결정 이력](tracking/history.jsonl) · [검증](STATUS.md)
+
+기준 HEAD `27f36ad2d77d1f7cc1d31e22a0c3dd9c480298fc`. 이 문서가 추가된 이후의 최신 원격 HEAD와 AGENTS, 이 인계, STATUS, 설계 3종과 큐를 읽고 다른 변경을 보존한다. v1의 상위 실행 파일과 digits.b64는 동결이다. 최초 검사로 `python -I -B -X utf8 test_lab.py`와 `python -I -B -X utf8 tracking/test_tracking.py`를 수행한다.
+
+1. **SYNC-01**　`sync/`에서 읽기 관찰기 → 검산 → 발송함 → dry-run 상태 조회를 구현한다. 임시 원장 종료 직후 전원 중단·중복·역순·절전·동의 철회를 재현한다. 연구 원장에 쓰기와 GitHub 요청은 0건이어야 한다.
+2. **CIMA-R01**　`followup/return-02/`에 전 구간 변경 검사 프로토콜·합성기·채점기와 테스트를 사전 고정한다. R02는 등록 SHA를 확보한 별도 커밋에서 신규 512건으로 평가한다. 과거의 512건과 분리한다.
+3. **LAB-01**　`v2/control/`부터 별도 실험 원장과 중단 재개·기존 사용량을 포함하는 전역 한도를 구현한다. 이후 큐의 선행 작업을 충족하는 순서로 이어간다. 장기 실행과 실기기 확인이 필요한 부분은 다른 구현을 막지 않는다.
+
+수행한 ID·실제 SHA·시험한 오류 경로·미실시 항목·다음 READY를 STATUS와 작업 대장에 남긴다. 상태만 변경한 빈 커밋은 만들지 않는다. 결과 브랜치 생성, 실제 자동 공개·인증과 사용자 설정은 별도 승인 전 보류한다. SMAX의 제품 코드와 주문 처리, AXI, Walt-Richman, main, 배포에는 손대지 않는다.
+
+## 기존 실행기 인계
+
 2026-12-29 KST · hibi89/SMAX · research/cima-local-v1 · 작업 경로 research/cima/ 전용
 
 ## 이어서 열기

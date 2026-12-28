@@ -1,5 +1,19 @@
 # 검증 상태
 
+## 완전자율연구실 설계와 추적기 · 2026-12-29 KST
+
+기준 HEAD `27f36ad2d77d1f7cc1d31e22a0c3dd9c480298fc`. [설계](FINAL_BLUEPRINT.md) · [운영 대장](TRACKER.md) · [동기화](GITHUB_SYNC.md) · [인계](HANDOFF.md). 문서 반영 커밋은 해당 브랜치의 Git 이력에서 확인한다. 기존 실험기와 원본 증거는 유지했다.
+
+| 범위 | 확인 결과 |
+|---|---|
+| TRK-01 / OBS | LOCAL_PASS. Linux Python 3.12.16 및 3.13.5에서 판본별 `test_lab.py` 27개와 `tracking/test_tracking.py` 9개 통과. 임시 DB의 미완성·종료 직후 파일 부재·재생·변조·중복·분류 오류와 구조 제한을 자체 검증했다 |
+| 저장된 가속 원장 | Python 3.12.16에서 52회 62,400행 재생. 최종 2,496건과 149,690 내부 검토, P1 위험 40건, 8개 비교의 네 셀과 판정 빈도가 기존 집계와 일치했다. 추가 모델 호출 없음 |
+| 동기화 검증 범위 | 로컬 바이트 비교 함수에서 HOLD·ABSENT·MATCH·CONFLICT를 확인했다. 실제 발송함의 장애 복구와 GitHub 쓰기·재조회, Windows 및 실모델은 NOT_RUN |
+| 계획 | `SYNC-01`, `CIMA-R01`, `LAB-01` READY. 15개 개발 항목의 범위·수용 조건은 [work.json](tracking/work.json)에 있다. 신규 512건 평가와 v2 장기 자율 연구는 아직 수행하지 않았다 |
+| 공개·출시 | 전송 OFF. 결과 브랜치·토큰·시작 설정·main·배포 변경 없음. 독립 감사와 실기기 성적, 구현률·검증률은 미확인이다 |
+
+아래는 기존 v1의 검증 기록이다.
+
 2026-12-29 KST · 연구 전용 v1.0 · [인계](HANDOFF.md) · [원래 제안](https://github.com/hibi89/Walt-Richman/blob/8c01bfda4bc93cae5461296df0906c7a97158c35/CIMA.md)
 
 | 구분 | 실제 상태 | 범위 |

@@ -1,0 +1,25 @@
+{
+  "schema":"cima.work.v1",
+  "as_of_kst":"2026-12-29",
+  "base_commit":"27f36ad2d77d1f7cc1d31e22a0c3dd9c480298fc",
+  "scope":"hibi89/SMAX@research/cima-local-v1/research/cima/",
+  "owner":"SMAX / 한스 짐머",
+  "first_wave":["SYNC-01","CIMA-R01","LAB-01"],
+  "items":[
+    {"id":"TRK-01","req":"OBS","state":"LOCAL_PASS","deps":[],"paths":["tracking/"],"work":"동결 v1 원장 재채점과 회차별 집계 미리보기","exit":"52회 CPU 집계와 공개표 8개 비교 일치. 오류·미완성·중복 차단 자체 검사","evidence":["tracking/test_tracking.py","tracking/pilot-example.json","STATUS.md"]},
+    {"id":"SYNC-01","req":"SYNC","state":"READY","deps":["TRK-01"],"paths":["sync/"],"work":"비동기 관찰기와 별도 영속 발송함. 전송 없는 dry-run","exit":"종료 직후 파일 지연, 읽기 잠금, 중단·재시작, 두 실행자, 역순·누락, 정지·철회. 원장 변경과 외부 요청 0건","evidence":[]},
+    {"id":"SYNC-02","req":"SYNC","state":"WAIT","deps":["SYNC-01"],"paths":["sync/"],"work":"원격 대역, Git 객체 작성기와 영수증·목차 복구","exit":"GITHUB_SYNC의 장애표 통과. ACK 유실 뒤 중복 0, 같은 키 다른 본문 덮어쓰기 0, 미승인 경로 0","evidence":[]},
+    {"id":"WIN-01","req":"HOST","state":"DEVICE_GATE","deps":["TRK-01"],"paths":["tracking/"],"work":"실제 Windows 전원·잠금·로그인·Ollama·일간 한도 및 복구 확인","exit":"실기기에서 본인 동의 범위의 시작·중단·재개와 최소 1회차 재채점. 모델은 유효 응답·계측·가중치 고정 별도 확인","evidence":[]},
+    {"id":"SYNC-03","req":"PUBLISH","state":"OWNER_GATE","deps":["SYNC-02","WIN-01"],"paths":["sync/"],"work":"Windows에서 동의 범위 고정과 최초 원격 왕복","exit":"실제 공개 승인 및 비용·권한·워크플로 점검 후 대상 1회분을 다시 읽어 대조. 즉시 끄기 및 재개 검증","evidence":[]},
+    {"id":"CIMA-R01","req":"RETURN","state":"READY","deps":[],"paths":["followup/return-02/"],"work":"중간 변경 뒤 복귀하는 승인 실험을 사전 등록. 결과 실행과 커밋 분리","exit":"자료 계통·기준군·검정·부정 대조·판정·시드 파생법과 실행기 커밋 고정. 미지 평가 접근 0","evidence":[]},
+    {"id":"CIMA-R02","req":"RETURN","state":"WAIT","deps":["CIMA-R01"],"paths":["followup/return-02/"],"work":"신규 2개 생성 계통에서 복귀 가설 판정","exit":"사전 지문 일치, 누출 0, 신규 512건의 짝비교·전환 오류·비용·반례와 재채점 결과. 실패도 보존","evidence":[]},
+    {"id":"LAB-01","req":"ORCHESTRATE","state":"READY","deps":[],"paths":["v2/control/"],"work":"별도 v2 원장, 예약·재시작·전원·전역 비용·코호트 경계","exit":"중단 지점별 재실행, 구판 52회 고정, 이중 예약·무한 증식·v1 동시 추론 차단","evidence":[]},
+    {"id":"LAB-02","req":"DISCOVER","state":"WAIT","deps":["LAB-01"],"paths":["v2/discovery/"],"work":"문헌·개발 실패에서 출처 있는 가설 카드 생성","exit":"망 분리 하에서도 후보 생성, 중복 병합·철회 격리·출처 수준 구분·주입 문장 무효화·평가 자료 유입 0","evidence":[]},
+    {"id":"LAB-03","req":"GRAPH","state":"WAIT","deps":["LAB-01"],"paths":["v2/graphs/"],"work":"제한된 역할·연결·기억·호출 그래프 컴파일과 구성 요소 제거 대조","exit":"허용 목록 외 연산, 무한 순환, 범위 위반, 예산 초과, 임의 코드 거부. 같은 명세는 같은 실행 계획","evidence":[]},
+    {"id":"LAB-04","req":"EVALUATE","state":"WAIT","deps":["LAB-03","CIMA-R02"],"paths":["v2/evaluation/"],"work":"가족 단위 분리·선별 동결·독립 채점·비용 및 위험 판정","exit":"정답·미래 자료 누출 감지, 무효·동률·기각·재현 분기, 동일 응답 재채점과 신규 재실행 분리","evidence":[]},
+    {"id":"LAB-05","req":"META","state":"WAIT","deps":["LAB-02","LAB-04"],"paths":["v2/search/"],"work":"01~07 및 07b를 연결한 자동 탐색과 탐색 방법 비교","exit":"고정·무작위·기록 초기화와 동예산 대조. 두 번의 정체·위험 회귀·예산 소진 시 복구와 후속 분기","evidence":[]},
+    {"id":"LAB-06","req":"EVIDENCE","state":"WAIT","deps":["LAB-05","TRK-01"],"paths":["v2/evidence/"],"work":"연속 운전, 복구 시험과 월·분기·연간 연구 자료 생성","exit":"가속과 달력 자료 분리. 누락·정정·반례를 포함하고 새 폴더에서 재현. 한 계통 결과로 다른 계통 주장 금지","evidence":[]},
+    {"id":"SYNC-04","req":"PUBLISH-V2","state":"OWNER_GATE","deps":["LAB-06","SYNC-02"],"paths":["sync/","tracking/"],"work":"새 연구군에 맞춘 별도 공개 스키마와 동의 범위","exit":"v1 거부·v2 누출 대역 시험과 새 공개 승인. 승인 전에는 로컬만 유지","evidence":[]},
+    {"id":"REVIEW-01","req":"AUDIT","state":"WAIT","deps":["LAB-06","WIN-01"],"paths":["review/"],"work":"다른 검증자의 재실행과 실제 장기 기록 감사","exit":"독립 주체·환경·중단 기간·미재현 원인·적용 범위를 기록. 미실시 검증은 NOT_RUN","evidence":[]}
+  ]
+}

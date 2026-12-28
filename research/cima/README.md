@@ -1,5 +1,9 @@
 # SMAX² CIMA　협력 방식을 검증하는 로컬 연구실
 
+**완전자율연구실**　[최종설계도](FINAL_BLUEPRINT.md) · [장기 추적표와 검산법](TRACKER.md) · [노트북 → GitHub 설계](GITHUB_SYNC.md) · [한스 짐머 인계](HANDOFF.md) · [작업 대장](tracking/work.json)
+
+현재는 v1 실험기와 별도 읽기 전용 검산기를 사용할 수 있습니다. 자동 게시와 새 연구를 만드는 v2는 설계 단계입니다. 초기 ZIP이나 로컬 증거 꾸러미에 새 문서가 없으면 [GitHub 연구 폴더](https://github.com/hibi89/SMAX/tree/research/cima-local-v1/research/cima)를 엽니다.
+
 **처음부터 읽을 필요는 없습니다.** [사건 하나로 보는 실험 결과](RESULTS.md) · [설계와 논문](RESEARCH.md) · [실행 검증](STATUS.md) · [인계](HANDOFF.md) · [후속 가설 사전 기록](followup/PROTOCOL.md)
 
 8만 9천 원이 입금됐다. 주문 상품은 여섯 번의 기록에서 계속 바뀌었고 새 승인 기록은 없다. 검토자 셋 중 상품 이력 담당자만 변경을 감지했다. 다수결로 출고하자는 제안이 나왔다. 누가 맞았을까? 다음부터 세 명의 말을 어떻게 합치면 좋을까?
