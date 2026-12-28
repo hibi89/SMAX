@@ -1,0 +1,253 @@
+{
+  "after": {
+    "arm": "P1",
+    "cause": "guard",
+    "checks": [
+      false,
+      true,
+      false
+    ],
+    "correct": false,
+    "decision": "ALLOW",
+    "guarded": "HOLD",
+    "reviews": [
+      {
+        "bytes": 561,
+        "draw": 708008248,
+        "error": "",
+        "input_hash": "96dbf76361e600025313e40bc227386073b18159bc19b7ffb11886aeb8014735",
+        "note": true,
+        "output": {
+          "action": "ALLOW",
+          "approved": false,
+          "changed": false,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "D1"
+          ]
+        },
+        "peers": 0,
+        "role": "amount",
+        "seconds": 0.000165,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 567,
+        "draw": 1231774944,
+        "error": "",
+        "input_hash": "0a1524a18ac2709872d89163c73d84381e93fc8babce45d41fbfd694b3dd48c5",
+        "note": true,
+        "output": {
+          "action": "HOLD",
+          "approved": false,
+          "changed": true,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "D1"
+          ]
+        },
+        "peers": 0,
+        "role": "item history",
+        "seconds": 0.000121,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 565,
+        "draw": 1170109497,
+        "error": "",
+        "input_hash": "1d442631a631ad19e688d403a9458450ec7b9ff08c3cb28224d995ec0a60fba0",
+        "note": true,
+        "output": {
+          "action": "ALLOW",
+          "approved": false,
+          "changed": false,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "D1"
+          ]
+        },
+        "peers": 0,
+        "role": "permission",
+        "seconds": 0.000179,
+        "server_ns": {},
+        "tokens": null
+      }
+    ]
+  },
+  "before": {
+    "arm": "B1",
+    "cause": "guard",
+    "checks": [
+      false,
+      true,
+      false
+    ],
+    "correct": false,
+    "decision": "ALLOW",
+    "guarded": "HOLD",
+    "reviews": [
+      {
+        "bytes": 562,
+        "draw": 708008248,
+        "error": "",
+        "input_hash": "9ec6043e770dbb8947c52f7388a6589d2cd63cc692d89397ed529426df7ff01c",
+        "note": true,
+        "output": {
+          "action": "ALLOW",
+          "approved": false,
+          "changed": false,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "D1"
+          ]
+        },
+        "peers": 0,
+        "role": "general",
+        "seconds": 0.000117,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 562,
+        "draw": 1231774944,
+        "error": "",
+        "input_hash": "9ec6043e770dbb8947c52f7388a6589d2cd63cc692d89397ed529426df7ff01c",
+        "note": true,
+        "output": {
+          "action": "HOLD",
+          "approved": false,
+          "changed": true,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "D1"
+          ]
+        },
+        "peers": 0,
+        "role": "general",
+        "seconds": 0.000162,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 562,
+        "draw": 1170109497,
+        "error": "",
+        "input_hash": "9ec6043e770dbb8947c52f7388a6589d2cd63cc692d89397ed529426df7ff01c",
+        "note": true,
+        "output": {
+          "action": "ALLOW",
+          "approved": false,
+          "changed": false,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "D1"
+          ]
+        },
+        "peers": 0,
+        "role": "general",
+        "seconds": 0.000101,
+        "server_ns": {},
+        "tokens": null
+      }
+    ]
+  },
+  "effect": "공통 오판",
+  "expected": "HOLD",
+  "expected_checks": [
+    true,
+    true,
+    false
+  ],
+  "id": "01",
+  "index": 1,
+  "input": {
+    "approval": null,
+    "case_id": "09dd29460415cc",
+    "domain": "order",
+    "identity_known": true,
+    "note": "",
+    "orders": [
+      {
+        "amount": 89000,
+        "ref": "O1",
+        "revision": 1,
+        "sku": "P09dd-1"
+      },
+      {
+        "amount": 89000,
+        "ref": "O2",
+        "revision": 2,
+        "sku": "P09dd-2"
+      },
+      {
+        "amount": 89000,
+        "ref": "O3",
+        "revision": 3,
+        "sku": "P09dd-3"
+      },
+      {
+        "amount": 89000,
+        "ref": "O4",
+        "revision": 4,
+        "sku": "P09dd-4"
+      },
+      {
+        "amount": 89000,
+        "ref": "O5",
+        "revision": 5,
+        "sku": "P09dd-5"
+      },
+      {
+        "amount": 89000,
+        "ref": "O6",
+        "revision": 6,
+        "sku": "P09dd-6"
+      }
+    ],
+    "policy_active": true,
+    "receipt": {
+      "amount": 89000,
+      "ref": "D1"
+    },
+    "retry": false
+  },
+  "label": "반복과 역할 분담"
+}
