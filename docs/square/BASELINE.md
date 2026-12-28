@@ -25,3 +25,19 @@
 ## 최초 점검에 쓸 사례
 
 [합성 인계서](example.json)에서 총액 30,000원이 그대로여도 품목이 P01에서 P02로 바뀌고 승인 근거가 없으면 보류해야 한다. 이 사례는 설명용이다. 결과를 이미 공개했으므로 독립 평가의 새 문제로 세지 않는다. 실제 실행과 별도 재현은 모두 `NOT_RUN`이다.
+
+## v2 · 2026-12-28 · 자율 연구와 요청별 진단
+
+[공통 운영 설계 6b7252ad](https://github.com/hibi89/SMAX/blob/6b7252ad6e5d7c80a962c7394d91f2fe3b6814cf/docs/square/OPERATIONS.md) · [협업 규칙](FELLOWSHIP.md) · [건의함](INBOX.md) · [진단 설계](DIAGNOSTICS.md)
+
+이 판본은 개별 연구의 중앙 배정을 없애고, 제안·자료 공유·사본 검증을 서로 분리했다. 아래 판본은 공통 운영 설계와 동일한 협업 문서를 갖는다. 첫 판본의 적용 승인이나 검증 상태를 물려받지 않는다.
+
+|참여자|SMAX² 작업실|공개 가능한 원본 설계|
+|---|---|---|
+|에디슨|[c3372a90](https://github.com/hibi89/SMAX/blob/c3372a907f2a419c0ac6acc7076ad5dc886f01ee/docs/square/TEAM.md)|[1ff770aa](https://github.com/hibi89/test-lab/blob/1ff770aa8bafc17d3a06fd4cee9217a1c87a1476/docs/smax/DESIGN.md)|
+|피터 빅셀|[9aed7d11](https://github.com/hibi89/SMAX/blob/9aed7d11c8245620cd26a5f3e267acabcfcfa1b8/docs/square/TEAM.md)|[18cc9470](https://github.com/hibi89/DECALCO-LOGICAL/blob/18cc947001973c33d21a59393bfc1f3bf3a1a572/docs/smax/DESIGN.md)|
+|폰 노이만|[65724945](https://github.com/hibi89/SMAX/blob/65724945d380f5cc107c369a5b245f90f18aa25f/docs/square/TEAM.md)|[6ebbf353](https://github.com/hibi89/AXI/blob/6ebbf353f4a1edb988a2d0872fe05ee4820e9690/docs/smax/DESIGN.md)|
+|리처드 파인만|[07474d82](https://github.com/hibi89/SMAX/blob/07474d822cdb6e5c79965d82b1b77f4a7c153053/docs/square/TEAM.md)|권한 있는 원본에서 확인|
+|아카데미|[90df4de7](https://github.com/hibi89/SMAX/blob/90df4de78bd6cb6a4b1ecdc09a5e5503d1d0f271/docs/square/TEAM.md)|권한 있는 원본에서 확인|
+|셜록 홈즈|[3b362014](https://github.com/hibi89/SMAX/blob/3b3620148cbd8ee9e6236431f1bd855fecb64e66/docs/square/TEAM.md)|SMAX 작업실 기준|
+|피카소|[786b951e](https://github.com/hibi89/SMAX/blob/786b951e106aeb72b1bed5711e6cb3c529aa6ec0/docs/square/TEAM.md)|SMAX 작업실 기준|
