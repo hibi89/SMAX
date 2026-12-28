@@ -167,6 +167,12 @@ class Questions(unittest.TestCase):
             self.assertEqual(impl.call_args.args,('127.0.0.1',11434))
             self.assertTrue(impl.return_value.close.called)
 
+    def test_followup_frozen_data(self):
+        from followup import role_check
+        saved=json.loads(Path(role_check.__file__).with_name('result.json').read_text(encoding='utf-8'))
+        self.assertEqual(saved,role_check.run(saved['seed_commit']))
+        self.assertEqual(saved['cases'],512)
+
     def test_untrusted_feed(self):
         with self.assertRaises(ValueError):radar.parse(b'<!DOCTYPE test>')
         def feed(url):return f'<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>{url}</id><title>Adaptive topology</title></entry></feed>'.encode()
@@ -296,6 +302,12 @@ class FullRun(unittest.TestCase):
                 lab.housekeeping(log)
                 self.assertIn('DO-NOT-EXPORT-ME',(root/'cpu-01/my-note.md').read_text(encoding='utf-8'))
                 lab.review_exports(log)
+                from followup.read import build
+                build(root)
+                audit=json.loads((root/'role-audit.json').read_text(encoding='utf-8'))['cpu']
+                self.assertFalse(audit['skipped'])
+                self.assertEqual(audit['complete'][0]['scores']['majority']['correct'],
+                                 log.one('cpu',1,'finish')['metrics']['P1']['ok'])
                 path=package_lab.collect(log)
                 with zipfile.ZipFile(path) as archive:
                     self.assertFalse(any('my-note' in k or '.sqlite' in k or 'location' in k for k in archive.namelist()))
@@ -306,6 +318,8 @@ class FullRun(unittest.TestCase):
                 self.assertTrue((base/'restored/portfolio.html').is_file())
                 (root/'cpu-01/metrics.json').write_text('{}',encoding='utf-8')
                 with self.assertRaises(ValueError):lab.review_exports(log)
+                build(root)
+                self.assertIn('제외', (root/'review.html').read_text(encoding='utf-8'))
             finally:log.close()
 
 

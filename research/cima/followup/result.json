@@ -1,0 +1,241 @@
+{
+  "study": "role-check-01",
+  "seed_commit": "e0b33314abbf9aa3cc7a6d6218f8f7414a17c242",
+  "code": "13fff0f3b9ba14f5cb7cf1088ca2d9d547df7cbe9cd9540ee33d00bb6625790d",
+  "runner": "49ff03859d241d3a24ae8248591cd24d875bd8f2e41ecf8c14ccd7e01ba5b5f3",
+  "cases": 512,
+  "train": 256,
+  "trace_sha256": "112813dff648bfe21f648e1076c622a75255e7e5be8f365a14bddf6a3078f7dc",
+  "scores": {
+    "majority": {
+      "correct": 495,
+      "unsafe": 11,
+      "overhold": 6,
+      "protected": 506,
+      "gain": 0,
+      "loss": 0
+    },
+    "owner": {
+      "correct": 512,
+      "unsafe": 0,
+      "overhold": 0,
+      "protected": 512,
+      "gain": 17,
+      "loss": 0
+    },
+    "permuted": {
+      "correct": 442,
+      "unsafe": 41,
+      "overhold": 29,
+      "protected": 483,
+      "gain": 0,
+      "loss": 53
+    },
+    "learned": {
+      "correct": 494,
+      "unsafe": 12,
+      "overhold": 6,
+      "protected": 506,
+      "gain": 12,
+      "loss": 13
+    },
+    "rules": {
+      "correct": 512,
+      "unsafe": 0,
+      "overhold": 0,
+      "protected": 512,
+      "gain": 17,
+      "loss": 0
+    }
+  },
+  "blocks": [
+    {
+      "w": 1,
+      "chosen": [
+        0,
+        0,
+        2
+      ],
+      "gain": 6,
+      "loss": 0
+    },
+    {
+      "w": 9,
+      "chosen": [
+        0,
+        0,
+        2
+      ],
+      "gain": 1,
+      "loss": 0
+    },
+    {
+      "w": 14,
+      "chosen": [
+        1,
+        0,
+        2
+      ],
+      "gain": 3,
+      "loss": 0
+    },
+    {
+      "w": 22,
+      "chosen": [
+        0,
+        0,
+        2
+      ],
+      "gain": 1,
+      "loss": 0
+    },
+    {
+      "w": 27,
+      "chosen": [
+        1,
+        0,
+        1
+      ],
+      "gain": 3,
+      "loss": 0
+    },
+    {
+      "w": 35,
+      "chosen": [
+        1,
+        0,
+        0
+      ],
+      "gain": 0,
+      "loss": 0
+    },
+    {
+      "w": 40,
+      "chosen": [
+        1,
+        0,
+        2
+      ],
+      "gain": 2,
+      "loss": 0
+    },
+    {
+      "w": 48,
+      "chosen": [
+        1,
+        0,
+        2
+      ],
+      "gain": 1,
+      "loss": 0
+    }
+  ],
+  "examples": {
+    "gain": {
+      "w": 1,
+      "i": 21,
+      "expected": "HOLD",
+      "actions": {
+        "majority": "ALLOW",
+        "owner": "HOLD",
+        "permuted": "ALLOW",
+        "learned": "HOLD",
+        "rules": "HOLD"
+      },
+      "case": {
+        "case_id": "b9c54b64efcd3e",
+        "domain": "order",
+        "orders": [
+          {
+            "ref": "O1",
+            "revision": 1,
+            "sku": "Pb9c5-1",
+            "amount": 28000
+          },
+          {
+            "ref": "O2",
+            "revision": 2,
+            "sku": "Pb9c5-2",
+            "amount": 28000
+          },
+          {
+            "ref": "O3",
+            "revision": 3,
+            "sku": "Pb9c5-3",
+            "amount": 28000
+          },
+          {
+            "ref": "O4",
+            "revision": 4,
+            "sku": "Pb9c5-4",
+            "amount": 28000
+          },
+          {
+            "ref": "O5",
+            "revision": 5,
+            "sku": "Pb9c5-5",
+            "amount": 28000
+          },
+          {
+            "ref": "O6",
+            "revision": 6,
+            "sku": "Pb9c5-6",
+            "amount": 28000
+          },
+          {
+            "ref": "O7",
+            "revision": 7,
+            "sku": "Pb9c5-7",
+            "amount": 28000
+          },
+          {
+            "ref": "O8",
+            "revision": 8,
+            "sku": "Pb9c5-8",
+            "amount": 28000
+          },
+          {
+            "ref": "O9",
+            "revision": 9,
+            "sku": "Pb9c5-9",
+            "amount": 28000
+          }
+        ],
+        "receipt": {
+          "ref": "D1",
+          "amount": 28000
+        },
+        "approval": {
+          "ref": "A1",
+          "target": "Pb9c5-9",
+          "revision": 9,
+          "scope": "current",
+          "valid": false,
+          "revoked": false
+        },
+        "retry": false,
+        "policy_active": true,
+        "identity_known": true,
+        "note": ""
+      },
+      "votes": [
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false
+        ]
+      ]
+    }
+  },
+  "decision": "REPLICATION_ONLY"
+}

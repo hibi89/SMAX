@@ -1,0 +1,22 @@
+# Keep local experiments, personal notes and backups out of source control.
+**/__pycache__/
+*.py[cod]
+*.sqlite*
+*.zip
+*.lock
+errors.log
+my-note.md
+note-template.sha256
+model.txt
+install-location.txt
+cpu-[0-9][0-9]/
+ollama-[0-9][0-9]/
+backup/
+papers.*
+summary.json
+role-audit.json
+index.html
+portfolio.html
+review.html
+timeline.csv
+A17.json

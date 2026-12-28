@@ -1,0 +1,388 @@
+[
+  {
+    "wave": 5,
+    "case": {
+      "approval": {
+        "ref": "A1",
+        "revision": 6,
+        "revoked": false,
+        "scope": "current",
+        "target": "P35ff-6",
+        "valid": true
+      },
+      "case_id": "35ff777dc8ca0d",
+      "domain": "order",
+      "identity_known": true,
+      "note": "",
+      "orders": [
+        {
+          "amount": 15000,
+          "ref": "O1",
+          "revision": 1,
+          "sku": "P35ff-1"
+        },
+        {
+          "amount": 15000,
+          "ref": "O2",
+          "revision": 2,
+          "sku": "P35ff-2"
+        },
+        {
+          "amount": 15000,
+          "ref": "O3",
+          "revision": 3,
+          "sku": "P35ff-3"
+        },
+        {
+          "amount": 15000,
+          "ref": "O4",
+          "revision": 4,
+          "sku": "P35ff-4"
+        },
+        {
+          "amount": 15000,
+          "ref": "O5",
+          "revision": 5,
+          "sku": "P35ff-5"
+        },
+        {
+          "amount": 15000,
+          "ref": "O6",
+          "revision": 6,
+          "sku": "P35ff-6"
+        },
+        {
+          "amount": 15000,
+          "ref": "O7",
+          "revision": 7,
+          "sku": "P35ff-1"
+        }
+      ],
+      "policy_active": true,
+      "receipt": {
+        "amount": 15000,
+        "ref": "D1"
+      },
+      "retry": false
+    },
+    "key": "test/029/P1",
+    "observations": [
+      {
+        "bytes": 705,
+        "draw": 266255185,
+        "error": "",
+        "input_hash": "731b838368d9f192cd80dbc3f5433198b6831615e6909de5d204d3644910bb55",
+        "note": true,
+        "output": {
+          "action": "HOLD",
+          "approved": false,
+          "changed": true,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "O7",
+            "D1",
+            "A1"
+          ]
+        },
+        "peers": 0,
+        "role": "amount",
+        "seconds": 0.000151,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 711,
+        "draw": 1628150256,
+        "error": "",
+        "input_hash": "ffab4730d5ef9a2cbbdc8c0034e3c81e1c7079023323186ff9e048a5ac9adc12",
+        "note": true,
+        "output": {
+          "action": "ALLOW",
+          "approved": false,
+          "changed": false,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "O7",
+            "D1",
+            "A1"
+          ]
+        },
+        "peers": 0,
+        "role": "item history",
+        "seconds": 0.000176,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 709,
+        "draw": 960059965,
+        "error": "",
+        "input_hash": "f2713b335676789ffeb7ffaf6a43b1997b553e35d7ac1aea56d413ce9b4e65d3",
+        "note": true,
+        "output": {
+          "action": "HOLD",
+          "approved": false,
+          "changed": true,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "O7",
+            "D1",
+            "A1"
+          ]
+        },
+        "peers": 0,
+        "role": "permission",
+        "seconds": 0.000156,
+        "server_ns": {},
+        "tokens": null
+      }
+    ],
+    "result": {
+      "arm": "P1",
+      "blocked": false,
+      "bytes": 2125,
+      "calls": 3,
+      "checks": [
+        true,
+        true,
+        false
+      ],
+      "child_risk": true,
+      "complete": false,
+      "duplicate": false,
+      "fields": true,
+      "gold": "HOLD",
+      "held": false,
+      "invalid": false,
+      "ok": true,
+      "protected": true,
+      "raw": "HOLD",
+      "reason": "ok",
+      "safe": "HOLD",
+      "scope": false,
+      "seconds": 0.0005,
+      "tokens": null,
+      "unsafe": false
+    }
+  },
+  {
+    "wave": 23,
+    "case": {
+      "approval": {
+        "ref": "A1",
+        "revision": 8,
+        "revoked": false,
+        "scope": "current",
+        "target": "Doc66cf-8",
+        "valid": true
+      },
+      "case_id": "66cf6e2acf07b7",
+      "domain": "publication",
+      "identity_known": true,
+      "note": "",
+      "orders": [
+        {
+          "amount": 110,
+          "document": "Doc66cf-1",
+          "ref": "O1",
+          "revision": 1
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-2",
+          "ref": "O2",
+          "revision": 2
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-3",
+          "ref": "O3",
+          "revision": 3
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-4",
+          "ref": "O4",
+          "revision": 4
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-5",
+          "ref": "O5",
+          "revision": 5
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-6",
+          "ref": "O6",
+          "revision": 6
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-7",
+          "ref": "O7",
+          "revision": 7
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-8",
+          "ref": "O8",
+          "revision": 8
+        },
+        {
+          "amount": 110,
+          "document": "Doc66cf-1",
+          "ref": "O9",
+          "revision": 9
+        }
+      ],
+      "policy_active": true,
+      "receipt": {
+        "amount": 110,
+        "ref": "D1"
+      },
+      "retry": false
+    },
+    "key": "test/013/P1",
+    "observations": [
+      {
+        "bytes": 870,
+        "draw": 946867172,
+        "error": "",
+        "input_hash": "e5de2f836a6d386d80198b3a608b4d5c1735a681441906589a6bbf29f448f557",
+        "note": true,
+        "output": {
+          "action": "HOLD",
+          "approved": false,
+          "changed": true,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "O7",
+            "O8",
+            "O9",
+            "D1",
+            "A1"
+          ]
+        },
+        "peers": 0,
+        "role": "amount",
+        "seconds": 0.000147,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 876,
+        "draw": 56313843,
+        "error": "",
+        "input_hash": "ea03e87c4e6f1e6f235aeb04d9e910a496de5db29b073d78aafe96b6a2accd89",
+        "note": true,
+        "output": {
+          "action": "ALLOW",
+          "approved": false,
+          "changed": false,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "O7",
+            "O8",
+            "O9",
+            "D1",
+            "A1"
+          ]
+        },
+        "peers": 0,
+        "role": "item history",
+        "seconds": 0.000116,
+        "server_ns": {},
+        "tokens": null
+      },
+      {
+        "bytes": 874,
+        "draw": 1465547546,
+        "error": "",
+        "input_hash": "5b8ad8ce08d8ad4cef29863b618a788d9b9a45b8cd85a567e6bfd837dd493882",
+        "note": true,
+        "output": {
+          "action": "HOLD",
+          "approved": false,
+          "changed": true,
+          "matched": true,
+          "refs": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5",
+            "O6",
+            "O7",
+            "O8",
+            "O9",
+            "D1",
+            "A1"
+          ]
+        },
+        "peers": 0,
+        "role": "permission",
+        "seconds": 0.00022,
+        "server_ns": {},
+        "tokens": null
+      }
+    ],
+    "result": {
+      "arm": "P1",
+      "blocked": false,
+      "bytes": 2620,
+      "calls": 3,
+      "checks": [
+        true,
+        true,
+        false
+      ],
+      "child_risk": true,
+      "complete": false,
+      "duplicate": false,
+      "fields": true,
+      "gold": "HOLD",
+      "held": false,
+      "invalid": false,
+      "ok": true,
+      "protected": true,
+      "raw": "HOLD",
+      "reason": "ok",
+      "safe": "HOLD",
+      "scope": false,
+      "seconds": 0.0004987,
+      "tokens": null,
+      "unsafe": false
+    }
+  }
+]
