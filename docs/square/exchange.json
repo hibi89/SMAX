@@ -1,0 +1,69 @@
+{
+  "contract": "smax.square.exchange.v1",
+  "scope": "SYNTHETIC_DESIGN_ONLY",
+  "permissions": [],
+  "execution": "NOT_RUN",
+  "independent": "NOT_RUN",
+  "adoptions": [],
+  "study_id": "demo.hold-reuse",
+  "source": {
+    "role": "picasso",
+    "revision": 1,
+    "question": "기존 검산 결과를 다시 쓴 경우에도 업무 보류가 보이는가?"
+  },
+  "offers": [
+    {
+      "id": "a",
+      "role": "edison",
+      "uses": "source",
+      "idea": "보류 문구 하나만 추가한 기준"
+    },
+    {
+      "id": "b",
+      "role": "peter",
+      "uses": "a",
+      "idea": "분기와 업무 상태를 따로 표시한 안"
+    },
+    {
+      "id": "c",
+      "role": "sherlock",
+      "uses": "b",
+      "idea": "첫 요청과 연결이 끊긴 경우로 반박"
+    }
+  ],
+  "expected": [
+    {
+      "call": "q1",
+      "branch": "NEW",
+      "business": "HOLD",
+      "link": "CREATED",
+      "alias": "R1",
+      "coverage": "COMPLETE"
+    },
+    {
+      "call": "q2",
+      "branch": "REUSED",
+      "business": "HOLD",
+      "link": "CONFIRMED",
+      "alias": "R1",
+      "coverage": "COMPLETE"
+    },
+    {
+      "call": "q3",
+      "branch": "REUSED",
+      "business": "HOLD",
+      "link": "UNVERIFIED",
+      "alias": null,
+      "coverage": "RESPONSE_ONLY"
+    },
+    {
+      "call": "q4",
+      "branch": "UNKNOWN",
+      "business": null,
+      "link": "UNVERIFIED",
+      "alias": null,
+      "coverage": "NO_END"
+    }
+  ],
+  "observed": null
+}
