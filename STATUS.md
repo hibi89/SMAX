@@ -1,3 +1,11 @@
+## 2026-12-28 23:11 KST · SMAX² 제안 4건 통합 설계 · 71c93f9
+
+[제품과 업무 흐름](docs/autonomy/SQUARE-DESIGN.md) · [원문 4건과 시험 설계](docs/autonomy/SQUARE-TRIALS.md) · [로컬 화면 시안](docs/autonomy/square-preview.html)
+
+- 개발판 56a4422와 아이디어판 e7988e1의 제안을 비교했다. 기존 일곱 메뉴 안에서 주문 A17을 실습·연구·검증·회사별 도입 판단까지 연결한다. 기존 인수 번호 A17과 별개다.
+- 합성 시안만 Edge 오프라인 320·360·390·768·1366·1920px에서 화면 이동, 추적·정정, 양방향 오판, 연구 브리핑과 기술 선택을 확인했다. 화면 오류·외부 요청·측정한 가로 넘침 0건. PC 브라우저에서 폭을 바꿨으며 실제 휴대폰은 미확인이다.
+- 다음 결정은 교육용 상품·승인 자료 계약과 PICK-04 재현 범위다. 모델 비교·독립 재현·운영 적용 NOT_RUN. 기존 orders.check에 상품 정보가 없어 금액 일치만으로 상품 동일성을 추정할 수 없다.
+
 ## 2026-12-28 10:31 KST · 시스템 개발판 재검사
 
 [설계·재현·판정 근거](docs/autonomy/systems/PORTFOLIO.md) · [검사 결과](docs/autonomy/systems/evidence/40c70d03757ac3896bee7493970844d4078ea2e3/summary.md)

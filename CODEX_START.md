@@ -1,3 +1,5 @@
+> **2026-12-28 · SMAX² 통합 설계안** · [제품 흐름](docs/autonomy/SQUARE-DESIGN.md) · [건의안과 시험 설계](docs/autonomy/SQUARE-TRIALS.md) · [합성 화면 시안](docs/autonomy/square-preview.html)
+
 > [시스템 구현 결과와 실행 방법](docs/autonomy/systems/PORTFOLIO.md) · [A01~44 시험 연결표](research/acceptance_cases.json)
 
 > **2026-12-28 KST · SMAX² 시스템 설계 후속** · [기업 요구 대조·재검증](docs/autonomy/systems/README.md) · [상세설계](docs/autonomy/systems/BLUEPRINT.md) · [Codex 인계](docs/autonomy/systems/HANDOFF.md)  
