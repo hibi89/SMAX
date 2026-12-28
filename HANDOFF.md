@@ -1,5 +1,7 @@
 > **SMAX² · 자율 연구 v2** · [공동 연구](docs/square/FELLOWSHIP.md) · [건의하기](docs/square/INBOX.md) · [전체 로직도](docs/square/OPERATIONS.md) · [관제와 진단](docs/square/DIAGNOSTICS.md) · [작업실](docs/square/README.md)
 >
+> [짐머의 다음 개발 과제](docs/square/ZIMMER.md) · 2026-12-28 기준 e8d37bd에서 계획만 기록했다. 주말에 자율 연구 연결부터 재개할 예정이다. 신규 기능 구현과 시험은 미실시다.
+>
 > 2026-12-28 · 이전 운영진 원본 001db4f. 자율 연구와 직접 협업이 우선이다. [건의함](https://github.com/hibi89/SMAX/issues)은 의견을 모으며 업무를 자동 배정하지 않는다. 뢴트겐 연동은 설계 B, 통합·성능·운영 검증은 미실시다. 개발판과 실행 권한은 그대로 유지한다. 아래 v1은 이력이다.
 
 > **2026-12-28 · 운영진 설계 v1**　[전체 로직도](docs/square/OPERATIONS.md) · [담당별 목차](docs/square/README.md) · [첫 판본](docs/square/BASELINE.md) · [제안별 판단](docs/square/DECISIONS.md)
