@@ -1,4 +1,10 @@
-# SMAX² 운영진 설계실
+# SMAX² 운영진 설계실 · v2
+
+[자율 연구와 동료 협업](FELLOWSHIP.md) · [새 건의와 피드백](INBOX.md) · [공동 건의함](https://github.com/hibi89/SMAX/issues) · [관제와 진단](DIAGNOSTICS.md)
+
+각자 연구하고 싶은 질문부터 고른다. 공유할 발견은 원본과 이용 조건을 연결한다. 동료가 바로 이어서 시험할 수 있고, 조직 차원의 결정이 필요한 경우에만 운영진과 상의한다.
+
+[최초 채택한 판본과 갱신 절차](BASELINE.md) · 아래 작업실 링크는 각 브랜치의 최신 문서다.
 
 월트형과 한스 짐머가 함께 결정할 때 보는 지도다. 브랜치 이름은 문서의 용도를 나타낸다. 이 저장소는 공개 상태이므로 개인 메모·실제 승인 정보와 비공개 연구 자료는 각자의 허용된 공간에 남긴다.
 
@@ -15,10 +21,11 @@
 |[피터 빅셀](https://github.com/hibi89/SMAX/blob/team/peter/docs/square/TEAM.md)|어느 조합이 실제 차이를 만들었나?|제거 실험과 반례 → 원 연구자·셜록|
 |[폰 노이만](https://github.com/hibi89/SMAX/blob/team/von-neumann/docs/square/TEAM.md)|이번 입력에서 과거 경험을 다시 써도 되는가?|동등성·철회 결과 → 검증소|
 |[파인만](https://github.com/hibi89/SMAX/blob/team/feynman/docs/square/TEAM.md)|계산을 생략해도 원하는 결과가 남는가?|적용 조건과 준비·읽기 비용 → 피터·폰 노이만|
+|[피카소](https://github.com/hibi89/SMAX/blob/team/picasso/docs/square/TEAM.md)|두 요청은 어떤 결과로 이어졌고 무엇을 모르는가?|관측 근거와 누락 → 사용자·검증소|
 |[셜록 홈즈](https://github.com/hibi89/SMAX/blob/team/sherlock/docs/square/TEAM.md)|원 연구자의 도움 없이 재현되나?|검증 범위와 차단 사유 → 짐머|
 |[아카데미](https://github.com/hibi89/SMAX/blob/team/academy/docs/square/TEAM.md)|다른 회사에서도 근거를 설명할 수 있는가?|공개 실습과 반례 → 짐머·담당자|
 
-담당 브랜치에는 공동 경계와 전달 형식을 둔다. 상세 실험 설계는 각 원본 프로젝트의 `design/smax-square` 브랜치에서 `docs/smax/DESIGN.md`를 확인한다. 공개가 허용된 프로젝트만 여기서 직접 연결한다. 독립 검증 절차는 셜록의 SMAX 브랜치에 둔다. 원본 소유자가 아닌 프로젝트에서 기술을 대신 승인할 수 없다.
+담당 브랜치에는 공동 경계와 전달 형식을 둔다. 상세 실험 설계는 각 원본 프로젝트의 `design/smax-square` 브랜치에서 `docs/smax/DESIGN.md`를 확인한다. 공개가 허용된 프로젝트만 여기서 직접 연결한다. 독립 검증은 셜록, 요청 진단은 피카소의 SMAX 브랜치에서 확인한다. 원본 소유자가 아닌 프로젝트에서 기술을 대신 승인할 수 없다.
 
 - [에디슨의 기준 비교](https://github.com/hibi89/test-lab/blob/design/smax-square/docs/smax/DESIGN.md)
 - [피터의 조합 시험](https://github.com/hibi89/DECALCO-LOGICAL/blob/design/smax-square/docs/smax/DESIGN.md)
