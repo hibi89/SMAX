@@ -1,3 +1,7 @@
+> **SMAX² · 자율 연구 v2** · [공동 연구](docs/square/FELLOWSHIP.md) · [건의하기](docs/square/INBOX.md) · [전체 로직도](docs/square/OPERATIONS.md) · [관제와 진단](docs/square/DIAGNOSTICS.md) · [작업실](docs/square/README.md)
+>
+> 2026-12-28 · 이전 운영진 원본 001db4f. 자율 연구와 직접 협업이 우선이다. [건의함](https://github.com/hibi89/SMAX/issues)은 의견을 모으며 업무를 자동 배정하지 않는다. 뢴트겐 연동은 설계 B, 통합·성능·운영 검증은 미실시다. 개발판과 실행 권한은 그대로 유지한다. 아래 v1은 이력이다.
+
 > **2026-12-28 · 운영진 설계 v1**　[전체 로직도](docs/square/OPERATIONS.md) · [담당별 목차](docs/square/README.md) · [첫 판본](docs/square/BASELINE.md) · [제안별 판단](docs/square/DECISIONS.md)
 >
 > `ops/square` 공통 원본 `a11ba4b12c3f15b0c0159181ba5f5e1c34ef8c7f`에서 담당 6개 브랜치를 분기했다. 제품 개발은 `dev/smax-l4-l5`에서 이어간다. 운영진 문서는 docs/square/ 아래에 모았다. 설계 링크 대조와 합성 JSON 형식 확인을 마쳤다. 예시 실행·별도 재현은 NOT_RUN이다. 다음은 원본 변경 여부를 확인하고 A17 대조군을 합성 사본으로 분리하는 일이다.
