@@ -1,4 +1,4 @@
-> **SMAX² · 운영진 브랜치**　[운영진 목차와 담당별 작업실](docs/square/README.md) · [전체 로직도](docs/square/OPERATIONS.md) · [판정·인계·복귀](docs/square/CONTRACT.md)
+> **셜록 홈즈 작업실** · [담당 설계와 피드백](docs/square/TEAM.md) · [분기 당시 공통 계약](docs/square/CONTRACT.md) · [운영진 최신판](https://github.com/hibi89/SMAX/blob/ops/square/docs/square/README.md)
 
 > **1.1 무인 수신** · `python -I -B -X utf8 autonomy/order_agent.py --watch` · [전체 예외·변경분·복구](docs/autonomy/orders/README.md)
 > **주문 검산 1.1 · 로컬 실행**　[사용법과 AI 호출](docs/autonomy/orders/README.md) · [연구 방향](docs/autonomy/orders/DIRECTION.md) · [검증 기록](docs/autonomy/orders/VERIFY.md)
