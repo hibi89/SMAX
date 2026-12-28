@@ -1,4 +1,4 @@
-> **SMAX² · 운영진 브랜치**　[운영진 목차와 담당별 작업실](docs/square/README.md) · [전체 로직도](docs/square/OPERATIONS.md) · [판정·인계·복귀](docs/square/CONTRACT.md)
+> **SMAX² · 자율 연구 v2** · [공동 연구](docs/square/FELLOWSHIP.md) · [건의하기](docs/square/INBOX.md) · [전체 로직도](docs/square/OPERATIONS.md) · [관제와 진단](docs/square/DIAGNOSTICS.md) · [작업실](docs/square/README.md)
 
 > **1.1 무인 수신** · `python -I -B -X utf8 autonomy/order_agent.py --watch` · [전체 예외·변경분·복구](docs/autonomy/orders/README.md)
 > **주문 검산 1.1 · 로컬 실행**　[사용법과 AI 호출](docs/autonomy/orders/README.md) · [연구 방향](docs/autonomy/orders/DIRECTION.md) · [검증 기록](docs/autonomy/orders/VERIFY.md)
