@@ -1,3 +1,7 @@
+> **2026-12-28 · 운영진 설계 v1**　[전체 로직도](docs/square/OPERATIONS.md) · [담당별 목차](docs/square/README.md) · [첫 판본](docs/square/BASELINE.md) · [제안별 판단](docs/square/DECISIONS.md)
+>
+> `ops/square` 공통 원본 `a11ba4b12c3f15b0c0159181ba5f5e1c34ef8c7f`에서 담당 6개 브랜치를 분기했다. 제품 개발은 `dev/smax-l4-l5`에서 이어간다. 운영진 문서는 docs/square/ 아래에 모았다. 설계 링크 대조와 합성 JSON 형식 확인을 마쳤다. 예시 실행·별도 재현은 NOT_RUN이다. 다음은 원본 변경 여부를 확인하고 A17 대조군을 합성 사본으로 분리하는 일이다.
+
 ## 2026-12-28 23:11 KST · SMAX² 제안 4건 통합 설계 · 71c93f9
 
 [제품과 업무 흐름](docs/autonomy/SQUARE-DESIGN.md) · [원문 4건과 시험 설계](docs/autonomy/SQUARE-TRIALS.md) · [로컬 화면 시안](docs/autonomy/square-preview.html)
