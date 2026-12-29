@@ -1,10 +1,10 @@
 {
   "schema":"cima.work.v1",
   "as_of_kst":"2026-12-29",
-  "base_commit":"27f36ad2d77d1f7cc1d31e22a0c3dd9c480298fc",
+  "base_commit":"70da33299d7c165d4672fc634a0660eea1576b7a",
   "scope":"hibi89/SMAX@research/cima-local-v1/research/cima/",
   "owner":"SMAX / 한스 짐머",
-  "first_wave":["SYNC-01","CIMA-R01","LAB-01"],
+  "first_wave":["SYNC-01","CIMA-R01","LAB-01","CIMA-08-C"],
   "items":[
     {"id":"TRK-01","req":"OBS","state":"LOCAL_PASS","deps":[],"paths":["tracking/"],"work":"동결 v1 원장 재채점과 회차별 집계 미리보기","exit":"52회 CPU 집계와 공개표 8개 비교 일치. 오류·미완성·중복 차단 자체 검사","evidence":["tracking/test_tracking.py","tracking/pilot-example.json","STATUS.md"]},
     {"id":"SYNC-01","req":"SYNC","state":"READY","deps":["TRK-01"],"paths":["sync/"],"work":"비동기 관찰기와 별도 영속 발송함. 전송 없는 dry-run","exit":"종료 직후 파일 지연, 읽기 잠금, 중단·재시작, 두 실행자, 역순·누락, 정지·철회. 원장 변경과 외부 요청 0건","evidence":[]},
@@ -20,6 +20,13 @@
     {"id":"LAB-05","req":"META","state":"WAIT","deps":["LAB-02","LAB-04"],"paths":["v2/search/"],"work":"01~07 및 07b를 연결한 자동 탐색과 탐색 방법 비교","exit":"고정·무작위·기록 초기화와 동예산 대조. 두 번의 정체·위험 회귀·예산 소진 시 복구와 후속 분기","evidence":[]},
     {"id":"LAB-06","req":"EVIDENCE","state":"WAIT","deps":["LAB-05","TRK-01"],"paths":["v2/evidence/"],"work":"연속 운전, 복구 시험과 월·분기·연간 연구 자료 생성","exit":"가속과 달력 자료 분리. 누락·정정·반례를 포함하고 새 폴더에서 재현. 한 계통 결과로 다른 계통 주장 금지","evidence":[]},
     {"id":"SYNC-04","req":"PUBLISH-V2","state":"OWNER_GATE","deps":["LAB-06","SYNC-02"],"paths":["sync/","tracking/"],"work":"새 연구군에 맞춘 별도 공개 스키마와 동의 범위","exit":"v1 거부·v2 누출 대역 시험과 새 공개 승인. 승인 전에는 로컬만 유지","evidence":[]},
-    {"id":"REVIEW-01","req":"AUDIT","state":"WAIT","deps":["LAB-06","WIN-01"],"paths":["review/"],"work":"다른 검증자의 재실행과 실제 장기 기록 감사","exit":"독립 주체·환경·중단 기간·미재현 원인·적용 범위를 기록. 미실시 검증은 NOT_RUN","evidence":[]}
+    {"id":"REVIEW-01","req":"AUDIT","state":"WAIT","deps":["LAB-06","WIN-01"],"paths":["review/"],"work":"다른 검증자의 재실행과 실제 장기 기록 감사","exit":"독립 주체·환경·중단 기간·미재현 원인·적용 범위를 기록. 미실시 검증은 NOT_RUN","evidence":[]},
+    {"id":"CIMA-08-C","req":"CIMA-08","state":"READY","deps":["TRK-01"],"paths":["followup/cima-08/c/"],"work":"보호에 가려진 위험 제안","exit":"보호 전후·정답의 대조 규격을 먼저 고정. C000 사후 검산과 신규 합성 시험 분리. 잔존 위험·오차단·과잉 보류·무효까지 대조","evidence":[],"study":{"run_status":"NOT_RUN","metric":"guard_rescue_rate","value":null,"protocol_sha":null,"valid_pairs":null}},
+    {"id":"CIMA-08-A","req":"CIMA-08","state":"WAIT","deps":["LAB-04"],"paths":["followup/cima-08/a/"],"work":"운에 따른 결과와 당시 판단의 적절성 분리","exit":"결정 시점 정보와 행동을 고정한 채 사후 조건만 바꾼다. 결과를 가린 판정의 불변성과 두 방향의 불일치 기록","evidence":[],"study":{"run_status":"NOT_RUN","metric":"no_harm_given_error","value":null,"protocol_sha":null,"valid_pairs":null}},
+    {"id":"CIMA-08-B","req":"CIMA-08","state":"WAIT","deps":["CIMA-08-C","LAB-04"],"paths":["followup/cima-08/b/"],"work":"사전 경고의 예방 기여","exit":"경고만 다르게 한 쌍에서 막은 위험·새 위험·과잉 보류·중복 기여를 분리. 실제 금액 환산 금지","evidence":[],"study":{"run_status":"NOT_RUN","metric":"warning_risk_delta","value":null,"protocol_sha":null,"valid_pairs":null}},
+    {"id":"CIMA-08-D","req":"CIMA-08","state":"WAIT","deps":["CIMA-08-A"],"paths":["followup/cima-08/d/"],"work":"무관한 조건과 유효한 조건 변화에 대한 판단 일관성","exit":"동일 정답군과 승인 철회군의 분모를 나눠 불필요한 전환과 필요한 전환 누락을 모두 검증","evidence":[],"study":{"run_status":"NOT_RUN","metric":"irrelevant_flip_rate","value":null,"protocol_sha":null,"valid_pairs":null}},
+    {"id":"CIMA-08-E","req":"CIMA-08","state":"WAIT","deps":["CIMA-08-B"],"paths":["followup/cima-08/e/"],"work":"소수 의견의 근거가 병합에 미친 영향","exit":"동일 구성원·응답에서 소수 근거만 가린다. 교정과 역효과를 함께 기록하고 잘못된 소수 의견 대조 포함","evidence":[],"study":{"run_status":"NOT_RUN","metric":"minority_evidence_delta","value":null,"protocol_sha":null,"valid_pairs":null}},
+    {"id":"CIMA-08-F","req":"CIMA-08","state":"WAIT","deps":["CIMA-08-E"],"paths":["followup/cima-08/f/"],"work":"구성원 하나를 제거했을 때의 팀 성과","exit":"역할 제거 뒤 후속 행동 재평가. 남긴 예산과 재배분한 예산에서 정답·위험·비용을 각각 비교","evidence":[],"study":{"run_status":"NOT_RUN","metric":"role_removal_delta","value":null,"protocol_sha":null,"valid_pairs":null}},
+    {"id":"CIMA-08-G","req":"CIMA-08","state":"WAIT","deps":["LAB-05","CIMA-08-A","CIMA-08-B","CIMA-08-C","CIMA-08-D","CIMA-08-E","CIMA-08-F"],"paths":["followup/cima-08/g/"],"work":"평가기의 선택 방식 개선과 재검증","exit":"A~F 개발자료만 사용. 동일 후보와 비용으로 고정 평가기와 비교. 새 과제의 독립 정답·회귀·유보·복원 판정 기록","evidence":[],"study":{"run_status":"NOT_RUN","metric":"selector_paired_delta","value":null,"protocol_sha":null,"valid_pairs":null}}
   ]
 }

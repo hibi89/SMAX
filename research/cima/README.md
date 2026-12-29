@@ -1,6 +1,6 @@
 # SMAX² CIMA　협력 방식을 검증하는 로컬 연구실
 
-**완전자율연구실**　[최종설계도](FINAL_BLUEPRINT.md) · [장기 추적표와 검산법](TRACKER.md) · [노트북 → GitHub 설계](GITHUB_SYNC.md) · [한스 짐머 인계](HANDOFF.md) · [작업 대장](tracking/work.json)
+**완전자율연구실**　[CIMA-08 반사실적 평가](FINAL_BLUEPRINT.md#cima-08) · [같은 보류 1,765건의 세 가지 경로](TRACKER.md#cima-08) · [최종설계도](FINAL_BLUEPRINT.md) · [장기 추적표와 검산법](TRACKER.md) · [노트북 → GitHub 설계](GITHUB_SYNC.md) · [한스 짐머 인계](HANDOFF.md) · [작업 대장](tracking/work.json)
 
 현재는 v1 실험기와 별도 읽기 전용 검산기를 사용할 수 있습니다. 자동 게시와 새 연구를 만드는 v2는 설계 단계입니다. 초기 ZIP이나 로컬 증거 꾸러미에 새 문서가 없으면 [GitHub 연구 폴더](https://github.com/hibi89/SMAX/tree/research/cima-local-v1/research/cima)를 엽니다.
 
